@@ -1,0 +1,106 @@
+/* =============================================================
+   index.css — Styles globaux du site.
+   Les "variables CSS" (--nom) centralisent les couleurs, espacements…
+   Modifier une variable ici la change partout sur le site.
+   ============================================================= */
+
+:root {
+  /* Couleurs */
+  --color-bg: #ffffff;
+  --color-text: #1a1a1a;
+  --color-muted: #6b6b6b;
+  --color-accent: #5b3cc4;
+  --color-border: #e2e2e2;
+
+  /* Typographie */
+  --font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  /* Espacements */
+  --space-s: 8px;
+  --space-m: 16px;
+  --space-l: 32px;
+
+  --radius: 8px;
+}
+
+/* Mode sombre automatique, selon le réglage de l'appareil */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #121212;
+    --color-text: #f2f2f2;
+    --color-muted: #a0a0a0;
+    --color-accent: #9d85ff;
+    --color-border: #2c2c2c;
+  }
+}
+
+/* box-sizing: border-box → le padding est inclus dans la largeur des éléments */
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: var(--font-family);
+  background: var(--color-bg);
+  color: var(--color-text);
+  line-height: 1.5;
+}
+
+/* ---------- En-tête ---------- */
+.header {
+  display: flex;
+  flex-wrap: wrap;           /* passe à la ligne sur petits écrans */
+  align-items: center;
+  gap: var(--space-m);
+  padding: var(--space-m);
+  border-bottom: 1px solid var(--color-border);
+}
+.header__logo { font-weight: 700; }
+.header__nav { display: flex; gap: var(--space-m); flex: 1; }
+.header__link { color: var(--color-muted); text-decoration: none; }
+.header__link.active { color: var(--color-accent); font-weight: 600; }
+
+/* ---------- Sélecteur de langue ---------- */
+.lang-switcher { display: flex; gap: 4px; }
+.lang-switcher__btn {
+  border: 1px solid var(--color-border);
+  background: transparent;
+  color: var(--color-text);
+  padding: 4px 10px;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.lang-switcher__btn[aria-pressed='true'] {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: #fff;
+}
+
+/* ---------- Contenu des pages ---------- */
+.page-container {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: var(--space-l) var(--space-m);
+}
+
+/* ---------- Formulaire ---------- */
+.form { display: grid; gap: var(--space-m); max-width: 420px; }
+.form__field { display: grid; gap: 4px; }
+.form__field input {
+  font: inherit;
+  padding: 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: transparent;
+  color: inherit;
+}
+
+.btn {
+  font: inherit;
+  padding: 10px 16px;
+  border: none;
+  border-radius: var(--radius);
+  background: var(--color-accent);
+  color: #fff;
+  cursor: pointer;
+  justify-self: start;
+}

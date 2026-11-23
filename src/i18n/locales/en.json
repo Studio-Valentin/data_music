@@ -1,0 +1,23 @@
+{
+  "nav": {
+    "profil": "Profile",
+    "match": "Match",
+    "formulaire": "Form",
+    "langue": "Change language"
+  },
+  "profil": {
+    "title": "Profile",
+    "intro": "This page will present the user's musical profile."
+  },
+  "match": {
+    "title": "Match",
+    "intro": "This page will present musical matches."
+  },
+  "formulaire": {
+    "title": "Form",
+    "intro": "This page will let you enter your information.",
+    "name": "Name",
+    "email": "Email address",
+    "submit": "Send"
+  }
+}
