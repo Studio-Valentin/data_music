@@ -67,9 +67,10 @@ attendues="$(ls server/database/migrations/*.cjs | wc -l | tr -d ' ')"
 reponse="$(appel -X POST -H 'Origin: https://exemple.test' -H 'Content-Type: application/json' -d '{"email":"test@exemple.fr","motDePasse":"mot-de-passe-long","invitation":"test"}' http://127.0.0.1:3000/api/inscription)"
 grep -q '"email":"test@exemple.fr"' <<<"$reponse" && ok "inscription dans le conteneur (Argon2, 256 Mio)" || echec "inscription : $reponse"
 
-lancer "$image"
+# Comme Coolify : --entrypoint imposé, le CMD de l'image est ignoré.
+lancer --entrypoint /app/ops/backend-entrypoint.sh "$image"
 attendre_sante || echec "relance"
-[ "$(sql data_music -e 'SELECT COUNT(*) FROM utilisateurs')" = "1" ] && ok "relance : aucune donnée perdue" || echec "données perdues"
+[ "$(sql data_music -e 'SELECT COUNT(*) FROM utilisateurs')" = "1" ] && ok "relance à la façon de Coolify : aucune donnée perdue" || echec "données perdues"
 
 # Sauvegarde avant migration + migration qui échoue : le serveur ne démarre pas.
 mkdir -p "$temp/migrations"

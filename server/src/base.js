@@ -11,7 +11,15 @@ export function ouvrirBase(config) {
   const { connexions, ...connection } = config.mysql
   return knex({
     client: 'mysql2',
-    connection: { ...connection, timezone: 'Z', connectTimeout: 10000 }, // dates en heure universelle
+    connection: {
+      ...connection,
+      timezone: 'Z', // dates en heure universelle
+      connectTimeout: 10000,
+      // Connexion chiffrée, exigée par MySQL 8.4 pour vérifier le mot de passe
+      // après un redémarrage. Son certificat est fabriqué par MySQL lui-même : il
+      // n'est pas vérifiable, mais l'échange reste dans le réseau privé Docker.
+      ssl: { rejectUnauthorized: false },
+    },
     pool: { min: 0, max: connexions },
     acquireConnectionTimeout: 10000,
     migrations: { directory: config.migrations, loadExtensions: ['.cjs'], tableName: 'knex_migrations' },
