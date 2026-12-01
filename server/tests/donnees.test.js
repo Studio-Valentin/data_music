@@ -69,6 +69,36 @@ test('playlists : morceaux vérifiés', async () => {
   }
 })
 
+test('import rekordbox : BPM, tonalité, genre et label conservés', async () => {
+  const m = { ...morceau(1), id: 'rb:abc', disqueId: null, disqueTitre: null, position: null, bpm: 124.98, tonalite: '8A', sourceBpm: 'rekordbox', genre: 'House', label: 'Roulé' }
+  const p = (await n.appel('POST', '/playlists', { nom: 'Set', origine: 'rekordbox', morceaux: [{ ...m, chemin: 'file://localhost/Users/moi/x.mp3' }] })).corps
+  assert.equal(p.origine, 'rekordbox')
+  const { ajouteLe, ...relu } = p.morceaux[0]
+  assert.ok(ajouteLe)
+  assert.deepEqual(relu, m) // et le chemin du fichier n'est pas gardé
+  for (const faux of [{ bpm: 5 }, { bpm: 1000 }, { bpm: '124' }, { tonalite: '13A' }, { tonalite: 'Am' }, { sourceBpm: 'x' }, { genre: 'x'.repeat(101) }]) {
+    assert.equal((await n.appel('POST', '/playlists', { nom: 'X', morceaux: [{ ...m, ...faux }] })).statut, 400, JSON.stringify(faux))
+  }
+  assert.equal((await n.appel('POST', '/playlists', { nom: 'X', origine: 'pirate' })).statut, 400)
+
+  const u = `/playlists/${p.id}/morceaux?morceau=rb:abc`
+  const corrige = (await n.appel('PATCH', u, { bpm: 125, tonalite: '9B' })).corps.morceaux[0]
+  assert.deepEqual([corrige.bpm, corrige.tonalite, corrige.sourceBpm], [125, '9B', 'utilisateur'])
+  const vide = (await n.appel('PATCH', u, {})).corps.morceaux[0]
+  assert.deepEqual([vide.bpm, vide.tonalite, vide.sourceBpm], [null, null, null])
+  assert.equal((await n.appel('PATCH', u, { bpm: 'abc' })).corps.erreur, 'playlist.bpm.erreurs.bpm')
+  assert.equal((await n.appel('PATCH', u + 'inconnu', { bpm: 120 })).statut, 404)
+})
+
+test('import : 2 000 morceaux acceptés, pas un de plus', async () => {
+  const long = (i) => ({ ...morceau(i), titre: 'T'.repeat(250) + i, artiste: 'A'.repeat(200), label: 'L'.repeat(150) })
+  const liste = Array.from({ length: 2000 }, (_, i) => long(i))
+  const r = await n.appel('POST', '/playlists', { nom: 'Grosse', morceaux: liste })
+  assert.equal(r.statut, 201)
+  assert.equal(r.corps.morceaux.length, 2000)
+  assert.equal((await n.appel('POST', '/playlists', { nom: 'Trop', morceaux: [...liste, long(2000)] })).statut, 400)
+})
+
 test('vidéos : proposer, remplacer, oublier', async () => {
   const u = '/videos?morceau=' + encodeURIComponent('disque-1:A1')
   assert.equal((await n.appel('GET', u)).corps.videoId, null)

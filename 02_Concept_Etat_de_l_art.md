@@ -604,8 +604,8 @@ Discogs ne fournit ni BPM ni tonalité. Plusieurs pistes existent, d'inégale qu
 | **2** | Comptes, collection, wantlist, notes, filtres | ✅ Fait (démo) |
 | **3** | Suppression de Sales et des prix ; étape username ; profil enrichi (photo, public / privé, partage) | ✅ Fait (démo) |
 | **4** | Playlists créées dans Moodio + lecteur YouTube intégré | ✅ Fait (démo) |
-| **4 bis** | **Mise en ligne et serveur** ([03_Mise_en_ligne_Serveur.md](03_Mise_en_ligne_Serveur.md)). Passe 1 : démo en ligne. Passe 2A : API Node.js, MySQL 8.4, vrais comptes sur invitation. Passe 2B : e-mails, Discogs, YouTube, Google | Passe 1 : ✅ en ligne sur `moodio.edwrd.fr`. Passe 2 : en cours, **avant l'étape 6** |
-| **5** | Imports de playlist YouTube et rekordbox XML ; BPM et tonalité (rekordbox, puis Deezer / GetSongBPM) ; filtres BPM | À faire |
+| **4 bis** | **Mise en ligne et serveur** ([03_Mise_en_ligne_Serveur.md](03_Mise_en_ligne_Serveur.md)). Passe 1 : démo en ligne. Passe 2A : API Node.js, MySQL 8.4, vrais comptes sur invitation. Passe 2B : e-mails, Discogs, YouTube, Google | Passe 1 : ✅ en ligne sur `moodio.edwrd.fr`. Passe 2A : ✅ en ligne. Passe 2B : en attente des clés |
+| **5** | **5A** : import rekordbox XML, BPM et tonalité, filtres et tris, correction à la main, vinyles retrouvés. **5B** : import de playlist YouTube (clé d'API), BPM par Deezer / GetSongBPM | 5A : ✅ fait. 5B : à faire |
 | **6** | Social : recherche d'utilisateurs, profil public, abonnements, suivre / copier une playlist | À faire |
 | **7** | Import Discogs vers la collection et la wantlist | À faire |
 | **8** | Propositions de la section 6, selon les priorités | À faire |

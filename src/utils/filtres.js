@@ -14,17 +14,23 @@
 // Un critère sans choix ne filtre rien.
 // =============================================================
 
+import { ordreTonalite } from './tonalite'
+
 // Liste des critères proposés dans le panneau de filtres.
 // Le nom sert aussi de clé dans l'URL (?style=House&style=Acid+House).
-export const CRITERES = ['genre', 'style', 'format', 'artiste', 'label', 'pays']
+// (tonalité : seulement pour les morceaux importés ; le critère n'apparaît pas s'il est vide)
+export const CRITERES = ['genre', 'style', 'tonalite', 'format', 'artiste', 'label', 'pays']
+// Les critères « entre un minimum et un maximum ».
+export const BORNES = ['anneeMin', 'anneeMax', 'bpmMin', 'bpmMax']
 
 // Pour chaque critère, comment lire la ou les valeurs d'un disque.
 // (Un disque peut avoir plusieurs genres, d'où les tableaux.)
 const LECTEURS = {
-  format: (d) => [d.format],
+  tonalite: (d) => [d.tonalite].filter(Boolean),
+  format: (d) => [d.format].filter(Boolean),
   artiste: (d) => d.artists.map((a) => a.name),
   label: (d) => d.labels.map((l) => l.name),
-  pays: (d) => [d.country],
+  pays: (d) => [d.country].filter(Boolean),
   genre: (d) => d.genres,
   style: (d) => d.styles,
 }
@@ -37,6 +43,13 @@ export function choisis(filtres, critere) {
   return valeur ? [valeur] : []
 }
 
+// La valeur est-elle entre les bornes ? Une valeur inconnue ne passe pas une borne.
+function entre(valeur, min, max) {
+  if (!min && !max) return true
+  if (valeur == null) return false
+  return (!min || valeur >= Number(min)) && (!max || valeur <= Number(max))
+}
+
 // Le disque respecte-t-il les filtres ?
 // "sauf" permet d'ignorer un critère : utile pour compter les choix
 // possibles d'un critère sans qu'il se limite lui-même.
@@ -46,9 +59,7 @@ export function correspond(disque, filtres, sauf = null) {
     const voulus = choisis(filtres, critere)
     if (voulus.length && !LECTEURS[critere](disque).some((v) => voulus.includes(v))) return false
   }
-  if (filtres.anneeMin && disque.year < Number(filtres.anneeMin)) return false
-  if (filtres.anneeMax && disque.year > Number(filtres.anneeMax)) return false
-  return true
+  return entre(disque.year, filtres.anneeMin, filtres.anneeMax) && entre(disque.bpm, filtres.bpmMin, filtres.bpmMax)
 }
 
 // Ne garde que les disques qui respectent les filtres choisis.
@@ -73,11 +84,14 @@ export function extraireOptions(disques, filtres = {}) {
     }
     // Une valeur choisie reste toujours affichée (pour pouvoir la décocher), même à 0.
     for (const valeur of choisis(filtres, critere)) if (!compte.has(valeur)) compte.set(valeur, 0)
-    options[critere] = [...compte].map(([valeur, nombre]) => ({ valeur, nombre })).sort((a, b) => a.valeur.localeCompare(b.valeur))
+    options[critere] = [...compte].map(([valeur, nombre]) => ({ valeur, nombre })).sort((a, b) => (critere === 'tonalite' ? ordreTonalite(a.valeur, b.valeur) : a.valeur.localeCompare(b.valeur)))
   }
-  const annees = disques.map((d) => d.year)
+  const annees = disques.map((d) => d.year).filter(Boolean)
   options.anneeMin = annees.length ? Math.min(...annees) : null
   options.anneeMax = annees.length ? Math.max(...annees) : null
+  const bpms = disques.map((d) => d.bpm).filter(Boolean)
+  options.bpmMin = bpms.length ? Math.floor(Math.min(...bpms)) : null
+  options.bpmMax = bpms.length ? Math.ceil(Math.max(...bpms)) : null
   return options
 }
 
@@ -101,5 +115,5 @@ export function trier(disques, critere, extra = {}) {
 
 // Indique si au moins un filtre est actif (pour afficher "Réinitialiser").
 export function filtresActifs(filtres) {
-  return CRITERES.some((c) => choisis(filtres, c).length > 0) || Boolean(filtres.anneeMin) || Boolean(filtres.anneeMax)
+  return CRITERES.some((c) => choisis(filtres, c).length > 0) || BORNES.some((b) => Boolean(filtres[b]))
 }

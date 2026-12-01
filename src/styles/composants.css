@@ -641,3 +641,31 @@ label.btn:has(input:focus-visible) { outline: 2px solid var(--color-accent); out
   .lecteur__commandes { padding-right: var(--space-m); }
   .lecteur__proposer { padding-top: 0; padding-bottom: var(--space-m); }
 }
+
+/* ---------- BPM et tonalité ---------- */
+.bpm { color: var(--color-muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bpm--bouton { background: none; border: 1px solid transparent; border-radius: var(--radius); padding: 0.3rem 0.5rem; min-height: 2.25rem; cursor: pointer; font-family: inherit; }
+.bpm--bouton:hover, .bpm--bouton:focus-visible { border-color: var(--color-border); color: var(--color-text); }
+.bpm--vide { opacity: 0.55; }
+.bpm-form { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; }
+.bpm-form input { width: 4.5rem; }
+.bpm-form input, .bpm-form select { padding: 0.3rem; font: inherit; color: inherit; background: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--radius); }
+.bpm-form__erreur { flex-basis: 100%; color: var(--color-danger); }
+/* Téléphone : le formulaire passe sous le titre, sur toute la largeur */
+@media (max-width: 640px) {
+  .tracklist__ligne:has(.bpm-form) { flex-wrap: wrap; }
+  .bpm-form { order: 1; flex-basis: 100%; justify-content: flex-end; }
+}
+.playlist__suite { margin-top: var(--space-m); }
+
+/* ---------- Import rekordbox ---------- */
+.import-zone { display: grid; gap: var(--space-s); place-items: center; text-align: center; padding: var(--space-l) var(--space-m); border: 2px dashed var(--color-border); border-radius: var(--radius); cursor: pointer; }
+.import-zone:hover, .import-zone--survol, .import-zone:focus-within { border-color: var(--color-accent); background: var(--color-surface); }
+.import-arbre, .import-lignes, .import-creees { list-style: none; margin: 0; padding: 0; }
+.import-arbre .import-arbre { padding-left: var(--space-m); }
+.import-arbre summary, .import-playlist summary { cursor: pointer; padding: var(--space-s) 0; }
+.import-playlist { border-bottom: 1px solid var(--color-border); }
+.import-lignes > li { padding: 0.25rem 0; border-top: 1px solid var(--color-border); }
+.import-ligne--retiree { opacity: 0.5; }
+.import-vinyle { margin-left: 1.6rem; font-size: 0.85rem; color: var(--color-muted); }
+.import .profil__actions { margin-top: var(--space-m); }

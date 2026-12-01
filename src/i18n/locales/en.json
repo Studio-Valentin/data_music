@@ -33,9 +33,6 @@
   "filtres": {
     "titre": "Filters",
     "trierPar": "Sort by",
-    "periode": "Period",
-    "anneeMin": "Earliest year",
-    "anneeMax": "Latest year",
     "reinitialiser": "Reset filters",
     "criteres": {
       "format": "Format",
@@ -43,7 +40,8 @@
       "label": "Label",
       "pays": "Country",
       "genre": "Genre",
-      "style": "Style"
+      "style": "Style",
+      "tonalite": "Key"
     },
     "tris": {
       "ordre": "Playlist order",
@@ -53,13 +51,27 @@
       "anneeAsc": "Year (oldest first)",
       "titre": "Title (A → Z)",
       "artiste": "Artist (A → Z)",
-      "note": "My rating"
+      "note": "My rating",
+      "bpmAsc": "BPM (slow → fast)",
+      "bpmDesc": "BPM (fast → slow)"
     },
     "chercher": "Search {{critere}}…",
     "autres": "Other",
     "aucunChoix": "No match.",
     "actifs": "Active filters",
-    "retirer": "Remove filter “{{valeur}}”"
+    "retirer": "Remove filter “{{valeur}}”",
+    "plages": {
+      "annee": {
+        "titre": "Period",
+        "Min": "Minimum year",
+        "Max": "Maximum year"
+      },
+      "bpm": {
+        "titre": "BPM",
+        "Min": "Minimum BPM",
+        "Max": "Maximum BPM"
+      }
+    }
   },
   "disque": {
     "introuvable": "This record could not be found.",
@@ -293,8 +305,7 @@
     "publique": "Public",
     "privee": "Private",
     "import": {
-      "bouton": "Import (YouTube, rekordbox)",
-      "bientot": "Importing from YouTube and rekordbox is coming soon."
+      "bouton": "Import (rekordbox)"
     },
     "menu": {
       "titre": "Add to a playlist",
@@ -335,7 +346,20 @@
     "selection_other": "{{count}} tracks of {{total}}",
     "reordonnerImpossible": "A sort or filters are active: the playlist can’t be reordered.",
     "revenirOrdre": "Back to the full playlist",
-    "aucunResultat": "No track matches these filters."
+    "aucunResultat": "No track matches these filters.",
+    "bpm": {
+      "modifier": "BPM and key of “{{titre}}”: {{valeur}}. Edit",
+      "sources": {
+        "rekordbox": "Analysed by rekordbox",
+        "utilisateur": "Entered by the playlist author"
+      },
+      "erreurs": {
+        "bpm": "BPM must be a number between 20 and 999.",
+        "tonalite": "Unknown key."
+      }
+    },
+    "afficherPlus_one": "Show {{count}} more track",
+    "afficherPlus_other": "Show {{count}} more tracks"
   },
   "erreurs": {
     "injoignable": "The server is not responding. Check your connection, then try again.",
@@ -351,5 +375,42 @@
     "tropGros": "This is too large.",
     "limite": "You have reached the maximum allowed.",
     "indisponible": "This feature is not available yet."
+  },
+  "importer": {
+    "titre": "Import from rekordbox",
+    "etapes": {
+      "fichier": "Drop your rekordbox library to create your playlists, with their BPM and keys.",
+      "choix": "Tick the playlists to import.",
+      "apercu": "Check before importing: untick the tracks you do not want, and confirm the vinyl matches."
+    },
+    "deposer": "Drop your rekordbox.xml file here",
+    "ouChoisir": "or tap to choose it",
+    "comment": "In rekordbox (on a computer): File › Export Collection in xml format.",
+    "prive": "The file is read on your device. Your file paths are neither sent nor stored.",
+    "youtube": "YouTube playlist import",
+    "continuer_one": "Continue with {{count}} playlist",
+    "continuer_other": "Continue with {{count}} playlists",
+    "autreFichier": "Choose another file",
+    "retour": "Back to playlist selection",
+    "importer_one": "Import {{count}} playlist",
+    "importer_other": "Import {{count}} playlists",
+    "vinyles_one": "{{count}} vinyl match",
+    "vinyles_other": "{{count}} vinyl matches",
+    "ignores_one": "{{count}} track skipped (duplicate, missing, or beyond 2,000).",
+    "ignores_other": "{{count}} tracks skipped (duplicates, missing, or beyond 2,000).",
+    "suite_one": "And {{count}} more track, which will be imported too.",
+    "suite_other": "And {{count}} more tracks, which will be imported too.",
+    "niveaux": {
+      "sur": "Found on vinyl",
+      "averifier": "To check"
+    },
+    "fini_one": "{{count}} playlist imported. It is private: you can make it public whenever you like.",
+    "fini_other": "{{count}} playlists imported. They are private: you can make them public whenever you like.",
+    "erreurs": {
+      "format": "This file is not a rekordbox XML export.",
+      "vide": "This file contains no playlist with tracks.",
+      "poids": "File too large: 100 MB maximum.",
+      "lecture": "This file cannot be read."
+    }
   }
 }

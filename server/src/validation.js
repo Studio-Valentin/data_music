@@ -38,7 +38,8 @@ export function username(valeur) {
 // ---------- Textes et identifiants ----------
 function texte(valeur, max, { vide = false } = {}) {
   if (typeof valeur !== 'string') throw requeteInvalide()
-  const propre = valeur.replace(SANS_CONTROLE, ' ').trim()
+  // toWellFormed : remplace un caractère coupé en deux (MySQL le refuserait)
+  const propre = valeur.toWellFormed().replace(SANS_CONTROLE, ' ').trim()
   if ((!vide && !propre) || propre.length > max) throw requeteInvalide()
   return propre
 }
@@ -77,10 +78,29 @@ export function uuid(valeur) {
 
 // ---------- Playlists ----------
 export function nomPlaylist(valeur) {
-  const propre = typeof valeur === 'string' ? valeur.replace(SANS_CONTROLE, ' ').trim().replace(/\s+/g, ' ') : ''
+  const propre = typeof valeur === 'string' ? valeur.toWellFormed().replace(SANS_CONTROLE, ' ').trim().replace(/\s+/g, ' ') : ''
   if (!propre) throw requeteInvalide('playlists.erreurs.nomVide')
   if (propre.length > 60) throw requeteInvalide('playlists.erreurs.nomLong')
   return propre
+}
+
+export function origine(valeur) {
+  if (!['creee', 'rekordbox'].includes(valeur)) throw requeteInvalide()
+  return valeur
+}
+
+// BPM : entre 20 et 999, arrondi à 2 décimales. null = inconnu.
+export function bpm(valeur) {
+  if (valeur === null) return null
+  if (typeof valeur !== 'number' || !(valeur >= 20 && valeur <= 999)) throw requeteInvalide('playlist.bpm.erreurs.bpm')
+  return Math.round(valeur * 100) / 100
+}
+
+// Tonalité en notation Camelot : 1A à 12B. null = inconnue.
+export function tonalite(valeur) {
+  if (valeur === null) return null
+  if (typeof valeur !== 'string' || !/^(1[0-2]|[1-9])[AB]$/.test(valeur)) throw requeteInvalide('playlist.bpm.erreurs.tonalite')
+  return valeur
 }
 
 // Ne garde que les champs connus (voir src/utils/morceaux.js).
@@ -100,6 +120,14 @@ export function morceaux(valeur, max) {
         return v
       }),
       video_id: facultatif(m.videoId, videoId),
+      bpm: bpm(m.bpm ?? null),
+      tonalite: tonalite(m.tonalite ?? null),
+      source_bpm: facultatif(m.sourceBpm, (v) => {
+        if (!['rekordbox', 'utilisateur'].includes(v)) throw requeteInvalide()
+        return v
+      }),
+      genre: facultatif(m.genre, (v) => texte(v, 100)),
+      label: facultatif(m.label, (v) => texte(v, 200)),
     }
   })
 }

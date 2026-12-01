@@ -50,10 +50,9 @@ export default function Playlists() {
           <button type="button" className="btn btn--plein" onClick={() => setNom('')} aria-expanded={nom !== null}>
             ＋ {t('playlists.nouvelle')}
           </button>
-          {/* Imports YouTube et rekordbox : étape 5 de la feuille de route */}
-          <button type="button" className="btn" disabled title={t('playlists.import.bientot')}>
-            {t('playlists.import.bouton')} <span className="badge">{t('commun.bientot')}</span>
-          </button>
+          <Link to="/playlists/importer" className="btn">
+            {t('playlists.import.bouton')}
+          </Link>
         </div>
       </header>
 
@@ -100,7 +99,7 @@ export default function Playlists() {
                 {p.nom}
               </Link>
               <p className="carte__meta">
-                {t('playlists.nbMorceaux', { count: p.morceaux.length })} · {p.estPublique ? t('playlists.publique') : `🔒 ${t('playlists.privee')}`}
+                {p.origine === 'rekordbox' && <span className="badge">rekordbox</span>} {t('playlists.nbMorceaux', { count: p.morceaux.length })} · {p.estPublique ? t('playlists.publique') : `🔒 ${t('playlists.privee')}`}
               </p>
             </li>
           ))}

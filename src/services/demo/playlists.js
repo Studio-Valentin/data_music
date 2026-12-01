@@ -83,7 +83,7 @@ export async function getPlaylist(playlistId, userId) {
 
 // ---------- Création, modification, suppression ----------
 
-export async function creerPlaylist(userId, nom, morceauxInitiaux = []) {
+export async function creerPlaylist(userId, nom, morceauxInitiaux = [], origine = 'creee') {
   await attendre(120)
   const date = maintenant()
   const playlist = {
@@ -91,7 +91,7 @@ export async function creerPlaylist(userId, nom, morceauxInitiaux = []) {
     proprietaireId: userId,
     nom: verifierNom(nom),
     estPublique: false,
-    origine: 'creee',
+    origine,
     creeLe: date,
     modifieLe: date,
     morceaux: morceauxInitiaux.map((m) => ({ ...m, ajouteLe: date })),
@@ -135,6 +135,17 @@ export async function ajouterMorceaux(userId, playlistId, morceaux) {
 export async function retirerMorceau(userId, playlistId, morceauId) {
   await attendre(80)
   return modifier(userId, playlistId, (p) => ({ ...p, morceaux: p.morceaux.filter((m) => m.id !== morceauId) }))
+}
+
+// Corrige à la main le BPM et la tonalité d'un morceau.
+export async function modifierBpm(userId, playlistId, morceauId, { bpm, tonalite }) {
+  await attendre(80)
+  if (bpm !== null && !(bpm >= 20 && bpm <= 999)) throw new Error('playlist.bpm.erreurs.bpm')
+  const sourceBpm = bpm === null && tonalite === null ? null : 'utilisateur'
+  return modifier(userId, playlistId, (p) => ({
+    ...p,
+    morceaux: p.morceaux.map((m) => (m.id === morceauId ? { ...m, bpm, tonalite, sourceBpm } : m)),
+  }))
 }
 
 // Déplace le morceau situé à "de" vers la position "vers" (indices à partir de 0).

@@ -33,7 +33,9 @@ export default function useApparition(dependances = []) {
       gsap.from(elements, {
         opacity: 0,
         y: 24,
-        stagger: 0.06, // décalage entre chaque élément
+        // Décalage entre chaque élément : 0,06 s, moins s'il y en a beaucoup
+        // (sinon une playlist de 500 morceaux mettrait 30 s à apparaître).
+        stagger: Math.min(0.06, 1.2 / elements.length),
         clearProps: 'opacity,transform', // nettoie les styles à la fin
       })
     },

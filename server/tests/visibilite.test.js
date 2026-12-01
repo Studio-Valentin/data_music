@@ -58,6 +58,7 @@ test('un autre membre ne peut rien modifier, même une playlist publique', async
     ['POST', '/morceaux', { morceaux: [morceau(9)] }],
     ['DELETE', '/morceaux?morceau=' + encodeURIComponent('disque-1:A1')],
     ['PUT', '/ordre', { de: 0, vers: 1 }],
+    ['PATCH', '/morceaux?morceau=' + encodeURIComponent('disque-1:A1'), { bpm: 120 }],
     ['DELETE', ''],
   ]) {
     assert.equal((await bob.appel(methode, `/playlists/${p.id}${chemin}`, corps)).statut, 404, methode + chemin)

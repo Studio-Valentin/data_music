@@ -15,5 +15,6 @@ export const {
   supprimerPlaylist,
   ajouterMorceaux,
   retirerMorceau,
+  modifierBpm,
   deplacerMorceau,
 } = MODE_API ? api : demo
