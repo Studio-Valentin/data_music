@@ -1,4 +1,6 @@
-# Concept et état de l'art — Data Music
+# Concept et état de l'art — Moodio
+
+> Le projet s'appelait « Data Music » ; les noms techniques (dépôt, base) sont restés.
 
 > Document de référence du projet. Il décrit **ce que fait la plateforme** (concept, fonctionnalités, parcours) et **avec quelles technologies** on peut la construire (état de l'art).
 > Cadre : **prototype / portfolio**. On utilise de vraies données quand c'est possible (Discogs, YouTube, rekordbox) et des données de démonstration sinon.
@@ -21,7 +23,7 @@
 | **Quota / limite de requêtes** | Nombre maximum de questions qu'on a le droit de poser à une API sur une période donnée. |
 | **OAuth** | Système qui permet de se connecter « avec Google » (ou autre) sans créer de nouveau mot de passe. |
 | **Cache** | Mémoire temporaire : on garde une réponse déjà reçue pour ne pas redemander la même chose à l'API. |
-| **Scraping** | Lire automatiquement le contenu HTML d'un site qui n'a pas d'API. Technique fragile, souvent interdite par les conditions d'utilisation : **Data Music ne l'utilise pas**. La recherche de disques passe par l'API officielle de Discogs. |
+| **Scraping** | Lire automatiquement le contenu HTML d'un site qui n'a pas d'API. Technique fragile, souvent interdite par les conditions d'utilisation : **Moodio ne l'utilise pas**. La recherche de disques passe par l'API officielle de Discogs. |
 | **Release** | Terme Discogs : une édition précise d'un disque (pays, année, pressage, format). |
 | **Wantlist** | Liste des disques qu'on n'a pas encore mais qu'on aimerait trouver. |
 | **Username** | Nom d'utilisateur public et unique (ex. `digger_paris`). Il sert d'adresse au profil : `/u/digger_paris`. |
@@ -38,7 +40,7 @@
 
 ## 1. Vision et pitch
 
-**Data Music est le compagnon du digger de vinyles : chercher un disque, gérer sa collection et sa wantlist, créer et écouter des playlists, et suivre d'autres passionnés pour découvrir de nouveaux morceaux.**
+**Moodio est le compagnon du digger de vinyles : chercher un disque, gérer sa collection et sa wantlist, créer et écouter des playlists, et suivre d'autres passionnés pour découvrir de nouveaux morceaux.**
 
 **Pour qui ?** Collectionneurs, DJ et « diggers », c'est-à-dire les amateurs qui fouillent les bacs à la recherche de disques précis.
 
@@ -51,7 +53,7 @@
 - **Discogs** fait office de base de données collaborative (et de marketplace).
 - **HHV, Decks, Juno, Deejay, Coldcuts Hot Wax** sont des boutiques en ligne : une source d'inspiration visuelle.
 - **Spotify, YouTube Music** sont des services d'écoute, sans lien avec le vinyle.
-- **Data Music** ne vend rien et ne compare pas les prix : c'est un **outil de découverte, d'organisation et de partage**, centré sur le disque et ses morceaux.
+- **Moodio** ne vend rien et ne compare pas les prix : c'est un **outil de découverte, d'organisation et de partage**, centré sur le disque et ses morceaux.
 
 > **Abandonné :** l'affichage des prix et la liste des revendeurs (page Sales). Ces informations ne sont pas accessibles publiquement : l'API Discogs ne liste pas les annonces d'un disque, et les boutiques n'ont pas d'API.
 
@@ -70,7 +72,7 @@ Chaque fonctionnalité est décrite par une *user story* (« En tant que… je v
 - **Étape « Choisis ton username »**, juste après l'email et le mot de passe (ou après la première connexion OAuth) :
   - le champ vérifie **en direct** si le nom est libre (« ✓ disponible » / « déjà pris ») ;
   - règles : 3 à 20 caractères, lettres minuscules, chiffres, `_` et `.` ; `Digger` et `digger` sont considérés comme identiques ;
-  - 💡 **Proposition** : une liste de noms réservés (`admin`, `datamusic`, `support`…) ;
+  - 💡 **Proposition** : une liste de noms réservés (`admin`, `moodio`, `support`…) ;
   - bouton **« Passer cette étape »** : un nom générique est attribué (`username01`, `username02`… le prochain numéro libre). Il reste modifiable depuis le profil.
 - Mot de passe oublié, déconnexion, suppression du compte.
 
@@ -157,7 +159,7 @@ Accessible par le bouton **« Mon profil »** de l'en-tête.
 - **Photo de profil** : ajout, remplacement, suppression. Recadrage carré, affichage en rond. Formats JPG / PNG / WebP, 5 Mo maximum.
 - **Modifier le username**, avec la même vérification de disponibilité qu'à l'inscription.
 - **Public / privé** : un interrupteur, avec une phrase qui explique la conséquence (« Les autres membres pourront voir vos playlists publiques, votre collection et votre wantlist »).
-- **Partager mon profil** : copie du lien `datamusic…/u/username`. Sur mobile, ouverture de la fenêtre de partage du téléphone.
+- **Partager mon profil** : copie du lien `moodio…/u/username`. Sur mobile, ouverture de la fenêtre de partage du téléphone.
 - **Demandes d'abonnement** (si le profil est privé) : liste des demandes reçues, avec **Accepter** / **Refuser**. Un abonné accepté voit le contenu du profil privé.
 - **Abonnés** et **Abonnements** : deux compteurs cliquables qui ouvrent la liste des personnes (photo + username + bouton S'abonner / Se désabonner).
 - **Paramètres du compte** (déjà en place) : changer de mot de passe, se déconnecter, supprimer le compte.
@@ -180,17 +182,17 @@ Une page **Playlists** dans l'en-tête regroupe **toutes mes playlists**, quelle
 
 **Quatre origines :**
 
-1. **Créée dans Data Music.** « Nouvelle playlist » → je la nomme → j'y ajoute des morceaux depuis les fiches disque ou les résultats de recherche.
+1. **Créée dans Moodio.** « Nouvelle playlist » → je la nomme → j'y ajoute des morceaux depuis les fiches disque ou les résultats de recherche.
 
 2. **Importée de YouTube.** Je colle le lien (URL) d'une playlist YouTube.
-   1. Data Music récupère la liste des vidéos ; chaque vidéo devient un morceau.
+   1. Moodio récupère la liste des vidéos ; chaque vidéo devient un morceau.
    2. Un **écran de prévisualisation** liste les morceaux trouvés ; je coche ou décoche chaque ligne.
    3. Quand le morceau existe en vinyle, un badge **« Trouvé en vinyle »** propose le disque correspondant, avec une validation pour les correspondances incertaines (voir 5.4).
    4. La playlist est créée : je peux la renommer et la modifier comme les autres.
 
-3. **Importée de rekordbox (XML).** Pour les DJ : dans rekordbox, *Fichier › Exporter la collection au format XML*, puis je dépose ce fichier dans Data Music.
+3. **Importée de rekordbox (XML).** Pour les DJ : dans rekordbox, *Fichier › Exporter la collection au format XML*, puis je dépose ce fichier dans Moodio.
    1. Le fichier est **lu directement dans le navigateur** : aucune API n'est nécessaire, et le fichier n'est pas envoyé en entier sur un serveur.
-   2. Data Music affiche l'arborescence des dossiers et playlists de rekordbox ; je coche celles à importer.
+   2. Moodio affiche l'arborescence des dossiers et playlists de rekordbox ; je coche celles à importer.
    3. Pour chaque morceau sont récupérés : titre, artiste, album, label, année, genre, **BPM** et **tonalité**, déjà analysés par rekordbox.
    4. Les **chemins des fichiers audio** de l'ordinateur ne sont **pas** conservés : ce sont des données personnelles, inutiles en ligne.
    5. Même suite que pour YouTube : recherche d'une vidéo pour l'écoute, correspondance vinyle proposée.
@@ -211,10 +213,10 @@ Une page **Playlists** dans l'en-tête regroupe **toutes mes playlists**, quelle
 - Si l'auteur repasse sa playlist (ou son profil) en privé, elle devient **« Indisponible »** chez ceux qui la suivent. Les copies, elles, sont conservées.
 
 ### 2.11 Écoute
-> En tant qu'utilisateur, je veux écouter les morceaux et les playlists sans quitter Data Music.
+> En tant qu'utilisateur, je veux écouter les morceaux et les playlists sans quitter Moodio.
 
 - **Lecteur persistant** en bas de l'écran, **centré** : la musique continue pendant que je navigue d'une page à l'autre.
-- **Mini-lecteur carré :** la vidéo YouTube est le petit visuel carré du lecteur (200 × 200 px). C'est la **plus petite taille autorisée** par YouTube (viewport minimum de 200 × 200 px, vidéo toujours visible, jamais en audio seul). Tout le reste (titre, boutons, progression, file) est dessiné par Data Music.
+- **Mini-lecteur carré :** la vidéo YouTube est le petit visuel carré du lecteur (200 × 200 px). C'est la **plus petite taille autorisée** par YouTube (viewport minimum de 200 × 200 px, vidéo toujours visible, jamais en audio seul). Tout le reste (titre, boutons, progression, file) est dessiné par Moodio.
 - **Piste d'évolution (Proposition) :** pour un lecteur 100 % libre, avec la pochette du disque à la place de la vidéo, il faudrait changer de source audio : extraits de 30 s (API Deezer, sans morceau entier) ou Spotify Web Playback SDK (Premium obligatoire).
 - Contrôles : lecture / pause, précédent / suivant, barre de progression, volume, **file d'attente**.
 - On peut écouter : un morceau, un disque entier, une playlist.
@@ -244,7 +246,7 @@ Sur la **Collection** comme sur la **Wantlist**, un bouton **« Importer depuis 
 ### 3.1 Plan du site
 
 ```
-Data Music
+Moodio
 ├── Accueil / Recherche ............... public
 ├── Connexion / Inscription ........... public
 │     └── Étape « Choisis ton username » (ou Passer)
@@ -366,7 +368,7 @@ La collection et la wantlist suivent la règle du profil : visibles par les autr
 | **Coldcuts Hot Wax** | Disquaire indépendant | Sélection pointue | Basique | — | — | Extraits | Curation, ton « disquaire » |
 | **Beatport** | Vente numérique pour DJ | Fichiers audio | **BPM, tonalité**, genre | Playlists, charts | Charts d'artistes | Extraits | Filtres DJ (BPM, tonalité) à imiter |
 | **Spotify** | Streaming | Très vaste, peu de vinyle | Simple | Playlists, partage | Abonnements, profils | Complète (Premium) | Référence UX des playlists |
-| **YouTube / YouTube Music** | Vidéo et streaming | Immense, raretés comprises | Simple | Playlists publiques / privées | Abonnements aux chaînes | Complète (gratuite avec pub) | Source d'écoute de Data Music |
+| **YouTube / YouTube Music** | Vidéo et streaming | Immense, raretés comprises | Simple | Playlists publiques / privées | Abonnements aux chaînes | Complète (gratuite avec pub) | Source d'écoute de Moodio |
 | **Bandcamp** | Vente directe artistes | Indépendants | Par tag | Collection publique, wishlist | **Suivre des fans**, fil d'activité | Complète | Le modèle social le plus proche : « ma collection » + « je suis ce fan » |
 | **RateYourMusic** | Base communautaire + notes | Très vaste | Avancée (genres fins) | Listes, notes | Profils, suivis | — | Notes et listes comme moyen de découverte |
 | **Last.fm** | Historique d'écoute | Très vaste | Simple | — | Abonnés, voisins musicaux | Via services liés | Profil comme vitrine de goûts |
@@ -377,12 +379,12 @@ La collection et la wantlist suivent la règle du profil : visibles par les autr
 
 ### 5.2 Plateformes sociales de musique : ce qu'on en retient
 
-- **Bandcamp** : la collection est publique par défaut, on suit des fans dont on voit les achats dans un fil d'activité. Le meilleur modèle pour Data Music.
+- **Bandcamp** : la collection est publique par défaut, on suit des fans dont on voit les achats dans un fil d'activité. Le meilleur modèle pour Moodio.
 - **Spotify** : profils publics, playlists publiques / privées / collaboratives, compteur d'abonnés sur chaque playlist, partage par lien avec aperçu.
 - **Instagram** (comme référence d'usage, pas musicale) : les profils privés reçoivent des **demandes d'abonnement**, que le propriétaire accepte ou refuse.
 - **RateYourMusic** : listes thématiques partagées, très utilisées pour la découverte.
 
-**Différenciation de Data Music :** une interface claire et visuelle, centrée sur le vinyle, avec l'écoute intégrée et l'import depuis YouTube et rekordbox.
+**Différenciation de Moodio :** une interface claire et visuelle, centrée sur le vinyle, avec l'écoute intégrée et l'import depuis YouTube et rekordbox.
 
 ### 5.3 Sources de données musicales
 
@@ -535,7 +537,7 @@ Discogs ne fournit ni BPM ni tonalité. Plusieurs pistes existent, d'inégale qu
 | Chargement des données | **TanStack Query** | Appels aux API, cache, états « chargement » et « erreur » |
 | Backend | **API Node.js** + base **MySQL 8.4 LTS** dédiée | Comptes, listes, playlists, abonnements, photos, appels à Discogs / YouTube / Deezer |
 | Écoute | **YouTube IFrame Player API** | Lecteur intégré |
-| Hébergement | **VPS OVH + Coolify** (Docker) | Mise en ligne automatique depuis GitHub, sur `datamusic.edwrd.fr` |
+| Hébergement | **VPS OVH + Coolify** (Docker) | Mise en ligne automatique depuis GitHub, sur `moodio.edwrd.fr` |
 
 **Pourquoi un backend est-il obligatoire ?**
 - Les **clés d'API** (Discogs, YouTube, GetSongBPM) ne doivent jamais être visibles dans le code du navigateur.
@@ -601,8 +603,8 @@ Discogs ne fournit ni BPM ni tonalité. Plusieurs pistes existent, d'inégale qu
 | **1** | Recherche, fiche disque, fiches artiste et label | ✅ Fait (démo) |
 | **2** | Comptes, collection, wantlist, notes, filtres | ✅ Fait (démo) |
 | **3** | Suppression de Sales et des prix ; étape username ; profil enrichi (photo, public / privé, partage) | ✅ Fait (démo) |
-| **4** | Playlists créées dans Data Music + lecteur YouTube intégré | ✅ Fait (démo) |
-| **4 bis** | **Mise en ligne et serveur** ([03_Mise_en_ligne_Serveur.md](03_Mise_en_ligne_Serveur.md)). Passe 1 : démo en ligne, protégée par mot de passe. Passe 2 : API Node.js, MySQL 8.4, vrais comptes, appels à Discogs et YouTube | Passe 1 : fichiers prêts, installation à faire. Passe 2 : à faire, **avant l'étape 6** |
+| **4** | Playlists créées dans Moodio + lecteur YouTube intégré | ✅ Fait (démo) |
+| **4 bis** | **Mise en ligne et serveur** ([03_Mise_en_ligne_Serveur.md](03_Mise_en_ligne_Serveur.md)). Passe 1 : démo en ligne. Passe 2A : API Node.js, MySQL 8.4, vrais comptes sur invitation. Passe 2B : e-mails, Discogs, YouTube, Google | Passe 1 : ✅ en ligne sur `moodio.edwrd.fr`. Passe 2 : en cours, **avant l'étape 6** |
 | **5** | Imports de playlist YouTube et rekordbox XML ; BPM et tonalité (rekordbox, puis Deezer / GetSongBPM) ; filtres BPM | À faire |
 | **6** | Social : recherche d'utilisateurs, profil public, abonnements, suivre / copier une playlist | À faire |
 | **7** | Import Discogs vers la collection et la wantlist | À faire |

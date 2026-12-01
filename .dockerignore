@@ -1,12 +1,18 @@
-# Ce qui n'est pas envoyé à Docker pour construire l'image
+# Ce qui n'est pas envoyé à Docker pour construire les images.
+# ⚠️ server/ et deploiement/ doivent RESTER : l'image de l'API est aussi
+# construite depuis la racine du dépôt (voir server/Dockerfile).
 .git
 .github
-node_modules
+**/node_modules
 dist
 *.md
 *.log
 *.local
+.local
+.secrets
 .env
 .env.*
+**/.env
+**/.env.*
 .vscode
 .DS_Store

@@ -32,7 +32,7 @@ export const USERNAME_MIN = 3
 export const USERNAME_MAX = 20
 const USERNAME_AUTORISE = /^[a-z0-9_.]+$/
 // Noms réservés : ils pourraient faire croire à un compte officiel.
-const USERNAMES_RESERVES = ['admin', 'administrateur', 'datamusic', 'data_music', 'support', 'aide', 'help', 'contact', 'moderateur', 'moderator', 'root', 'system', 'api', 'profil', 'compte']
+const USERNAMES_RESERVES = ['admin', 'administrateur', 'moodio', 'datamusic', 'data_music', 'support', 'aide', 'help', 'contact', 'moderateur', 'moderator', 'root', 'system', 'api', 'profil', 'compte']
 // Préfixe des noms génériques attribués quand on passe l'étape : username01, username02…
 const PREFIXE_GENERIQUE = 'username'
 

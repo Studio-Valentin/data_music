@@ -27,3 +27,11 @@ dist-ssr
 .env
 .env.*
 !.env.example
+
+# Accès au serveur : document et secrets, JAMAIS dans Git (même dépôt privé)
+04_ACCES_COLLABORATEUR.md
+ACCES_COLLABORATEUR.md
+.secrets/
+
+# Outils locaux (base MySQL de développement, voir server/)
+.local/

@@ -211,7 +211,7 @@
       "copie": "Link copied to the clipboard.",
       "echec": "Copy failed: select the link and copy it manually.",
       "prive": "Your profile is private: people who receive this link won’t see its content.",
-      "titreLien": "@{{username}} on Data Music"
+      "titreLien": "@{{username}} on Moodio"
     }
   },
   "pied": {
@@ -234,7 +234,7 @@
   },
   "bienvenue": {
     "titre": "Choose your username",
-    "intro": "This is your public name on Data Music: other members will find you with it, and it will be your profile address.",
+    "intro": "This is your public name on Moodio: other members will find you with it, and it will be your profile address.",
     "valider": "Confirm",
     "passer": "Skip this step",
     "passerAide": "A generic name will be assigned (e.g. username01). You can change it anytime from your profile."
@@ -272,7 +272,7 @@
   },
   "playlists": {
     "titre": "My playlists",
-    "intro": "Gather tracks found on Data Music, listen to them and share them.",
+    "intro": "Gather tracks found on Moodio, listen to them and share them.",
     "nouvelle": "New playlist",
     "nom": "Playlist name",
     "nomPlaceholder": "E.g. Trip-hop warm-up",
