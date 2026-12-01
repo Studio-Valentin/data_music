@@ -51,6 +51,9 @@ On développe **sur le Mac**. Mettre en ligne = fusionner dans `main`.
 | [Dockerfile](Dockerfile) | Construit le site, puis le sert avec nginx, sans droits root, sur le port interne 8080 |
 | [deploiement/nginx.conf](deploiement/nginx.conf) | Adresses React, cache, en-têtes de sécurité, contrôle de santé `/sante` |
 | [deploiement/tester-conteneur.sh](deploiement/tester-conteneur.sh) | Vérifie que le conteneur du site répond comme prévu |
+| [server/](server/README.md) | L'API : code, migrations, tests, [Dockerfile](server/Dockerfile) |
+| `deploiement/phase2/` | Démarrage de l'API : sauvegarde, puis migrations (`migrate.cjs`). `coolify.py` : état et journaux depuis le Mac (jeton et identifiants dans `~/.config/moodio/`, hors de Git) |
+| [deploiement/tester-api.sh](deploiement/tester-api.sh) | Vérifie l'image de l'API : migrations, sauvegarde, restauration |
 | [.github/workflows/verification.yml](.github/workflows/verification.yml) | Vérification automatique sur GitHub ; ne déploie rien |
 | [.dockerignore](.dockerignore) | Ce qui n'entre pas dans les images |
 

@@ -133,6 +133,7 @@ src/
 │                            morceaux.js (piste → morceau), youtube.js (lien → identifiant, chargement du lecteur), texte.js
 └── styles/                  index.css (variables) · layout.css · composants.css
 
+server/                      L'API Node.js et les migrations MySQL (voir server/README.md)
 Dockerfile · .dockerignore   Fabriquer l'image du site (Coolify)
 deploiement/                 nginx.conf (serveur web) · tester-conteneur.sh
 .github/workflows/           verification.yml : vérification automatique sur GitHub

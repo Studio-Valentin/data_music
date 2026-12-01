@@ -1,0 +1,105 @@
+// =============================================================
+// validation.js — Vérifie et nettoie ce que le site envoie.
+// Règle d'or : ne jamais faire confiance à ce qui vient du navigateur.
+// Les erreurs sont des clés de traduction du site.
+// =============================================================
+import { requeteInvalide } from './erreurs.js'
+
+const SANS_CONTROLE = /\p{Cc}/gu // caractères de contrôle (retours à la ligne, etc.)
+
+// ---------- Compte ----------
+export function email(valeur) {
+  const e = typeof valeur === 'string' ? valeur.trim().toLowerCase() : ''
+  if (e.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) throw requeteInvalide('auth.erreurs.emailInvalide')
+  return e
+}
+
+export function nouveauMotDePasse(valeur) {
+  if (typeof valeur !== 'string' || valeur.length < 8) throw requeteInvalide('auth.erreurs.motDePasseCourt')
+  if (valeur.length > 200) throw requeteInvalide('auth.erreurs.motDePasseLong')
+  return valeur
+}
+
+// Mot de passe saisi pour se connecter : on limite juste sa longueur.
+export const motDePasseSaisi = (valeur) => (typeof valeur === 'string' && valeur.length <= 200 ? valeur : '')
+
+const RESERVES = ['admin', 'administrateur', 'moodio', 'datamusic', 'data_music', 'support', 'aide', 'help', 'contact', 'moderateur', 'moderator', 'root', 'system', 'api', 'profil', 'compte']
+
+// Mêmes règles que dans le site (src/services/usernames.js).
+export function username(valeur) {
+  const n = typeof valeur === 'string' ? valeur.trim().toLowerCase() : ''
+  if (n.length < 3) throw requeteInvalide('username.etats.tropCourt')
+  if (n.length > 20) throw requeteInvalide('username.etats.tropLong')
+  if (!/^[a-z0-9_.]+$/.test(n)) throw requeteInvalide('username.etats.caracteres')
+  if (RESERVES.includes(n)) throw requeteInvalide('username.etats.reserve')
+  return n
+}
+
+// ---------- Textes et identifiants ----------
+function texte(valeur, max, { vide = false } = {}) {
+  if (typeof valeur !== 'string') throw requeteInvalide()
+  const propre = valeur.replace(SANS_CONTROLE, ' ').trim()
+  if ((!vide && !propre) || propre.length > max) throw requeteInvalide()
+  return propre
+}
+const facultatif = (valeur, verifier) => (valeur == null || valeur === '' ? null : verifier(valeur))
+
+export function disqueId(valeur) {
+  if (typeof valeur !== 'string' || !/^[A-Za-z0-9_-]{1,64}$/.test(valeur)) throw requeteInvalide()
+  return valeur
+}
+export const morceauId = (valeur) => texte(valeur, 120)
+export function videoId(valeur) {
+  if (typeof valeur !== 'string' || !/^[\w-]{11}$/.test(valeur)) throw requeteInvalide('lecteur.erreurs.lienInvalide')
+  return valeur
+}
+export function liste(valeur) {
+  if (valeur !== 'collection' && valeur !== 'wantlist') throw requeteInvalide()
+  return valeur
+}
+// 0 = retirer la note
+export function note(valeur) {
+  if (!Number.isInteger(valeur) || valeur < 0 || valeur > 5) throw requeteInvalide()
+  return valeur || null
+}
+export function booleen(valeur) {
+  if (typeof valeur !== 'boolean') throw requeteInvalide()
+  return valeur
+}
+export function indice(valeur) {
+  if (!Number.isInteger(valeur) || valeur < 0 || valeur > 100000) throw requeteInvalide()
+  return valeur
+}
+export function uuid(valeur) {
+  // Un identifiant mal formé ne correspond à rien : même réponse que "introuvable".
+  return typeof valeur === 'string' && /^[0-9a-f-]{36}$/.test(valeur) ? valeur : null
+}
+
+// ---------- Playlists ----------
+export function nomPlaylist(valeur) {
+  const propre = typeof valeur === 'string' ? valeur.replace(SANS_CONTROLE, ' ').trim().replace(/\s+/g, ' ') : ''
+  if (!propre) throw requeteInvalide('playlists.erreurs.nomVide')
+  if (propre.length > 60) throw requeteInvalide('playlists.erreurs.nomLong')
+  return propre
+}
+
+// Ne garde que les champs connus (voir src/utils/morceaux.js).
+export function morceaux(valeur, max) {
+  if (!Array.isArray(valeur) || valeur.length > max) throw requeteInvalide()
+  return valeur.map((m) => {
+    if (!m || typeof m !== 'object') throw requeteInvalide()
+    return {
+      morceau_id: morceauId(m.id),
+      titre: texte(m.titre, 300),
+      artiste: texte(m.artiste ?? '', 300, { vide: true }),
+      disque_id: facultatif(m.disqueId, disqueId),
+      disque_titre: facultatif(m.disqueTitre, (v) => texte(v, 300)),
+      position_disque: facultatif(m.position, (v) => texte(v, 20)),
+      annee: facultatif(m.annee, (v) => {
+        if (!Number.isInteger(v) || v < 1 || v > 9999) throw requeteInvalide()
+        return v
+      }),
+      video_id: facultatif(m.videoId, videoId),
+    }
+  })
+}

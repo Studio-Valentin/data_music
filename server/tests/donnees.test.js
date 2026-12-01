@@ -1,0 +1,81 @@
+import { after, before, test } from 'node:test'
+import assert from 'node:assert/strict'
+import { morceau, preparer } from './outils.js'
+
+let t, n
+before(async () => {
+  t = await preparer()
+  n = t.nouveau()
+  await n.inscrire('donnees@exemple.fr')
+})
+after(() => t.fermer())
+
+test('listes : sans doublon, note, achat', async () => {
+  await n.appel('PUT', '/listes/wantlist/disque-1')
+  let l = (await n.appel('PUT', '/listes/wantlist/disque-1')).corps
+  assert.equal(l.wantlist.length, 1)
+  l = (await n.appel('POST', '/listes/achats', { disqueId: 'disque-1' })).corps
+  assert.deepEqual([l.wantlist.length, l.collection.length], [0, 1])
+  l = (await n.appel('PATCH', '/listes/collection/disque-1', { note: 4 })).corps
+  assert.equal(l.collection[0].note, 4)
+  l = (await n.appel('PUT', '/listes/collection/disque-1')).corps
+  assert.equal(l.collection[0].note, 4) // ajouter de nouveau n'efface pas la note
+  l = (await n.appel('PATCH', '/listes/collection/disque-1', { note: 0 })).corps
+  assert.equal('note' in l.collection[0], false)
+  for (const note of [6, -1, 2.5, '3']) assert.equal((await n.appel('PATCH', '/listes/collection/disque-1', { note })).statut, 400)
+  for (const u of ['/listes/autre/x', '/listes/wantlist/' + encodeURIComponent('a b'), '/listes/wantlist/' + 'x'.repeat(65)]) assert.equal((await n.appel('PUT', u)).statut, 400)
+  l = (await n.appel('DELETE', '/listes/collection/disque-1')).corps
+  assert.equal(l.collection.length, 0)
+})
+
+test('playlists : créer, renommer, doublons, réordonner, retirer, supprimer', async () => {
+  const p = (await n.appel('POST', '/playlists', { nom: '  Ma   liste 🎵 é ', morceaux: [1, 2, 3, 4].map(morceau) })).corps
+  assert.equal(p.nom, 'Ma liste 🎵 é')
+  const u = '/playlists/' + p.id
+  const ordre = (x) => x.morceaux.map((m) => m.titre.slice(-1)).join('')
+  assert.equal(ordre(p), '1234')
+  const { ajouteLe, ...premier } = p.morceaux[0]
+  assert.ok(!Number.isNaN(Date.parse(ajouteLe)))
+  assert.deepEqual(premier, morceau(1)) // rien n'est perdu ni transformé
+  assert.equal(ordre((await n.appel('PUT', u + '/ordre', { de: 0, vers: 2 })).corps), '2314')
+  assert.equal(ordre((await n.appel('PUT', u + '/ordre', { de: 3, vers: 0 })).corps), '4231')
+  assert.equal(ordre((await n.appel('PUT', u + '/ordre', { de: 0, vers: 99 })).corps), '4231')
+  const r = (await n.appel('POST', u + '/morceaux', { morceaux: [morceau(1), morceau(5), morceau(5)] })).corps
+  assert.deepEqual([r.ajoutes, r.doublons, ordre(r.playlist)], [1, 2, '42315'])
+  assert.equal(ordre((await n.appel('DELETE', u + '/morceaux?morceau=' + encodeURIComponent('disque-3:A3'))).corps), '4215')
+  assert.equal(ordre((await n.appel('PUT', u + '/ordre', { de: 3, vers: 1 })).corps), '4521')
+  assert.equal((await n.appel('PATCH', u, { nom: 'Autre' })).corps.nom, 'Autre')
+  assert.equal((await n.appel('PATCH', u, { nom: '  ' })).corps.erreur, 'playlists.erreurs.nomVide')
+  assert.equal((await n.appel('PATCH', u, { nom: 'x'.repeat(61) })).corps.erreur, 'playlists.erreurs.nomLong')
+  assert.equal((await n.appel('PATCH', u, {})).statut, 400)
+  assert.equal((await n.appel('DELETE', u)).statut, 204)
+  assert.equal((await n.appel('GET', u)).statut, 404)
+})
+
+test('playlists : modifications simultanées sans perte', async () => {
+  const p = (await n.appel('POST', '/playlists', { nom: 'Course' })).corps
+  const u = `/playlists/${p.id}/morceaux`
+  const rs = await Promise.all([1, 2, 3, 4, 5, 6, 7, 8].map((i) => n.appel('POST', u, { morceaux: [morceau(i)] })))
+  assert.ok(rs.every((r) => r.statut === 200))
+  const fin = (await n.appel('GET', '/playlists/' + p.id)).corps
+  assert.equal(fin.morceaux.length, 8)
+  const rangs = (await t.base('playlist_morceaux').where({ playlist_id: p.id })).map((m) => m.rang)
+  assert.equal(new Set(rangs).size, 8)
+})
+
+test('playlists : morceaux vérifiés', async () => {
+  for (const m of [null, 'x', {}, { ...morceau(1), id: '' }, { ...morceau(1), titre: 'x'.repeat(301) }, { ...morceau(1), videoId: '<script>' }, { ...morceau(1), disqueId: '../x' }]) {
+    assert.equal((await n.appel('POST', '/playlists', { nom: 'X', morceaux: [m] })).statut, 400)
+  }
+})
+
+test('vidéos : proposer, remplacer, oublier', async () => {
+  const u = '/videos?morceau=' + encodeURIComponent('disque-1:A1')
+  assert.equal((await n.appel('GET', u)).corps.videoId, null)
+  await n.appel('PUT', u, { videoId: 'FGBhQbmPwH8' })
+  await n.appel('PUT', u, { videoId: 'aaaaaaaaaaa' })
+  assert.equal((await n.appel('GET', u)).corps.videoId, 'aaaaaaaaaaa')
+  assert.equal((await n.appel('PUT', u, { videoId: 'trop-court' })).statut, 400)
+  assert.equal((await n.appel('DELETE', u)).statut, 204)
+  assert.equal((await n.appel('GET', u)).corps.videoId, null)
+})
