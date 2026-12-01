@@ -125,6 +125,20 @@ On développe **sur le Mac**. Mettre en ligne = fusionner dans `main`.
 
 ---
 
+### Activer la passe 2, dans cet ordre
+
+1. **Contrôler le disque** (au moins 4 Gio libres) et faire une sauvegarde manuelle de la base.
+2. **Coolify :** ajouter `INVITATION_CODE` à l'API (*Runtime* seulement). Limiter la reconstruction du site à ses propres fichiers.
+3. **Fusionner la Pull Request « api »**, déployer l'API à la main, vérifier que `/api/sante` répond `{"etat":"ok"}` (et non la page du site), mesurer la RAM et le disque. Puis activer Auto Deploy sur l'API.
+4. **Fusionner la Pull Request « site »** : le site utilise alors les vrais comptes. ⚠️ Pas avant l'étape 3 : sans API, personne ne peut se connecter.
+5. Essayer une inscription, un redéploiement (rien ne doit être perdu), puis un iPhone.
+
+**Revenir en arrière :** *Revert* de la Pull Request « site » → le site repasse en démo. La base n'est pas touchée.
+
+**Mot de passe oublié :** pas encore possible sans e-mails. À prévoir avant d'inviter beaucoup de monde.
+
+---
+
 ## 7. Sources
 
 - [Coolify : rôles et permissions](https://coolify.io/docs/core/team/roles-and-permissions)

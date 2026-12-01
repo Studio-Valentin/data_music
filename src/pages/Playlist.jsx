@@ -21,7 +21,6 @@ import { useAuth } from '../context/AuthContext'
 import { usePlaylists } from '../context/PlaylistsContext'
 import { useLecteur } from '../context/LecteurContext'
 import { getPlaylist } from '../services/playlists'
-import { profilPublicDe } from '../services/auth'
 import { getDisques } from '../services/catalogue'
 import useChargement from '../hooks/useChargement'
 import useFiltresUrl from '../hooks/useFiltresUrl'
@@ -29,6 +28,7 @@ import useGlisserDeposer from '../hooks/useGlisserDeposer'
 import { correspond, extraireOptions, filtresActifs, trier } from '../utils/filtres'
 import useApparition from '../animations/useApparition'
 import { partagerLien } from '../utils/partage'
+import { signalerErreur } from '../utils/signaler'
 import CouverturePlaylist from '../components/CouverturePlaylist'
 import Egaliseur from '../components/Egaliseur'
 import PanneauFiltres from '../components/PanneauFiltres'
@@ -55,8 +55,8 @@ export default function Playlist() {
   // Ma playlist ? Elle est déjà dans le contexte (et se met à jour toute seule).
   const mienne = mesPlaylists.trouver(id)
   // Sinon, on demande au service si on a le droit de la voir.
-  const { donnees: autre, chargement } = useChargement(
-    () => (mienne ? Promise.resolve(null) : getPlaylist(id, utilisateur?.id, profilPublicDe)),
+  const { donnees: autre, chargement, erreur } = useChargement(
+    () => (mienne ? Promise.resolve(null) : getPlaylist(id, utilisateur?.id)),
     [id, Boolean(mienne), utilisateur?.id],
   )
   const playlist = mienne ?? autre
@@ -101,7 +101,11 @@ export default function Playlist() {
     nouvelOrdre.splice(vers, 0, deplace)
     setProvisoire({ pour: tous, morceaux: nouvelOrdre })
     setAnnonce(t('playlist.deplace', { titre: deplace.titre, position: vers + 1, total: nouvelOrdre.length }))
-    mesPlaylists.deplacerMorceau(playlist.id, de, vers)
+    mesPlaylists.deplacerMorceau(playlist.id, de, vers).catch((err) => {
+      setProvisoire(null) // l'ordre d'avant revient à l'écran
+      setAnnonce('')
+      signalerErreur(err.message)
+    })
   }
   const { liste: refListe, demarrer, styleLigne, clavier, glisse } = useGlisserDeposer({ actif: reordonnable, deplacer })
 
@@ -113,13 +117,14 @@ export default function Playlist() {
   }, [morceaux])
 
   if (mesPlaylists.chargement || (!playlist && chargement)) return <Chargement />
+  if (!playlist && erreur) return <p className="etat-vide">{t(erreur.message)}</p>
   if (!playlist) {
     // Visiteur : c'est peut-être sa playlist privée → on lui propose de se connecter.
     if (!utilisateur) return <Navigate to={`/connexion?retour=${encodeURIComponent(location.pathname)}`} replace />
     return <p className="etat-vide">{t('playlist.introuvable')}</p>
   }
 
-  const auteur = estProprietaire ? utilisateur : profilPublicDe(playlist.proprietaireId)
+  const auteur = estProprietaire ? utilisateur : playlist.auteur
   const signaler = (type, cle, options) => setMessage({ type, texte: t(cle, options) })
 
   // ---------- Actions du propriétaire ----------
@@ -135,12 +140,20 @@ export default function Playlist() {
   }
   async function basculerVisibilite() {
     const estPublique = !playlist.estPublique
-    await mesPlaylists.definirVisibilite(playlist.id, estPublique)
+    try {
+      await mesPlaylists.definirVisibilite(playlist.id, estPublique)
+    } catch (err) {
+      return signaler('erreur', err.message)
+    }
     signaler('succes', estPublique ? 'playlist.devenuePublique' : 'playlist.devenuePrivee')
   }
   async function supprimer() {
     if (!window.confirm(t('playlist.confirmerSuppression', { nom: playlist.nom }))) return
-    await mesPlaylists.supprimer(playlist.id)
+    try {
+      await mesPlaylists.supprimer(playlist.id)
+    } catch (err) {
+      return signaler('erreur', err.message)
+    }
     navigate('/playlists')
   }
   async function partager() {

@@ -26,7 +26,7 @@ Autres commandes : `npm run build` (version finale dans `dist/`), `npm run previ
 
 ## Mise en ligne
 
-Le site est en ligne sur <https://moodio.edwrd.fr> (VPS géré avec Coolify), encore en mode démonstration.
+Le site est en ligne sur <https://moodio.edwrd.fr> (VPS géré avec Coolify), bientôt avec de vrais comptes (passe 2).
 
 1. Travailler sur une **branche**, puis la pousser sur GitHub.
 2. Ouvrir une **Pull Request** vers `main` : GitHub vérifie le code, l'image Docker et le conteneur.
@@ -34,11 +34,19 @@ Le site est en ligne sur <https://moodio.edwrd.fr> (VPS géré avec Coolify), en
 
 Détails, règles à respecter sur le serveur et dépannage : [03_Mise_en_ligne_Serveur.md](03_Mise_en_ligne_Serveur.md).
 
-## Mode démonstration
+## Deux modes
 
-Le prototype fonctionne **sans serveur ni clé d'API** :
-- le catalogue (31 disques, artistes, labels) vient de fichiers JSON dans `src/data/demo/` ;
-- les comptes, la collection et la wantlist sont enregistrés **dans le navigateur** (localStorage).
+| | **Démo** | **API** |
+|---|---|---|
+| Commande | `npm run dev` | `npm run dev:api`, avec l'API locale (voir [server/README.md](server/README.md)) |
+| Où | Sur le Mac | Le site en ligne (image Docker) |
+| Comptes, listes, playlists | Dans le navigateur (localStorage) | Sur le serveur (MySQL) |
+| Inscription | Libre | Avec un **code d'invitation** |
+| Google / Apple / Microsoft, mot de passe oublié | Simulés | Masqués pour l'instant (passe 2B) |
+
+Le catalogue (31 disques, artistes, labels) vient pour l'instant de `src/data/demo/` dans les deux modes. Le choix du mode est dans [src/services/mode.js](src/services/mode.js).
+
+### Le mode démo
 
 Compte de démonstration, déjà rempli : **demo@datamusic.fr** / **demo1234** (username `@digger_demo`)
 (Les boutons « Continuer avec Google / Apple / Microsoft » sont simulés.)
@@ -116,6 +124,7 @@ src/
 │   ├── useChargement.js     Appeler un service et suivre "chargement / erreur"
 │   ├── useFiltresUrl.js     Lire et écrire les filtres dans l'adresse
 │   ├── useGlisserDeposer.js Réordonner une liste à la souris, au doigt ou au clavier
+│   ├── useFileActions.js    Enregistrer les actions l'une après l'autre
 │   └── useVerificationUsername.js  Vérifier un username pendant la frappe
 ├── i18n/                    Traductions (fr.json, en.json)
 ├── pages/                   Une page = une route
@@ -123,11 +132,12 @@ src/
 │   ├── Connexion.jsx · Bienvenue.jsx (username) · MaListe.jsx (collection / wantlist) · Profil.jsx
 │   └── Playlists.jsx (mes playlists) · Playlist.jsx (une playlist)
 ├── services/                ⚡ Seul endroit qui sait d'où viennent les données
+│   ├── mode.js              Démo ou API ?
+│   ├── auth.js · listes.js · playlists.js · ecoute.js   Aiguillages vers l'un ou l'autre
+│   ├── demo/                Version démo : tout est dans le navigateur
+│   ├── api/                 Version serveur (client.js = les appels à /api)
 │   ├── catalogue.js         Disques, artistes, labels
-│   ├── auth.js              Comptes, username, photo, visibilité
-│   ├── playlists.js         Playlists
-│   ├── ecoute.js            Trouver la vidéo d'un morceau (cache → import → Discogs → recherche)
-│   └── listes.js            Collection et wantlist
+│   └── usernames.js · videosDiscogs.js   Règles communes aux deux versions
 ├── utils/                   filtres.js, stockage.js, visuel.js (couleurs générées),
 │                            image.js (recadrage de la photo), partage.js (partager un lien),
 │                            morceaux.js (piste → morceau), youtube.js (lien → identifiant, chargement du lecteur), texte.js
@@ -139,7 +149,7 @@ deploiement/                 nginx.conf (serveur web) · tester-conteneur.sh
 .github/workflows/           verification.yml : vérification automatique sur GitHub
 ```
 
-**Brancher le vrai serveur plus tard** (API Node.js, MySQL 8.4, Discogs) : l'essentiel consiste à réécrire les fichiers de `src/services/`. Quelques écrans changeront aussi (session au démarrage, auteur d'une playlist) : voir la section 6 de [03_Mise_en_ligne_Serveur.md](03_Mise_en_ligne_Serveur.md). Les commentaires de ces fichiers citent encore Supabase, la solution envisagée au départ : ils seront mis à jour à ce moment-là.
+**Ajouter une fonction :** l'écrire dans `src/services/demo/` **et** `src/services/api/`, puis l'ajouter à l'aiguillage (`src/services/…js`). Les règles d'accès sont toujours vérifiées par l'API, jamais seulement par le site.
 
 ## Règles du projet
 

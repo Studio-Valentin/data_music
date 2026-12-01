@@ -6,8 +6,8 @@
 // viennent d'un fichier JSON (aujourd'hui) ou de l'API Discogs (demain).
 //
 // 🔌 Pour brancher la vraie API Discogs plus tard :
-// remplacer le contenu de chaque fonction par un appel à une fonction serveur
-// (ex. Supabase Edge Function) qui interroge Discogs :
+// remplacer le contenu de chaque fonction par un appel à notre API (server/),
+// qui interroge Discogs :
 //   rechercherDisques → /database/search
 //   getDisque         → /releases/{id}
 //   getArtiste        → /artists/{id}   ; getDisquesArtiste → /artists/{id}/releases

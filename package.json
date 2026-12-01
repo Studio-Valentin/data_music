@@ -8,6 +8,7 @@
   },
   "scripts": {
     "dev": "vite --host",
+    "dev:api": "VITE_MODE_DONNEES=api vite",
     "build": "vite build",
     "lint": "oxlint",
     "preview": "vite preview --host"

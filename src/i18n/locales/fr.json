@@ -142,7 +142,14 @@
       "identifiants": "E-mail ou mot de passe incorrect.",
       "inconnue": "Une erreur est survenue. Réessayez.",
       "ancienIncorrect": "Le mot de passe actuel est incorrect.",
-      "stockagePlein": "Le stockage du navigateur est plein : essayez une image plus légère."
+      "stockagePlein": "Le stockage du navigateur est plein : essayez une image plus légère.",
+      "motDePasseLong": "Le mot de passe est trop long : 200 caractères maximum.",
+      "invitation": "Ce code d'invitation n'est pas valable.",
+      "inscriptionFermee": "Les inscriptions sont fermées pour le moment."
+    },
+    "invitation": {
+      "libelle": "Code d'invitation",
+      "aide": "Moodio est ouvert sur invitation pour le moment."
     }
   },
   "profil": {
@@ -161,7 +168,8 @@
       "titre": "Mon compte",
       "deconnexion": "Se déconnecter",
       "supprimer": "Supprimer mon compte",
-      "confirmerSuppression": "Supprimer définitivement votre compte, votre collection et votre wantlist ?"
+      "confirmerSuppression": "Supprimer définitivement votre compte, votre collection et votre wantlist ?",
+      "exporter": "Télécharger mes données"
     },
     "intro": {
       "collection": "Les disques que vous possédez, avec vos notes.",
@@ -216,7 +224,8 @@
   },
   "pied": {
     "demo": "Prototype — catalogue et comptes sont des données de démonstration.",
-    "discogs": "Avec l'API Discogs, la mention « Data provided by Discogs » sera affichée ici."
+    "discogs": "Avec l'API Discogs, la mention « Data provided by Discogs » sera affichée ici.",
+    "api": "Prototype — le catalogue est une sélection de démonstration."
   },
   "username": {
     "libelle": "Nom d'utilisateur",
@@ -267,7 +276,8 @@
     },
     "erreurs": {
       "chargement": "Le lecteur YouTube ne peut pas être chargé.",
-      "lienInvalide": "Ce lien n'est pas un lien de vidéo YouTube."
+      "lienInvalide": "Ce lien n'est pas un lien de vidéo YouTube.",
+      "connexion": "Connectez-vous pour proposer une vidéo."
     }
   },
   "playlists": {
@@ -326,5 +336,20 @@
     "reordonnerImpossible": "Un tri ou des filtres sont actifs : la playlist ne peut pas être réordonnée.",
     "revenirOrdre": "Revenir à la playlist complète",
     "aucunResultat": "Aucun morceau ne correspond à ces filtres."
+  },
+  "erreurs": {
+    "injoignable": "Le serveur ne répond pas. Vérifiez votre connexion, puis réessayez.",
+    "reessayer": "Réessayer",
+    "session": "Votre session a expiré : reconnectez-vous.",
+    "serveur": "Le serveur a rencontré un problème. Réessayez.",
+    "requete": "Cette demande n'est pas valide.",
+    "introuvable": "Introuvable.",
+    "origine": "Demande refusée : ouvrez le site depuis son adresse officielle.",
+    "csrf": "Votre session a changé : rechargez la page.",
+    "tropDeTentatives": "Trop de tentatives. Patientez quelques minutes, puis réessayez.",
+    "surcharge": "Le serveur est très sollicité. Réessayez dans un instant.",
+    "tropGros": "C'est trop volumineux.",
+    "limite": "Vous avez atteint le nombre maximum autorisé.",
+    "indisponible": "Cette fonction n'est pas encore disponible."
   }
 }

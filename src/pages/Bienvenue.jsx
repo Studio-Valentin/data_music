@@ -15,12 +15,13 @@ import { useAuth } from '../context/AuthContext'
 import useVerificationUsername from '../hooks/useVerificationUsername'
 import useApparition from '../animations/useApparition'
 import ChampUsername from '../components/ChampUsername'
+import { adresseDeRetour } from '../utils/retour'
 
 export default function Bienvenue() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const [params] = useSearchParams()
-  const retour = params.get('retour') || '/collection'
+  const retour = adresseDeRetour(params)
   const { estConnecte, doitChoisirUsername, definirUsername, passerUsername } = useAuth()
 
   const [nom, setNom] = useState('')

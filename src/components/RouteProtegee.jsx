@@ -10,13 +10,16 @@
 // =============================================================
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import ServeurInjoignable from './ServeurInjoignable'
 
 // Parent de plusieurs routes : <Outlet /> affiche la page enfant demandée.
 export default function RouteProtegee() {
-  const { estConnecte, doitChoisirUsername } = useAuth()
+  const { estConnecte, doitChoisirUsername, injoignable } = useAuth()
   const location = useLocation()
   const retour = encodeURIComponent(location.pathname + location.search)
 
+  // On ne sait pas si quelqu'un est connecté : on ne redirige pas.
+  if (injoignable) return <ServeurInjoignable />
   if (!estConnecte) return <Navigate to={`/connexion?retour=${retour}`} replace />
   if (doitChoisirUsername) return <Navigate to={`/bienvenue?retour=${retour}`} replace />
   return <Outlet />

@@ -61,8 +61,12 @@ export default function MenuPlaylist({ morceaux, libelle, titre }) {
   }
 
   async function ajouterA(playlist) {
-    const { ajoutes } = await ajouterMorceaux(playlist.id, morceaux)
-    confirmer(ajoutes === 0 ? t('playlists.menu.dejaDedans', { nom: playlist.nom }) : t('playlists.menu.ajoute', { count: ajoutes, nom: playlist.nom }))
+    try {
+      const { ajoutes } = await ajouterMorceaux(playlist.id, morceaux)
+      confirmer(ajoutes === 0 ? t('playlists.menu.dejaDedans', { nom: playlist.nom }) : t('playlists.menu.ajoute', { count: ajoutes, nom: playlist.nom }))
+    } catch (err) {
+      setMessage(t(err.message))
+    }
   }
 
   async function creerEtAjouter(e) {

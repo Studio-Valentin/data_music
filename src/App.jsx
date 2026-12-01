@@ -19,6 +19,7 @@ import Bienvenue from './pages/Bienvenue.jsx'
 import Playlists from './pages/Playlists.jsx'
 import Playlist from './pages/Playlist.jsx'
 import Lecteur from './components/Lecteur.jsx'
+import MessageGlobal from './components/MessageGlobal.jsx'
 
 export default function App() {
   return (
@@ -56,6 +57,7 @@ export default function App() {
       </main>
 
       <PiedDePage />
+      <MessageGlobal />
 
       {/* Le lecteur est en dehors de <Routes> : il reste affiché (et la
           musique continue) quand on change de page. */}

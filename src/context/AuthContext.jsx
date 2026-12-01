@@ -5,18 +5,41 @@
 // n'importe quel composant peut demander "qui est connecté ?"
 // avec le hook useAuth(), sans faire passer l'info de parent en enfant.
 // =============================================================
-import { createContext, useContext, useEffect, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useState } from 'react'
 import * as auth from '../services/auth'
+import Chargement from '../components/Chargement'
 
 const AuthContext = createContext(null)
 
 export function AuthProvider({ children }) {
-  // Au démarrage, on relit la session éventuellement enregistrée.
-  const [utilisateur, setUtilisateur] = useState(() => auth.utilisateurCourant())
+  const [utilisateur, setUtilisateur] = useState(null)
+  // 'chargement'  on demande qui est connecté
+  // 'pret'        on sait
+  // 'injoignable' le serveur ne répond pas : ce n'est PAS la même chose que
+  //               "déconnecté", on propose donc de réessayer
+  const [etat, setEtat] = useState('chargement')
 
-  // Crée le compte de démo au premier lancement (une seule fois).
+  // Au démarrage : qui est connecté ?
+  const chargerSession = useCallback(
+    () =>
+      auth.chargerSession().then(
+        (u) => {
+          setUtilisateur(u)
+          setEtat('pret')
+        },
+        () => setEtat('injoignable'),
+      ),
+    [],
+  )
   useEffect(() => {
-    auth.initialiserDemo()
+    chargerSession()
+  }, [chargerSession])
+
+  // Session expirée, ou changée dans un autre onglet (voir services/api/client.js)
+  useEffect(() => {
+    const changer = (e) => setUtilisateur(e.detail)
+    window.addEventListener('moodio:session', changer)
+    return () => window.removeEventListener('moodio:session', changer)
   }, [])
 
   // Appelle une action du service, met à jour "utilisateur" (ce qui ré-affiche
@@ -24,15 +47,18 @@ export function AuthProvider({ children }) {
   async function actualiser(action) {
     const u = await action()
     setUtilisateur(u)
+    setEtat('pret')
     return u
   }
 
   const valeur = {
     utilisateur,
+    injoignable: etat === 'injoignable',
+    reessayer: chargerSession,
     estConnecte: Boolean(utilisateur),
     // true tant que le nouveau membre n'a pas choisi (ou passé) son username
     doitChoisirUsername: Boolean(utilisateur) && !utilisateur.username,
-    inscription: (email, mdp) => actualiser(() => auth.inscription(email, mdp)),
+    inscription: (email, mdp, invitation) => actualiser(() => auth.inscription(email, mdp, invitation)),
     connexion: (email, mdp) => actualiser(() => auth.connexion(email, mdp)),
     connexionFournisseur: (f) => actualiser(() => auth.connexionFournisseur(f)),
     definirUsername: (nom) => actualiser(() => auth.definirUsername(nom)),
@@ -51,7 +77,7 @@ export function AuthProvider({ children }) {
     },
   }
 
-  return <AuthContext.Provider value={valeur}>{children}</AuthContext.Provider>
+  return <AuthContext.Provider value={valeur}>{etat === 'chargement' ? <Chargement /> : children}</AuthContext.Provider>
 }
 
 // Hook à utiliser dans les composants : const { utilisateur } = useAuth()

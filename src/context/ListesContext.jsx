@@ -7,9 +7,11 @@
 //   estDans('wantlist', idDisque)  → true / false
 //   ajouter('collection', idDisque)
 // =============================================================
-import { createContext, useContext, useEffect, useState } from 'react'
+import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import * as listes from '../services/listes'
 import { useAuth } from './AuthContext'
+import useFileActions from '../hooks/useFileActions'
+import { signalerErreur } from '../utils/signaler'
 
 const ListesContext = createContext(null)
 const VIDE = { collection: [], wantlist: [] }
@@ -19,30 +21,44 @@ export function ListesProvider({ children }) {
   const [donnees, setDonnees] = useState(VIDE)
   const [chargement, setChargement] = useState(false)
   const userId = utilisateur?.id
+  const enFile = useFileActions()
 
   // Quand l'utilisateur change (connexion / déconnexion), on recharge ses listes.
   useEffect(() => {
     let annule = false // évite d'afficher les listes d'un ancien utilisateur
     async function charger() {
-      if (!userId) {
-        setDonnees(VIDE)
-        return
-      }
+      setDonnees(VIDE) // jamais les listes de la personne précédente
+      if (!userId) return setChargement(false)
       setChargement(true)
-      const resultat = await listes.getListes(userId)
-      if (!annule) {
-        setDonnees(resultat)
-        setChargement(false)
+      try {
+        const resultat = await enFile(() => listes.getListes(userId))
+        if (!annule) setDonnees(resultat)
+      } catch (e) {
+        if (!annule) signalerErreur(e.message)
+      } finally {
+        if (!annule) setChargement(false)
       }
     }
     charger()
     return () => {
       annule = true
     }
-  }, [userId])
+  }, [userId, enFile])
 
-  // Petite fonction utilitaire : appelle un service puis enregistre le résultat.
-  const executer = async (action) => setDonnees(await action())
+  // Appelle un service, une action à la fois, puis enregistre le résultat.
+  // En cas d'échec, rien ne change à l'écran et un message s'affiche.
+  const idCourant = useRef(userId)
+  useEffect(() => {
+    idCourant.current = userId
+  }, [userId])
+  const executer = async (action) => {
+    try {
+      const resultat = await enFile(action)
+      if (idCourant.current === userId) setDonnees(resultat)
+    } catch (e) {
+      signalerErreur(e.message)
+    }
+  }
 
   const valeur = {
     ...donnees,

@@ -5,7 +5,9 @@
 //   'connexion'   : email + mot de passe
 //   'inscription' : création de compte
 //   'oubli'       : demande de réinitialisation du mot de passe
-// + les boutons "Continuer avec Google / Apple / Microsoft".
+// + en mode démo : boutons "Continuer avec Google / Apple / Microsoft" simulés.
+// Avec le vrai serveur : code d'invitation à l'inscription ; les e-mails et
+// la connexion Google viendront plus tard (passe 2B).
 //
 // Après connexion, on renvoie l'utilisateur vers la page qu'il voulait
 // voir (paramètre ?retour= dans l'adresse), sinon vers sa collection.
@@ -14,7 +16,9 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { COMPTE_DEMO } from '../services/auth'
+import { COMPTE_DEMO } from '../services/usernames'
+import { MODE_API } from '../services/mode'
+import { adresseDeRetour } from '../utils/retour'
 import useApparition from '../animations/useApparition'
 
 const FOURNISSEURS = ['google', 'apple', 'microsoft']
@@ -24,11 +28,12 @@ export default function Connexion() {
   const auth = useAuth()
   const navigate = useNavigate()
   const [params] = useSearchParams()
-  const retour = params.get('retour') || '/collection'
+  const retour = adresseDeRetour(params)
 
   const [mode, setMode] = useState('connexion')
   const [email, setEmail] = useState('')
   const [motDePasse, setMotDePasse] = useState('')
+  const [invitation, setInvitation] = useState('')
   const [erreur, setErreur] = useState('')
   const [message, setMessage] = useState('')
   const [envoi, setEnvoi] = useState(false) // true pendant l'attente de la réponse
@@ -63,7 +68,7 @@ export default function Connexion() {
   function soumettre(e) {
     e.preventDefault()
     if (mode === 'connexion') executer(() => auth.connexion(email, motDePasse))
-    else if (mode === 'inscription') executer(() => auth.inscription(email, motDePasse))
+    else if (mode === 'inscription') executer(() => auth.inscription(email, motDePasse, invitation))
     else
       executer(async () => {
         await auth.motDePasseOublie(email)
@@ -127,6 +132,14 @@ export default function Connexion() {
           </label>
         )}
 
+        {MODE_API && mode === 'inscription' && (
+          <label data-anim className="champ">
+            <span>{t('auth.invitation.libelle')}</span>
+            <input type="text" autoComplete="off" required value={invitation} onChange={(e) => setInvitation(e.target.value)} />
+            <small>{t('auth.invitation.aide')}</small>
+          </label>
+        )}
+
         {/* role="alert" : le message est lu immédiatement par les lecteurs d'écran */}
         {erreur && (
           <p className="message message--erreur" role="alert">
@@ -143,7 +156,7 @@ export default function Connexion() {
           {envoi ? t('commun.chargement') : t(`auth.${mode}.bouton`)}
         </button>
 
-        {mode === 'connexion' && (
+        {!MODE_API && mode === 'connexion' && (
           <button type="button" className="btn btn--lien" onClick={() => changerMode('oubli')}>
             {t('auth.oubli.lien')}
           </button>
@@ -155,7 +168,7 @@ export default function Connexion() {
         )}
       </form>
 
-      {mode !== 'oubli' && (
+      {!MODE_API && mode !== 'oubli' && (
         <>
           <p data-anim className="separateur">
             <span>{t('auth.ou')}</span>

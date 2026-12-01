@@ -315,6 +315,9 @@ body.glissement-en-cours { user-select: none; -webkit-user-select: none; cursor:
 .message { margin: 0; padding: var(--space-s) var(--space-m); border-radius: var(--radius); }
 .message--erreur { color: var(--color-danger); background: color-mix(in srgb, var(--color-danger) 10%, transparent); }
 .message--succes { color: var(--color-success); background: color-mix(in srgb, var(--color-success) 10%, transparent); }
+/* Erreur d'enregistrement, affichée par-dessus la page (MessageGlobal) */
+.message-global { position: fixed; z-index: 60; top: var(--space-m); left: 50%; translate: -50% 0; width: min(32rem, calc(100vw - 2rem)); pointer-events: none; }
+.message-global .message { background: color-mix(in srgb, var(--color-danger) 12%, var(--color-bg)); border: 1px solid var(--color-danger); text-align: center; }
 .separateur { display: flex; align-items: center; gap: var(--space-m); color: var(--color-muted); margin: var(--space-l) 0 var(--space-m); }
 .separateur::before, .separateur::after { content: ''; flex: 1; border-top: 1px solid var(--color-border); }
 .fournisseurs { display: grid; gap: var(--space-s); }

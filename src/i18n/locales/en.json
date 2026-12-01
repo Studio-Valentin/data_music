@@ -142,7 +142,14 @@
       "identifiants": "Incorrect email or password.",
       "inconnue": "Something went wrong. Please try again.",
       "ancienIncorrect": "The current password is incorrect.",
-      "stockagePlein": "Browser storage is full: try a lighter image."
+      "stockagePlein": "Browser storage is full: try a lighter image.",
+      "motDePasseLong": "The password is too long: 200 characters maximum.",
+      "invitation": "This invitation code is not valid.",
+      "inscriptionFermee": "Sign-ups are closed for now."
+    },
+    "invitation": {
+      "libelle": "Invitation code",
+      "aide": "Moodio is invitation-only for now."
     }
   },
   "profil": {
@@ -161,7 +168,8 @@
       "titre": "My account",
       "deconnexion": "Log out",
       "supprimer": "Delete my account",
-      "confirmerSuppression": "Permanently delete your account, collection and wantlist?"
+      "confirmerSuppression": "Permanently delete your account, collection and wantlist?",
+      "exporter": "Download my data"
     },
     "intro": {
       "collection": "The records you own, with your ratings.",
@@ -216,7 +224,8 @@
   },
   "pied": {
     "demo": "Prototype — catalogue and accounts are demo data.",
-    "discogs": "With the Discogs API, the “Data provided by Discogs” notice will appear here."
+    "discogs": "With the Discogs API, the “Data provided by Discogs” notice will appear here.",
+    "api": "Prototype — the catalogue is a demo selection."
   },
   "username": {
     "libelle": "Username",
@@ -267,7 +276,8 @@
     },
     "erreurs": {
       "chargement": "The YouTube player cannot be loaded.",
-      "lienInvalide": "This is not a YouTube video link."
+      "lienInvalide": "This is not a YouTube video link.",
+      "connexion": "Log in to suggest a video."
     }
   },
   "playlists": {
@@ -326,5 +336,20 @@
     "reordonnerImpossible": "A sort or filters are active: the playlist can’t be reordered.",
     "revenirOrdre": "Back to the full playlist",
     "aucunResultat": "No track matches these filters."
+  },
+  "erreurs": {
+    "injoignable": "The server is not responding. Check your connection, then try again.",
+    "reessayer": "Try again",
+    "session": "Your session has expired: please log in again.",
+    "serveur": "The server ran into a problem. Please try again.",
+    "requete": "This request is not valid.",
+    "introuvable": "Not found.",
+    "origine": "Request refused: open the site from its official address.",
+    "csrf": "Your session has changed: reload the page.",
+    "tropDeTentatives": "Too many attempts. Wait a few minutes, then try again.",
+    "surcharge": "The server is very busy. Try again in a moment.",
+    "tropGros": "This is too large.",
+    "limite": "You have reached the maximum allowed.",
+    "indisponible": "This feature is not available yet."
   }
 }
