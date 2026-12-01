@@ -27,7 +27,7 @@ export default function Header() {
       <Link to="/" className="header__logo">
         {/* Petit vinyle dessiné en CSS */}
         <span className="header__logo-disque" aria-hidden="true" />
-        Data Music
+        Moodio
       </Link>
 
       <BarreRecherche />

@@ -1,4 +1,6 @@
-# Data Music
+# Moodio
+
+> Le projet s'appelait « Data Music ». Les noms techniques n'ont pas changé : dépôt `data_music`, base `data_music`, préfixe `datamusic:` dans le navigateur.
 
 Plateforme dédiée au vinyle : recherche de disques, collection, wantlist, playlists écoutables et partage entre diggers.
 Réalisée avec **Vite + React**, animations **GSAP**, bilingue **FR / EN**.
@@ -24,7 +26,7 @@ Autres commandes : `npm run build` (version finale dans `dist/`), `npm run previ
 
 ## Mise en ligne
 
-Le site est prévu sur `datamusic.edwrd.fr` (VPS OVH, géré avec Coolify). L'installation sur le serveur reste à faire.
+Le site est en ligne sur <https://moodio.edwrd.fr> (VPS géré avec Coolify), encore en mode démonstration.
 
 1. Travailler sur une **branche**, puis la pousser sur GitHub.
 2. Ouvrir une **Pull Request** vers `main` : GitHub vérifie le code, l'image Docker et le conteneur.
@@ -136,7 +138,7 @@ deploiement/                 nginx.conf (serveur web) · tester-conteneur.sh
 .github/workflows/           verification.yml : vérification automatique sur GitHub
 ```
 
-**Brancher le vrai serveur plus tard** (API Node.js, MySQL 8.4, Discogs) : l'essentiel consiste à réécrire les fichiers de `src/services/`. Quelques écrans changeront aussi (session au démarrage, auteur d'une playlist) : voir la section 8 de [03_Mise_en_ligne_Serveur.md](03_Mise_en_ligne_Serveur.md). Les commentaires de ces fichiers citent encore Supabase, la solution envisagée au départ : ils seront mis à jour à ce moment-là.
+**Brancher le vrai serveur plus tard** (API Node.js, MySQL 8.4, Discogs) : l'essentiel consiste à réécrire les fichiers de `src/services/`. Quelques écrans changeront aussi (session au démarrage, auteur d'une playlist) : voir la section 6 de [03_Mise_en_ligne_Serveur.md](03_Mise_en_ligne_Serveur.md). Les commentaires de ces fichiers citent encore Supabase, la solution envisagée au départ : ils seront mis à jour à ce moment-là.
 
 ## Règles du projet
 
