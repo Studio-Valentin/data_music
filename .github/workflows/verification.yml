@@ -1,0 +1,63 @@
+# =============================================================
+# Vérification automatique par GitHub : lint, construction du site,
+# construction de l'image Docker et test du conteneur.
+#
+# Elle tourne sur chaque Pull Request vers main (donc AVANT la mise en
+# ligne), et sur main. Elle ne déploie rien : c'est Coolify qui s'en charge.
+# =============================================================
+name: Vérification
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Un nouvel envoi annule la vérification précédente de la même branche
+concurrency:
+  group: verification-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Installer les dépendances
+        run: npm ci --no-audit --no-fund
+
+      - name: Vérifier le code
+        run: npm run lint
+
+      - name: Construire le site
+        run: npm run build
+
+      - name: Construire l'image Docker
+        run: docker build -t data-music:verification .
+
+      - name: Vérifier que le conteneur ne tourne pas en root
+        run: test "$(docker run --rm --entrypoint id data-music:verification -u)" != "0"
+
+      - name: Vérifier la configuration nginx
+        run: docker run --rm data-music:verification nginx -t
+
+      - name: Démarrer le conteneur
+        run: docker run -d --name site -p 127.0.0.1:8080:8080 data-music:verification
+
+      - name: Tester le conteneur
+        run: bash deploiement/tester-conteneur.sh http://127.0.0.1:8080
+
+      - name: Journaux du conteneur (en cas d'échec)
+        if: failure()
+        run: docker logs site || true
