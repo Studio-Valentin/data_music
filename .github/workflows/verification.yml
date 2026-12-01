@@ -1,6 +1,6 @@
 # =============================================================
-# Vérification automatique par GitHub : lint, construction du site,
-# construction de l'image Docker et test du conteneur.
+# Vérification automatique par GitHub : le site (lint, construction, image,
+# conteneur) et l'API (tests sur MySQL 8.4, image, migrations).
 #
 # Elle tourne sur chaque Pull Request vers main (donc AVANT la mise en
 # ligne), et sur main. Elle ne déploie rien : c'est Coolify qui s'en charge.
@@ -61,3 +61,50 @@ jobs:
       - name: Journaux du conteneur (en cas d'échec)
         if: failure()
         run: docker logs site || true
+
+  api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Base jetable, créée pour la durée de la vérification
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: racine-test
+          MYSQL_DATABASE: data_music_test
+          MYSQL_USER: data_music_app
+          MYSQL_PASSWORD: local-seulement
+        ports:
+          - 127.0.0.1:3310:3306
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 -uroot -pracine-test"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+
+      - name: Installer les dépendances de l'API
+        run: npm ci --no-audit --no-fund
+        working-directory: server
+
+      - name: Tester l'API
+        run: npm test
+        working-directory: server
+
+      # Les scripts d'exploitation (deploiement/phase2) sont requis pour l'image.
+      - name: Image de l'API non vérifiée
+        if: hashFiles('deploiement/phase2/migrate.cjs') == ''
+        run: echo "::warning::deploiement/phase2 absent, image de l'API non vérifiée"
+
+      - name: Construire l'image de l'API
+        if: hashFiles('deploiement/phase2/migrate.cjs') != ''
+        run: docker build -f server/Dockerfile -t moodio-api .
+
+      - name: Tester l'image de l'API
+        if: hashFiles('deploiement/phase2/migrate.cjs') != ''
+        run: bash deploiement/tester-api.sh moodio-api
