@@ -26,6 +26,8 @@ import useChargement from '../hooks/useChargement'
 import useFiltresUrl from '../hooks/useFiltresUrl'
 import useGlisserDeposer from '../hooks/useGlisserDeposer'
 import { correspond, extraireOptions, filtresActifs, trier } from '../utils/filtres'
+import { versFiltrable } from '../utils/filtrerMorceaux'
+import BadgeBpm from '../components/BadgeBpm'
 import useApparition from '../animations/useApparition'
 import { partagerLien } from '../utils/partage'
 import { signalerErreur } from '../utils/signaler'
@@ -35,10 +37,15 @@ import PanneauFiltres from '../components/PanneauFiltres'
 import Chargement from '../components/Chargement'
 
 // Tris proposés : l'ordre choisi par l'auteur d'abord.
-const TRIS_PLAYLIST = ['ordre', 'titre', 'artiste', 'anneeDesc', 'anneeAsc']
+const TRIS_PLAYLIST = ['ordre', 'titre', 'artiste', 'bpmAsc', 'bpmDesc', 'anneeDesc', 'anneeAsc']
+// Une longue playlist s'affiche par tranches (un import peut avoir 2 000 morceaux).
+const TRANCHE = 200
 const COMPARATEURS = {
   titre: (a, b) => a.titre.localeCompare(b.titre),
   artiste: (a, b) => a.artiste.localeCompare(b.artiste),
+  // Sans BPM : à la fin, dans les deux sens
+  bpmAsc: (a, b) => (a.bpm ?? 9999) - (b.bpm ?? 9999),
+  bpmDesc: (a, b) => (b.bpm ?? 0) - (a.bpm ?? 0),
   anneeDesc: (a, b) => (b.annee ?? 0) - (a.annee ?? 0),
   anneeAsc: (a, b) => (a.annee ?? 9999) - (b.annee ?? 9999),
 }
@@ -82,14 +89,15 @@ export default function Playlist() {
   const morceaux = provisoire?.pour === tous ? provisoire.morceaux : tous
   const filtre = filtresActifs(filtres)
   const tri = filtres.tri || 'ordre'
-  // Un morceau sans disque connu (ex. import) ne passe pas un filtre actif.
-  const correspondants = morceaux.filter((m) => {
-    const disque = disqueDe.get(m.disqueId)
-    return disque ? correspond(disque, filtres) : !filtre
-  })
+  // Ce que les filtres savent de chaque morceau (son disque, ou les données importées)
+  const filtrables = morceaux.map((m) => versFiltrable(m, disqueDe.get(m.disqueId)))
+  const correspondants = morceaux.filter((_, i) => correspond(filtrables[i], filtres))
   const affiches = trier(correspondants, tri, COMPARATEURS)
-  // Un disque par morceau (avec répétitions) : les nombres du panneau comptent des morceaux.
-  const options = extraireOptions(morceaux.map((m) => disqueDe.get(m.disqueId)).filter(Boolean), filtres)
+  // Un élément par morceau : les nombres du panneau comptent des morceaux.
+  const options = extraireOptions(filtrables, filtres)
+  const avecBpm = morceaux.some((m) => m.bpm)
+  const [tranches, setTranches] = useState(1)
+  const visibles = affiches.slice(0, tranches * TRANCHE)
 
   // On ne réordonne que la playlist complète, dans son ordre : avec un filtre
   // ou un tri, la place d'un morceau à l'écran n'est pas sa place réelle.
@@ -244,7 +252,7 @@ export default function Playlist() {
         <p className="etat-vide">{estProprietaire ? t('playlist.vide') : t('playlist.videAutre')}</p>
       ) : (
         <div className="mise-en-page-filtres">
-          <PanneauFiltres options={options} filtres={{ ...filtres, tri }} modifier={modifier} reinitialiser={reinitialiser} tris={TRIS_PLAYLIST} />
+          <PanneauFiltres options={options} filtres={{ ...filtres, tri }} modifier={modifier} reinitialiser={reinitialiser} tris={TRIS_PLAYLIST.filter((x) => avecBpm || !x.startsWith('bpm'))} />
 
           <div className="playlist__liste">
             <p className="page__compte" aria-live="polite">
@@ -265,7 +273,7 @@ export default function Playlist() {
               <p className="etat-vide">{t('playlist.aucunResultat')}</p>
             ) : (
               <ol ref={refListe} className={`tracklist playlist__morceaux ${glisse ? 'playlist__morceaux--tri' : ''}`}>
-                {affiches.map((m, i) => {
+                {visibles.map((m, i) => {
                   const enCours = lecteur.estEnCours(m.id)
                   const joue = enCours && lecteur.etat === 'lecture'
                   const saisi = glisse?.de === i
@@ -308,16 +316,17 @@ export default function Playlist() {
                         {m.titre}
                         <span className="tracklist__sous-titre">
                           {m.artiste}
-                          {m.disqueId && (
+                          {m.disqueTitre && (
                             <>
                               {' · '}
-                              <Link to={`/disque/${m.disqueId}`}>{m.disqueTitre}</Link>
+                              {m.disqueId ? <Link to={`/disque/${m.disqueId}`}>{m.disqueTitre}</Link> : m.disqueTitre}
                             </>
                           )}
                         </span>
                       </span>
+                      <BadgeBpm morceau={m} onModifier={estProprietaire ? (v) => mesPlaylists.modifierBpm(playlist.id, m.id, v) : undefined} />
                       {estProprietaire && (
-                        <button type="button" className="playlist__retirer" onClick={() => mesPlaylists.retirerMorceau(playlist.id, m.id)} aria-label={t('playlist.retirer', { titre: m.titre })}>
+                        <button type="button" className="playlist__retirer" onClick={() => mesPlaylists.retirerMorceau(playlist.id, m.id).catch((err) => signalerErreur(err.message))} aria-label={t('playlist.retirer', { titre: m.titre })}>
                           ✕
                         </button>
                       )}
@@ -325,6 +334,12 @@ export default function Playlist() {
                   )
                 })}
               </ol>
+            )}
+
+            {visibles.length < affiches.length && (
+              <button type="button" className="btn playlist__suite" onClick={() => setTranches((n) => n + 1)}>
+                {t('playlist.afficherPlus', { count: Math.min(TRANCHE, affiches.length - visibles.length) })}
+              </button>
             )}
 
             {/* Annonce pour les lecteurs d'écran après un déplacement */}

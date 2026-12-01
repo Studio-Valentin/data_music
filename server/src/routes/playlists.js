@@ -23,6 +23,11 @@ const versMorceau = (m) => ({
   position: m.position_disque,
   annee: m.annee,
   videoId: m.video_id,
+  bpm: m.bpm === null ? null : Number(m.bpm), // MySQL renvoie les décimaux en texte
+  tonalite: m.tonalite,
+  sourceBpm: m.source_bpm,
+  genre: m.genre,
+  label: m.label,
   ajouteLe: m.ajoute_le,
 })
 
@@ -94,16 +99,18 @@ export default async function playlists(app, { config, base, securite }) {
   })
 
   // ---------- Création, modification, suppression ----------
-  app.post('/playlists', membre, async (requete, reponse) => {
+  // Un import peut contenir 2 000 morceaux : on accepte jusqu'à 4 Mo, ici seulement.
+  app.post('/playlists', { ...membre, bodyLimit: 4 * 1024 * 1024 }, async (requete, reponse) => {
     const proprietaire_id = requete.utilisateur.id
     const nom = v.nomPlaylist(requete.body?.nom)
     const morceaux = v.morceaux(requete.body?.morceaux ?? [], MAX_MORCEAUX)
+    const origine = v.origine(requete.body?.origine ?? 'creee')
     const id = randomUUID()
     const maintenant = new Date()
     await base.transaction(async (t) => {
       const { total } = await t('playlists').where({ proprietaire_id }).count({ total: '*' }).first()
       if (total >= MAX_PLAYLISTS) throw requeteInvalide('erreurs.limite')
-      await t('playlists').insert({ id, proprietaire_id, nom, creee_le: maintenant, modifiee_le: maintenant }) // privée par défaut
+      await t('playlists').insert({ id, proprietaire_id, nom, origine, creee_le: maintenant, modifiee_le: maintenant }) // privée par défaut
       await ajouterALaFin(t, id, morceaux)
     })
     reponse.code(201)
@@ -139,6 +146,20 @@ export default async function playlists(app, { config, base, securite }) {
   app.delete('/playlists/:id/morceaux', membre, async (requete) => {
     const morceau_id = v.morceauId(requete.query.morceau)
     return lire(await modifier(requete, (t, playlist_id) => t('playlist_morceaux').where({ playlist_id, morceau_id }).del()))
+  })
+
+  // Corriger à la main le BPM et la tonalité d'un morceau.
+  app.patch('/playlists/:id/morceaux', membre, async (requete) => {
+    const morceau_id = v.morceauId(requete.query.morceau)
+    const bpm = v.bpm(requete.body?.bpm ?? null)
+    const tonalite = v.tonalite(requete.body?.tonalite ?? null)
+    const source_bpm = bpm === null && tonalite === null ? null : 'utilisateur'
+    const id = await modifier(requete, async (t, playlist_id) => {
+      const present = await t('playlist_morceaux').where({ playlist_id, morceau_id }).first('rang')
+      if (!present) throw introuvable()
+      await t('playlist_morceaux').where({ playlist_id, morceau_id }).update({ bpm, tonalite, source_bpm })
+    })
+    return lire(id)
   })
 
   // Déplace le morceau de la position "de" à la position "vers" (à partir de 0).

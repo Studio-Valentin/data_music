@@ -73,6 +73,7 @@ export function PlaylistsProvider({ children }) {
     supprimer: avecRechargement(service.supprimerPlaylist),
     ajouterMorceaux: avecRechargement(service.ajouterMorceaux),
     retirerMorceau: avecRechargement(service.retirerMorceau),
+    modifierBpm: avecRechargement(service.modifierBpm),
     deplacerMorceau: avecRechargement(service.deplacerMorceau),
   }
 

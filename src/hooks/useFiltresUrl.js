@@ -9,9 +9,9 @@
 //   - le bouton "Retour" du navigateur revient aux filtres précédents.
 // =============================================================
 import { useSearchParams } from 'react-router-dom'
-import { CRITERES } from '../utils/filtres'
+import { BORNES, CRITERES } from '../utils/filtres'
 
-const SIMPLES = ['q', 'tri', 'anneeMin', 'anneeMax'] // une seule valeur
+const SIMPLES = ['q', 'tri', ...BORNES] // une seule valeur
 
 export default function useFiltresUrl() {
   const [params, setParams] = useSearchParams()

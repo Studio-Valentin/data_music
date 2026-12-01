@@ -38,7 +38,7 @@ export default function useGlisserDeposer({ actif, deplacer }) {
     if (e.pointerType === 'mouse' && e.button !== 0) return // clic gauche uniquement
     const surPoignee = Boolean(e.target.closest('[data-poignee]'))
     if (e.pointerType !== 'mouse' && !surPoignee) return // au doigt : seulement depuis la poignée
-    if (!surPoignee && e.target.closest('button, a, input')) return // les boutons gardent leur rôle
+    if (!surPoignee && e.target.closest('button, a, input, select, form')) return // les boutons gardent leur rôle
 
     // Position de chaque ligne dans la PAGE (et non dans l'écran) : ainsi les
     // calculs restent justes même quand la page défile pendant le glissement.

@@ -20,10 +20,11 @@ export async function getPlaylist(id) {
   }
 }
 
-export const creerPlaylist = (_userId, nom, morceaux = []) => appel('POST', '/playlists', { nom, morceaux })
+export const creerPlaylist = (_userId, nom, morceaux = [], origine = 'creee') => appel('POST', '/playlists', { nom, morceaux, origine })
 export const renommerPlaylist = (_userId, id, nom) => appel('PATCH', chemin(id), { nom })
 export const definirVisibilite = (_userId, id, estPublique) => appel('PATCH', chemin(id), { estPublique: Boolean(estPublique) })
 export const supprimerPlaylist = (_userId, id) => appel('DELETE', chemin(id))
 export const ajouterMorceaux = (_userId, id, morceaux) => appel('POST', chemin(id, '/morceaux'), { morceaux })
 export const retirerMorceau = (_userId, id, morceauId) => appel('DELETE', chemin(id, `/morceaux?morceau=${encodeURIComponent(morceauId)}`))
+export const modifierBpm = (_userId, id, morceauId, { bpm, tonalite }) => appel('PATCH', chemin(id, `/morceaux?morceau=${encodeURIComponent(morceauId)}`), { bpm, tonalite })
 export const deplacerMorceau = (_userId, id, de, vers) => appel('PUT', chemin(id, '/ordre'), { de, vers })

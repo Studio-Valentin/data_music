@@ -3,7 +3,7 @@
 > Étape **4 bis** de la feuille de route : comment le site est mis en ligne, et ce qu'il ne faut pas toucher.
 > Le serveur appartient à une tierce personne (le « propriétaire »), qui a donné son accord. D'autres services y tournent : **ils ne doivent pas être perturbés**.
 
-**État :** passe 1 faite, la démo est en ligne sur <https://moodio.edwrd.fr>. Passe 2 en cours.
+**État :** le site, l'API et la base sont en ligne sur <https://moodio.edwrd.fr> (passe 2A), avec de vrais comptes sur invitation.
 
 > 🔒 Les informations d'accès au serveur (adresse, identifiants, chemins) sont dans un document **hors de Git**. Ne pas les recopier ici, ni dans le code, ni dans une Pull Request.
 
@@ -108,7 +108,7 @@ On développe **sur le Mac**. Mettre en ligne = fusionner dans `main`.
 | « 502 » ou « no available server » | Lire les journaux du conteneur et son état de santé dans Coolify |
 | Pas de HTTPS | Prévenir le propriétaire, **sans redémarrer le proxy** |
 | YouTube affiche « erreur 153 » | Un en-tête `Referrer-Policy` plus strict est ajouté quelque part |
-| Une fusion ne met pas le site à jour | GitHub → Settings → Webhooks → *Recent deliveries* |
+| Une fusion ne met pas le site à jour | GitHub → Settings → Webhooks → *Recent deliveries*. « An exception occurred » : Coolify, occupé par une construction, n'a pas répondu en 10 secondes. Attendre la fin, puis *Redeliver* |
 
 **À savoir :** les données du mode démo sont rangées dans le navigateur, par adresse. Elles ne suivent ni de `localhost` vers le site, ni de la démo vers les vrais comptes.
 
@@ -116,7 +116,7 @@ On développe **sur le Mac**. Mettre en ligne = fusionner dans `main`.
 
 ## 6. Passe 2 : API et base de données
 
-**2A (en cours) :** vrais comptes **sur invitation**, collection, wantlist, playlists, photos, vidéos proposées. Le catalogue reste celui de la démo.
+**2A (en ligne) :** vrais comptes **sur invitation**, collection, wantlist, playlists, photos, vidéos proposées. Le catalogue reste celui de la démo.
 **2B (quand les clés seront disponibles) :** e-mails (mot de passe oublié), Discogs, YouTube, connexion Google.
 
 - **Public / privé :** MySQL n'a pas de règles d'accès par ligne. Ces règles sont donc dans l'API, regroupées et testées.

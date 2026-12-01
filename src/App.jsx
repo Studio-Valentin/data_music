@@ -18,6 +18,7 @@ import Profil from './pages/Profil.jsx'
 import Bienvenue from './pages/Bienvenue.jsx'
 import Playlists from './pages/Playlists.jsx'
 import Playlist from './pages/Playlist.jsx'
+import Importer from './pages/Importer.jsx'
 import Lecteur from './components/Lecteur.jsx'
 import MessageGlobal from './components/MessageGlobal.jsx'
 
@@ -48,6 +49,7 @@ export default function App() {
             <Route path="/collection" element={<MaListe liste="collection" />} />
             <Route path="/wantlist" element={<MaListe liste="wantlist" />} />
             <Route path="/playlists" element={<Playlists />} />
+            <Route path="/playlists/importer" element={<Importer />} />
             <Route path="/profil" element={<Profil />} />
           </Route>
 

@@ -20,13 +20,13 @@ npm run dev     # lance le site en local
 
 Grâce à l'option `--host`, le terminal affiche deux adresses :
 - `Local` → pour l'ordinateur
-- `Network` → à ouvrir sur un téléphone connecté au **même Wi-Fi**
+- `Network` → à ouvrir sur un téléphone connecté au **même Wi-Fi** (YouTube refuse de jouer sur une adresse IP : tester l'écoute sur le site en ligne)
 
 Autres commandes : `npm run build` (version finale dans `dist/`), `npm run preview` (tester cette version), `npm run lint` (vérification du code).
 
 ## Mise en ligne
 
-Le site est en ligne sur <https://moodio.edwrd.fr> (VPS géré avec Coolify), bientôt avec de vrais comptes (passe 2).
+Le site est en ligne sur <https://moodio.edwrd.fr> (VPS géré avec Coolify), avec de vrais comptes, sur invitation.
 
 1. Travailler sur une **branche**, puis la pousser sur GitHub.
 2. Ouvrir une **Pull Request** vers `main` : GitHub vérifie le code, l'image Docker et le conteneur.
@@ -66,7 +66,7 @@ Pour repartir de zéro : vider le stockage du site dans les outils de développe
 
 La protection est dans [src/App.jsx](src/App.jsx) (toutes les routes sous `<RouteProtegee />`) ; le menu est dans [src/components/Header.jsx](src/components/Header.jsx).
 
-## Fonctionnalités disponibles (étapes 1 et 2 de la feuille de route)
+## Fonctionnalités disponibles (étapes 1 à 5A de la feuille de route)
 
 | Fonction | Où |
 |---|---|
@@ -75,6 +75,7 @@ La protection est dans [src/App.jsx](src/App.jsx) (toutes les routes sous `<Rout
 | Fiche disque : infos, tracklist, ▶ écouter (un morceau ou tout le disque), + ajouter à une playlist | `/disque/:id` |
 | Playlists : créer, renommer, ajouter / retirer / réordonner des morceaux (glisser-déposer à la souris, au doigt avec la poignée ⠿, ou au clavier), filtrer pour écouter une sélection sur mesure, public / privé, partager, supprimer | `/playlists`, `/playlist/:id` |
 | Mini-lecteur YouTube intégré (la vidéo est un carré de 200 × 200 px, le minimum autorisé par YouTube) : continue pendant la navigation, file d'attente, « Proposer une vidéo » si aucune n'est trouvée | En bas de l'écran, centré |
+| Import rekordbox (XML lu dans le navigateur) : arborescence, aperçu, vinyles retrouvés ; BPM et tonalité (Camelot) affichés, filtrés, triés et modifiables | `/playlists/importer`, `/playlist/:id` |
 | Fiches artiste et label avec discographie | `/artiste/:id`, `/label/:id` |
 | Connexion, inscription, mot de passe oublié, connexion via Google/Apple/Microsoft | `/connexion` |
 | Choix du username après l'inscription (vérifié en direct), ou « Passer » → `username01`, `username02`… | `/bienvenue` |
@@ -85,7 +86,7 @@ La page Sales et les prix ont été **retirés** (abandonnés dans le nouveau br
 
 **Écoute en mode démo :** 16 disques sur 31 ont des vidéos YouTube (champ `videos`, comme dans l'API Discogs, identifiants vérifiés). Pour les autres morceaux, le lecteur affiche « Pas d'écoute disponible » et propose de coller un lien YouTube. La recherche automatique sur YouTube (dernier recours) demandera un serveur et une clé d'API : elle est prévue mais désactivée.
 
-À venir (voir la feuille de route du [document de concept](02_Concept_Etat_de_l_art.md#8-feuille-de-route)) : imports YouTube et rekordbox avec BPM (étape 5), volet social et profils publics `/u/:username` (étape 6), import Discogs (étape 7).
+À venir (voir la feuille de route du [document de concept](02_Concept_Etat_de_l_art.md#8-feuille-de-route)) : import de playlists YouTube et BPM en ligne (étape 5B), volet social et profils publics `/u/:username` (étape 6), import Discogs (étape 7).
 
 ## Organisation des fichiers
 
@@ -130,7 +131,7 @@ src/
 ├── pages/                   Une page = une route
 │   ├── Recherche.jsx · FicheDisque.jsx · FicheArtiste.jsx · FicheLabel.jsx
 │   ├── Connexion.jsx · Bienvenue.jsx (username) · MaListe.jsx (collection / wantlist) · Profil.jsx
-│   └── Playlists.jsx (mes playlists) · Playlist.jsx (une playlist)
+│   └── Playlists.jsx (mes playlists) · Playlist.jsx (une playlist) · Importer.jsx (rekordbox)
 ├── services/                ⚡ Seul endroit qui sait d'où viennent les données
 │   ├── mode.js              Démo ou API ?
 │   ├── auth.js · listes.js · playlists.js · ecoute.js   Aiguillages vers l'un ou l'autre
@@ -138,7 +139,8 @@ src/
 │   ├── api/                 Version serveur (client.js = les appels à /api)
 │   ├── catalogue.js         Disques, artistes, labels
 │   └── usernames.js · videosDiscogs.js   Règles communes aux deux versions
-├── utils/                   filtres.js, stockage.js, visuel.js (couleurs générées),
+├── utils/                   rekordbox.js (lire l'export), vinyle.js (retrouver un disque), tonalite.js (Camelot),
+│                            filtrerMorceaux.js, filtres.js, stockage.js, visuel.js (couleurs générées),
 │                            image.js (recadrage de la photo), partage.js (partager un lien),
 │                            morceaux.js (piste → morceau), youtube.js (lien → identifiant, chargement du lecteur), texte.js
 └── styles/                  index.css (variables) · layout.css · composants.css

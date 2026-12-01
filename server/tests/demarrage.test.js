@@ -75,7 +75,7 @@ test('limite générale par minute', async () => {
 test('migrations en attente : santé 503 et refus de démarrer', async () => {
   const t = await preparer()
   await t.base.migrate.rollback(undefined, true)
-  assert.equal(await migrationsEnAttente(t.base), 1)
+  assert.ok((await migrationsEnAttente(t.base)) > 0)
   assert.equal((await t.app.inject('/api/sante')).statusCode, 503)
   const r = spawnSync(process.execPath, ['src/index.js'], { cwd: new URL('..', import.meta.url), env: { PATH: process.env.PATH, ...ENV, PORT: '3999' }, encoding: 'utf8', timeout: 20000 })
   assert.equal(r.status, 1)

@@ -15,14 +15,17 @@
 //
 // Sur mobile, le panneau est replié dans un <details> (ouvrable au toucher).
 // =============================================================
-import { useId, useState } from 'react'
+import { Fragment, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CRITERES, TRIS, choisis, filtresActifs } from '../utils/filtres'
 import { normaliser } from '../utils/texte'
 import { grouperParGenre } from '../data/genres'
+import { nomDeNote } from '../utils/tonalite'
 
 // Au-delà de ce nombre de choix, on ajoute un champ de recherche dans la liste.
 const SEUIL_RECHERCHE = 8
+// Critères « entre un minimum et un maximum » (bpmMin, bpmMax, anneeMin, anneeMax)
+const PLAGES = ['bpm', 'annee']
 
 // ---------- Un critère : liste de cases à cocher ----------
 function FiltreMultiple({ critere, options, valeurs, basculer }) {
@@ -61,7 +64,7 @@ function FiltreMultiple({ critere, options, valeurs, basculer }) {
             {liste.map(({ valeur, nombre }) => (
               <label key={valeur} className="case">
                 <input type="checkbox" checked={valeurs.includes(valeur)} onChange={() => basculer(critere, valeur)} />
-                <span className="case__libelle">{valeur}</span>
+                <span className="case__libelle">{critere === 'tonalite' ? `${valeur} (${nomDeNote(valeur)})` : valeur}</span>
                 <span className="case__nombre">{nombre}</span>
               </label>
             ))}
@@ -80,7 +83,6 @@ export default function PanneauFiltres({
   reinitialiser,
   criteres = CRITERES,
   tris = TRIS,
-  avecAnnees = true,
 }) {
   const { t } = useTranslation()
 
@@ -96,7 +98,7 @@ export default function PanneauFiltres({
 
   // Tous les choix actifs, pour les étiquettes du haut
   const actifs = criteres.flatMap((critere) => choisis(filtres, critere).map((valeur) => ({ critere, valeur })))
-  const nbActifs = actifs.length + (filtres.anneeMin || filtres.anneeMax ? 1 : 0)
+  const nbActifs = actifs.length + PLAGES.filter((p) => filtres[`${p}Min`] || filtres[`${p}Max`]).length
 
   return (
     <details className="filtres" open={ouvertAuDepart}>
@@ -117,13 +119,14 @@ export default function PanneauFiltres({
                   </button>
                 </li>
               ))}
-              {(filtres.anneeMin || filtres.anneeMax) && (
-                <li>
-                  <button type="button" className="puce" onClick={() => modifier({ anneeMin: '', anneeMax: '' })} aria-label={t('filtres.retirer', { valeur: t('filtres.periode') })}>
-                    {filtres.anneeMin || '…'}–{filtres.anneeMax || '…'} <span aria-hidden="true">✕</span>
+              {PLAGES.filter((p) => filtres[`${p}Min`] || filtres[`${p}Max`]).map((p) => (
+                <li key={p}>
+                  <button type="button" className="puce" onClick={() => modifier({ [`${p}Min`]: '', [`${p}Max`]: '' })} aria-label={t('filtres.retirer', { valeur: t(`filtres.plages.${p}.titre`) })}>
+                    {p === 'bpm' && 'BPM '}
+                    {filtres[`${p}Min`] || '…'}–{filtres[`${p}Max`] || '…'} <span aria-hidden="true">✕</span>
                   </button>
                 </li>
-              )}
+              ))}
             </ul>
             <button type="button" className="btn btn--lien" onClick={() => reinitialiser()}>
               {t('filtres.reinitialiser')}
@@ -150,29 +153,25 @@ export default function PanneauFiltres({
             <FiltreMultiple key={critere} critere={critere} options={options[critere]} valeurs={choisis(filtres, critere)} basculer={basculer} />
           ))}
 
-        {/* Période : année minimum et maximum */}
-        {avecAnnees && options.anneeMin && (
-          <fieldset className="champ champ--annees">
-            <legend>{t('filtres.periode')}</legend>
-            <input
-              type="number"
-              inputMode="numeric"
-              aria-label={t('filtres.anneeMin')}
-              placeholder={String(options.anneeMin)}
-              value={filtres.anneeMin}
-              onChange={(e) => modifier({ anneeMin: e.target.value })}
-            />
-            <span aria-hidden="true">–</span>
-            <input
-              type="number"
-              inputMode="numeric"
-              aria-label={t('filtres.anneeMax')}
-              placeholder={String(options.anneeMax)}
-              value={filtres.anneeMax}
-              onChange={(e) => modifier({ anneeMax: e.target.value })}
-            />
+        {/* Minimum et maximum : BPM (morceaux importés) et période */}
+        {PLAGES.filter((p) => options[`${p}Min`] || filtres[`${p}Min`] || filtres[`${p}Max`]).map((p) => (
+          <fieldset key={p} className="champ champ--annees">
+            <legend>{t(`filtres.plages.${p}.titre`)}</legend>
+            {['Min', 'Max'].map((borne) => (
+              <Fragment key={borne}>
+                {borne === 'Max' && <span aria-hidden="true">–</span>}
+                <input
+                  type="number"
+                  inputMode="numeric"
+                  aria-label={t(`filtres.plages.${p}.${borne}`)}
+                  placeholder={String(options[p + borne] ?? '')}
+                  value={filtres[p + borne]}
+                  onChange={(e) => modifier({ [p + borne]: e.target.value })}
+                />
+              </Fragment>
+            ))}
           </fieldset>
-        )}
+        ))}
       </div>
     </details>
   )

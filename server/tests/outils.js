@@ -85,6 +85,11 @@ export const morceau = (n) => ({
   position: `A${n}`,
   annee: 1997,
   videoId: null,
+  bpm: null,
+  tonalite: null,
+  sourceBpm: null,
+  genre: null,
+  label: null,
 })
 
 // La plus petite image WebP possible (1 × 1 pixel)
