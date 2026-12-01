@@ -15,6 +15,8 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import { MODE_API } from '../services/mode'
+import { signalerErreur } from '../utils/signaler'
 import useApparition from '../animations/useApparition'
 import useVerificationUsername from '../hooks/useVerificationUsername'
 import { FORMATS_PHOTO, preparerPhoto } from '../utils/image'
@@ -117,12 +119,12 @@ export default function Profil() {
     if (window.confirm(t('profil.compte.confirmerSuppression'))) {
       // On quitte d'abord la page protégée, sinon elle redirigerait vers /connexion
       navigate('/')
-      await auth.supprimerCompte()
+      await auth.supprimerCompte().catch((e) => signalerErreur(e.message))
     }
   }
   function seDeconnecter() {
     navigate('/') // même raison que ci-dessus
-    auth.deconnexion()
+    auth.deconnexion().catch((e) => signalerErreur(e.message))
   }
 
   return (
@@ -249,6 +251,12 @@ export default function Profil() {
           <button type="button" className="btn" onClick={seDeconnecter}>
             {t('profil.compte.deconnexion')}
           </button>
+          {/* Droit d'accès (RGPD) : fichier préparé par le serveur */}
+          {MODE_API && (
+            <a className="btn" href="/api/compte/export" download>
+              {t('profil.compte.exporter')}
+            </a>
+          )}
           <button type="button" className="btn btn--danger" onClick={confirmerSuppression}>
             {t('profil.compte.supprimer')}
           </button>

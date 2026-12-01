@@ -1,0 +1,29 @@
+// =============================================================
+// api/playlists.js — Playlists, sur le serveur.
+// Le paramètre userId est ignoré : le serveur sait qui est connecté, et
+// vérifie lui-même qui a le droit de voir et de modifier.
+// =============================================================
+import { appel } from './client'
+
+const chemin = (id, suite = '') => `/playlists/${encodeURIComponent(id)}${suite}`
+
+// userId vide = visiteur : il n'a pas de playlists.
+export const getMesPlaylists = async (userId) => (userId ? appel('GET', '/playlists') : [])
+
+// null si elle n'existe pas, ou si on n'a pas le droit de la voir.
+export async function getPlaylist(id) {
+  try {
+    return await appel('GET', chemin(id))
+  } catch (e) {
+    if (e.statut === 404) return null
+    throw e
+  }
+}
+
+export const creerPlaylist = (_userId, nom, morceaux = []) => appel('POST', '/playlists', { nom, morceaux })
+export const renommerPlaylist = (_userId, id, nom) => appel('PATCH', chemin(id), { nom })
+export const definirVisibilite = (_userId, id, estPublique) => appel('PATCH', chemin(id), { estPublique: Boolean(estPublique) })
+export const supprimerPlaylist = (_userId, id) => appel('DELETE', chemin(id))
+export const ajouterMorceaux = (_userId, id, morceaux) => appel('POST', chemin(id, '/morceaux'), { morceaux })
+export const retirerMorceau = (_userId, id, morceauId) => appel('DELETE', chemin(id, `/morceaux?morceau=${encodeURIComponent(morceauId)}`))
+export const deplacerMorceau = (_userId, id, de, vers) => appel('PUT', chemin(id, '/ordre'), { de, vers })

@@ -13,7 +13,7 @@
 // =============================================================
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
-import { USERNAME_MAX } from '../services/auth'
+import { USERNAME_MAX } from '../services/usernames'
 
 const ICONES = { ok: '✓', erreur: '✕', verif: '…', vide: '' }
 

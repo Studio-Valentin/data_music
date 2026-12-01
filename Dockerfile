@@ -20,6 +20,9 @@ COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 
 COPY . .
+# 'api' = vrais comptes (serveur) ; 'demo' = tout dans le navigateur.
+ARG VITE_MODE_DONNEES=api
+ENV VITE_MODE_DONNEES=$VITE_MODE_DONNEES
 RUN npm run build
 
 # ---------- 2. Site ----------
