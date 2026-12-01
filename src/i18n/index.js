@@ -1,9 +1,9 @@
 // =============================================================
 // i18n/index.js — Configuration des traductions (FR / EN).
 //
-// Principe : chaque texte du site possède une "clé" (ex. "profil.title").
+// Principe : chaque texte du site possède une "clé" (ex. "nav.profil").
 // Pour chaque langue, un fichier JSON associe cette clé au texte traduit.
-// Dans le code, on écrit t('profil.title') au lieu du texte en dur :
+// Dans le code, on écrit t('nav.profil') au lieu du texte en dur :
 // le bon texte s'affiche automatiquement selon la langue choisie.
 //
 // 👉 Pour modifier un texte : éditez simplement locales/fr.json ou locales/en.json

@@ -1,0 +1,170 @@
+[
+  {
+    "id": "virgin",
+    "name": "Virgin",
+    "profile": {
+      "fr": "Label britannique fondé en 1972.",
+      "en": "British label founded in 1972."
+    }
+  },
+  {
+    "id": "columbia",
+    "name": "Columbia",
+    "profile": {
+      "fr": "Un des plus anciens labels américains.",
+      "en": "One of the oldest American labels."
+    }
+  },
+  {
+    "id": "soma",
+    "name": "Soma Quality Recordings",
+    "profile": {
+      "fr": "Label techno de Glasgow.",
+      "en": "Techno label from Glasgow."
+    }
+  },
+  {
+    "id": "circa",
+    "name": "Circa",
+    "profile": {
+      "fr": "Label britannique, maison de Massive Attack.",
+      "en": "British label, home of Massive Attack."
+    }
+  },
+  {
+    "id": "go-beat",
+    "name": "Go! Beat",
+    "profile": {
+      "fr": "Label britannique, maison de Portishead.",
+      "en": "British label, home of Portishead."
+    }
+  },
+  {
+    "id": "mo-wax",
+    "name": "Mo' Wax",
+    "profile": {
+      "fr": "Label londonien fondé par James Lavelle.",
+      "en": "London label founded by James Lavelle."
+    }
+  },
+  {
+    "id": "jive",
+    "name": "Jive",
+    "profile": {
+      "fr": "Label hip-hop et pop.",
+      "en": "Hip hop and pop label."
+    }
+  },
+  {
+    "id": "impulse",
+    "name": "Impulse!",
+    "profile": {
+      "fr": "Label jazz américain, célèbre pour ses pochettes orange et noir.",
+      "en": "American jazz label known for its orange and black sleeves."
+    }
+  },
+  {
+    "id": "tamla",
+    "name": "Tamla",
+    "profile": {
+      "fr": "Label de la galaxie Motown, à Detroit.",
+      "en": "Detroit label of the Motown family."
+    }
+  },
+  {
+    "id": "kling-klang",
+    "name": "Kling Klang",
+    "profile": {
+      "fr": "Label et studio de Kraftwerk.",
+      "en": "Kraftwerk's own label and studio."
+    }
+  },
+  {
+    "id": "apollo",
+    "name": "Apollo",
+    "profile": {
+      "fr": "Sous-label ambient de R&S Records (Belgique).",
+      "en": "Ambient sub-label of R&S Records (Belgium)."
+    }
+  },
+  {
+    "id": "parlophone",
+    "name": "Parlophone",
+    "profile": {
+      "fr": "Label britannique historique.",
+      "en": "Historic British label."
+    }
+  },
+  {
+    "id": "source",
+    "name": "Source",
+    "profile": {
+      "fr": "Label français, découvreur de la French Touch.",
+      "en": "French label that helped launch the French Touch."
+    }
+  },
+  {
+    "id": "coconut",
+    "name": "Coconut",
+    "profile": {
+      "fr": "Label nigérian.",
+      "en": "Nigerian label."
+    }
+  },
+  {
+    "id": "epic",
+    "name": "Epic",
+    "profile": {
+      "fr": "Label américain.",
+      "en": "American label."
+    }
+  },
+  {
+    "id": "trax",
+    "name": "Trax Records",
+    "profile": {
+      "fr": "Label de Chicago fondé en 1984, berceau de la house.",
+      "en": "Chicago label founded in 1984, cradle of house music."
+    }
+  },
+  {
+    "id": "island",
+    "name": "Island Records",
+    "profile": {
+      "fr": "Label fondé en Jamaïque en 1959 par Chris Blackwell.",
+      "en": "Label founded in Jamaica in 1959 by Chris Blackwell."
+    }
+  },
+  {
+    "id": "factory",
+    "name": "Factory Records",
+    "profile": {
+      "fr": "Label indépendant de Manchester fondé en 1978.",
+      "en": "Independent Manchester label founded in 1978."
+    }
+  },
+  {
+    "id": "hyperdub",
+    "name": "Hyperdub",
+    "profile": {
+      "fr": "Label londonien fondé en 2004 par Kode9.",
+      "en": "London label founded in 2004 by Kode9."
+    }
+  },
+  {
+    "id": "world-circuit",
+    "name": "World Circuit",
+    "profile": {
+      "fr": "Label londonien spécialisé dans les musiques africaines et cubaines.",
+      "en": "London label specialising in African and Cuban music."
+    }
+  },
+  {
+    "id": "philips",
+    "name": "Philips",
+    "profile": {
+      "fr": "Label néerlandais, très présent au Brésil dans les années 1970.",
+      "en": "Dutch label, a major presence in Brazil in the 1970s."
+    }
+  }
+]

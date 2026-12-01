@@ -1,23 +1,330 @@
 {
+  "commun": {
+    "chargement": "Loading…",
+    "aucunResultat": "No records match.",
+    "bientot": "Soon",
+    "annuler": "Cancel",
+    "enregistrer": "Save"
+  },
   "nav": {
-    "profil": "Profile",
-    "match": "Match",
-    "formulaire": "Form",
-    "langue": "Change language"
+    "principale": "Main navigation",
+    "profil": "My profile",
+    "connexion": "Log in",
+    "langue": "Change language",
+    "collection": "Collection",
+    "wantlist": "Wantlist",
+    "playlists": "Playlists"
+  },
+  "recherche": {
+    "label": "Search for a record",
+    "placeholder": "Record, artist, label…",
+    "bouton": "Search",
+    "titreAccueil": "Explore the catalogue",
+    "introAccueil": "Find a vinyl record and add it to your collection or wantlist.",
+    "resultatsPour": "Results for “{{q}}”",
+    "nombre_one": "{{count}} record",
+    "nombre_other": "{{count}} records",
+    "types": {
+      "disque": "Record",
+      "artiste": "Artist",
+      "label": "Label"
+    }
+  },
+  "filtres": {
+    "titre": "Filters",
+    "trierPar": "Sort by",
+    "periode": "Period",
+    "anneeMin": "Earliest year",
+    "anneeMax": "Latest year",
+    "reinitialiser": "Reset filters",
+    "criteres": {
+      "format": "Format",
+      "artiste": "Artist",
+      "label": "Label",
+      "pays": "Country",
+      "genre": "Genre",
+      "style": "Style"
+    },
+    "tris": {
+      "ordre": "Playlist order",
+      "pertinence": "Relevance",
+      "ajout": "Date added",
+      "anneeDesc": "Year (newest first)",
+      "anneeAsc": "Year (oldest first)",
+      "titre": "Title (A → Z)",
+      "artiste": "Artist (A → Z)",
+      "note": "My rating"
+    },
+    "chercher": "Search {{critere}}…",
+    "autres": "Other",
+    "aucunChoix": "No match.",
+    "actifs": "Active filters",
+    "retirer": "Remove filter “{{valeur}}”"
+  },
+  "disque": {
+    "introuvable": "This record could not be found.",
+    "label": "Label",
+    "format": "Format",
+    "pays": "Country",
+    "annee": "Year",
+    "genre": "Genre",
+    "style": "Style",
+    "reference": "Catalogue no.",
+    "tracklist": "Tracklist"
+  },
+  "artiste": {
+    "type": "Artist",
+    "introuvable": "This artist could not be found."
+  },
+  "label": {
+    "type": "Label",
+    "introuvable": "This label could not be found."
+  },
+  "discographie": {
+    "titre": "Discography"
+  },
+  "listes": {
+    "noms": {
+      "collection": "Collection",
+      "wantlist": "Wantlist"
+    },
+    "ajouterA": {
+      "collection": "Add to my collection",
+      "wantlist": "Add to my wantlist"
+    },
+    "retirerDe": {
+      "collection": "Remove from my collection",
+      "wantlist": "Remove from my wantlist"
+    }
+  },
+  "note": {
+    "legende": "My rating",
+    "maNote": "My rating:",
+    "etoiles_one": "{{count}} star",
+    "etoiles_other": "{{count}} stars"
+  },
+  "auth": {
+    "email": "Email address",
+    "motDePasse": "Password",
+    "ou": "or",
+    "continuerAvec": "Continue with {{fournisseur}}",
+    "fournisseurs": {
+      "google": "Google",
+      "apple": "Apple",
+      "microsoft": "Microsoft"
+    },
+    "connexion": {
+      "titre": "Log in",
+      "onglet": "Log in",
+      "bouton": "Log in"
+    },
+    "inscription": {
+      "titre": "Create an account",
+      "onglet": "Sign up",
+      "bouton": "Create my account",
+      "aide": "At least 8 characters."
+    },
+    "oubli": {
+      "titre": "Forgot password",
+      "lien": "Forgot your password?",
+      "bouton": "Send me a reset link",
+      "retour": "Back to log in",
+      "envoye": "If an account exists for {{email}}, a reset link has just been sent (simulated)."
+    },
+    "demo": {
+      "texte": "To try it out, use the demo account:",
+      "remplir": "Fill in automatically"
+    },
+    "erreurs": {
+      "emailInvalide": "Invalid email address.",
+      "motDePasseCourt": "Password must be at least 8 characters long.",
+      "emailPris": "An account already exists with this email.",
+      "identifiants": "Incorrect email or password.",
+      "inconnue": "Something went wrong. Please try again.",
+      "ancienIncorrect": "The current password is incorrect.",
+      "stockagePlein": "Browser storage is full: try a lighter image."
+    }
   },
   "profil": {
-    "title": "Profile",
-    "intro": "This page will present the user's musical profile."
+    "titre": "My profile",
+    "membreDepuis": "member since {{date}}",
+    "achete": "I bought it!",
+    "import": {
+      "bouton": "Import from Discogs",
+      "bientot": "Importing from Discogs is coming soon."
+    },
+    "vide": {
+      "collection": "Your collection is empty. Search for a record and click “+ Collection”.",
+      "wantlist": "Your wantlist is empty. Search for a record and click “+ Wantlist”."
+    },
+    "compte": {
+      "titre": "My account",
+      "deconnexion": "Log out",
+      "supprimer": "Delete my account",
+      "confirmerSuppression": "Permanently delete your account, collection and wantlist?"
+    },
+    "intro": {
+      "collection": "The records you own, with your ratings.",
+      "wantlist": "The records you are looking for."
+    },
+    "motDePasse": {
+      "titre": "Change password",
+      "ancien": "Current password",
+      "nouveau": "New password",
+      "bouton": "Change password",
+      "succes": "Your password has been changed.",
+      "fournisseur": "Your account is signed in with {{fournisseur}}: the password is managed there."
+    },
+    "photo": {
+      "titre": "Profile photo",
+      "ajouter": "Add a photo",
+      "changer": "Change photo",
+      "supprimer": "Remove photo",
+      "aide": "JPG, PNG or WebP, 5 MB max. The image is cropped to a square (centre of the photo).",
+      "succes": "Profile photo updated.",
+      "supprimee": "Profile photo removed.",
+      "erreurs": {
+        "format": "Unsupported format: choose a JPG, PNG or WebP file.",
+        "poids": "File too large: 5 MB max.",
+        "illisible": "This image cannot be read."
+      }
+    },
+    "username": {
+      "titre": "Username",
+      "bouton": "Save",
+      "succes": "Username updated."
+    },
+    "visibilite": {
+      "titre": "Profile visibility",
+      "libelle": "Public profile",
+      "public": "Public",
+      "prive": "Private",
+      "explicationPublic": "Other members can see your profile, your public playlists, your collection and your wantlist.",
+      "explicationPrive": "Your profile shows up in search marked “Private”, but its content is only visible to you (and, later, to the followers you accept).",
+      "devenuPublic": "Your profile is now public.",
+      "devenuPrive": "Your profile is now private."
+    },
+    "partage": {
+      "titre": "Share my profile",
+      "lien": "Your profile link",
+      "bouton": "Share",
+      "copie": "Link copied to the clipboard.",
+      "echec": "Copy failed: select the link and copy it manually.",
+      "prive": "Your profile is private: people who receive this link won’t see its content.",
+      "titreLien": "@{{username}} on Data Music"
+    }
   },
-  "match": {
-    "title": "Match",
-    "intro": "This page will present musical matches."
+  "pied": {
+    "demo": "Prototype — catalogue and accounts are demo data.",
+    "discogs": "With the Discogs API, the “Data provided by Discogs” notice will appear here."
   },
-  "formulaire": {
-    "title": "Form",
-    "intro": "This page will let you enter your information.",
-    "name": "Name",
-    "email": "Email address",
-    "submit": "Send"
+  "username": {
+    "libelle": "Username",
+    "aide": "3 to 20 characters: lowercase letters, digits, “_” and “.”.",
+    "etats": {
+      "verification": "Checking…",
+      "disponible": "Available!",
+      "actuel": "This is your current username.",
+      "tropCourt": "Too short: 3 characters minimum.",
+      "tropLong": "Too long: 20 characters maximum.",
+      "caracteres": "Only lowercase letters, digits, “_” and “.” are allowed.",
+      "reserve": "This username is reserved.",
+      "pris": "This username is already taken."
+    }
+  },
+  "bienvenue": {
+    "titre": "Choose your username",
+    "intro": "This is your public name on Data Music: other members will find you with it, and it will be your profile address.",
+    "valider": "Confirm",
+    "passer": "Skip this step",
+    "passerAide": "A generic name will be assigned (e.g. username01). You can change it anytime from your profile."
+  },
+  "lecteur": {
+    "titre": "Player",
+    "fermer": "Close the player",
+    "progression": "Position in the track",
+    "precedent": "Previous track",
+    "suivant": "Next track",
+    "lecture": "Play",
+    "pause": "Pause",
+    "volume": "Volume",
+    "file_one": "Queue ({{count}})",
+    "file_other": "Queue ({{count}})",
+    "retirerDeLaFile": "Remove “{{titre}}” from the queue",
+    "ecouterTitre": "Play “{{titre}}”",
+    "pauseTitre": "Pause “{{titre}}”",
+    "ecouterDisque": "Play the record",
+    "etats": {
+      "recherche": "Looking for the video…",
+      "erreur": "The YouTube player cannot be loaded. Check your connection.",
+      "aucuneVideo": "No playback available for this track.",
+      "videoIllisible": "This video is no longer available (removed or blocked)."
+    },
+    "proposer": {
+      "libelle": "Know a video of this track? Paste its YouTube link:",
+      "bouton": "Suggest",
+      "chercher": "Search this track on YouTube"
+    },
+    "erreurs": {
+      "chargement": "The YouTube player cannot be loaded.",
+      "lienInvalide": "This is not a YouTube video link."
+    }
+  },
+  "playlists": {
+    "titre": "My playlists",
+    "intro": "Gather tracks found on Data Music, listen to them and share them.",
+    "nouvelle": "New playlist",
+    "nom": "Playlist name",
+    "nomPlaceholder": "E.g. Trip-hop warm-up",
+    "creer": "Create",
+    "vide": "You don't have any playlist yet. Create one, or add a track from a record page (+ button next to each track).",
+    "nbMorceaux_one": "{{count}} track",
+    "nbMorceaux_other": "{{count}} tracks",
+    "publique": "Public",
+    "privee": "Private",
+    "import": {
+      "bouton": "Import (YouTube, rekordbox)",
+      "bientot": "Importing from YouTube and rekordbox is coming soon."
+    },
+    "menu": {
+      "titre": "Add to a playlist",
+      "ajouterTitre": "Add “{{titre}}” to a playlist",
+      "ajouterDisque": "Add to a playlist",
+      "dejaDedans": "Already in “{{nom}}”.",
+      "ajoute_one": "{{count}} track added to “{{nom}}”.",
+      "ajoute_other": "{{count}} tracks added to “{{nom}}”.",
+      "creee": "Playlist “{{nom}}” created."
+    },
+    "erreurs": {
+      "nomVide": "Give the playlist a name.",
+      "nomLong": "Name too long: 60 characters max.",
+      "introuvable": "This playlist cannot be found.",
+      "stockage": "Browser storage is full."
+    }
+  },
+  "playlist": {
+    "type": "Playlist",
+    "introuvable": "This playlist is private or does not exist.",
+    "toutEcouter": "Play all",
+    "renommer": "Rename",
+    "supprimer": "Delete",
+    "renommee": "Playlist renamed.",
+    "publiqueLibelle": "Public playlist",
+    "devenuePublique": "The playlist is now public.",
+    "devenuePrivee": "The playlist is now private.",
+    "profilPrive": "Your profile is private: others will only see this playlist if you also make your profile public.",
+    "confirmerSuppression": "Permanently delete the playlist “{{nom}}”?",
+    "vide": "This playlist is empty. Add tracks from a record page (+ button next to each track).",
+    "videAutre": "This playlist is empty.",
+    "retirer": "Remove “{{titre}}” from the playlist",
+    "deplacer": "Move “{{titre}}” (up and down arrows)",
+    "deplace": "“{{titre}}” moved to position {{position}} of {{total}}.",
+    "ecouterSelection_one": "Play selection ({{count}} track)",
+    "ecouterSelection_other": "Play selection ({{count}} tracks)",
+    "selection_one": "{{count}} track of {{total}}",
+    "selection_other": "{{count}} tracks of {{total}}",
+    "reordonnerImpossible": "A sort or filters are active: the playlist can’t be reordered.",
+    "revenirOrdre": "Back to the full playlist",
+    "aucunResultat": "No track matches these filters."
   }
 }

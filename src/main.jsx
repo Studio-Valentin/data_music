@@ -10,18 +10,36 @@ import { BrowserRouter } from 'react-router-dom'
 // pour que les textes soient prêts dès le premier affichage.
 import './i18n'
 
-// Styles globaux (couleurs, typographie, mise en page de base)
+// Styles globaux, puis mise en page, puis composants
 import './styles/index.css'
+import './styles/layout.css'
+import './styles/composants.css'
 
+import { AuthProvider } from './context/AuthContext.jsx'
+import { ListesProvider } from './context/ListesContext.jsx'
+import { PlaylistsProvider } from './context/PlaylistsContext.jsx'
+import { LecteurProvider } from './context/LecteurContext.jsx'
 import App from './App.jsx'
 
-// On cherche la <div id="root"> de index.html et on y affiche <App />.
 createRoot(document.getElementById('root')).render(
-  // StrictMode : mode "vigilant" de React qui signale les erreurs en développement.
   <StrictMode>
-    {/* BrowserRouter gère la navigation entre les pages (les URL /profil, /match...). */}
+    {/* BrowserRouter gère la navigation entre les pages */}
     <BrowserRouter>
-      <App />
+      {/* Les "Providers" partagent des données avec tout le site :
+          AuthProvider → l'utilisateur connecté
+          ListesProvider → sa collection et sa wantlist (dépend de l'utilisateur,
+          d'où son placement À L'INTÉRIEUR de AuthProvider)
+          PlaylistsProvider → ses playlists (dépend aussi de l'utilisateur)
+          LecteurProvider → le lecteur audio et sa file d'attente */}
+      <AuthProvider>
+        <ListesProvider>
+          <PlaylistsProvider>
+            <LecteurProvider>
+              <App />
+            </LecteurProvider>
+          </PlaylistsProvider>
+        </ListesProvider>
+      </AuthProvider>
     </BrowserRouter>
   </StrictMode>,
 )

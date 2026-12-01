@@ -1,9 +1,14 @@
 # Concept et état de l'art — Data Music
 
 > Document de référence du projet. Il décrit **ce que fait la plateforme** (concept, fonctionnalités, parcours) et **avec quelles technologies** on peut la construire (état de l'art).
-> Cadre : **prototype / portfolio**. On utilise de vraies données quand c'est possible (Discogs, YouTube) et des données simulées quand aucune source publique n'existe (boutiques en ligne).
+> Cadre : **prototype / portfolio**. On utilise de vraies données quand c'est possible (Discogs, YouTube, rekordbox) et des données de démonstration sinon.
 
-> ⚠️ Les détails techniques des API (limites, adresses d'accès) évoluent. Ils sont à revérifier dans la documentation officielle au moment du développement.
+> ⚠️ Les détails techniques des API (limites, adresses d'accès, conditions) évoluent. Ils sont à revérifier dans la documentation officielle au moment du développement.
+
+**Comment lire ce document :**
+- Sans mention particulière : demandé par le brief client.
+- 💡 **Proposition** : idée ajoutée, à valider par le client.
+- ❓ **À valider** : point ouvert qui demande une décision.
 
 ---
 
@@ -16,28 +21,38 @@
 | **Quota / limite de requêtes** | Nombre maximum de questions qu'on a le droit de poser à une API sur une période donnée. |
 | **OAuth** | Système qui permet de se connecter « avec Google » (ou autre) sans créer de nouveau mot de passe. |
 | **Cache** | Mémoire temporaire : on garde une réponse déjà reçue pour ne pas redemander la même chose à l'API. |
-| **Scraping** | Lire automatiquement le contenu HTML d'un site qui n'a pas d'API. Technique fragile, et souvent interdite par les conditions d'utilisation. |
+| **Scraping** | Lire automatiquement le contenu HTML d'un site qui n'a pas d'API. Technique fragile, souvent interdite par les conditions d'utilisation : **Data Music ne l'utilise pas**. La recherche de disques passe par l'API officielle de Discogs. |
 | **Release** | Terme Discogs : une édition précise d'un disque (pays, année, pressage, format). |
-| **Wantlist** | Liste des disques qu'on n'a pas encore mais qu'on aimerait acheter. |
+| **Wantlist** | Liste des disques qu'on n'a pas encore mais qu'on aimerait trouver. |
+| **Username** | Nom d'utilisateur public et unique (ex. `digger_paris`). Il sert d'adresse au profil : `/u/digger_paris`. |
+| **Playlist** | Liste ordonnée de **morceaux** (et non de disques), que l'on peut écouter à la suite. |
+| **Abonné / Abonnement** | Mes **abonnés** sont les personnes qui me suivent ; mes **abonnements** sont les personnes que je suis. |
+| **Profil public / privé** | Un profil public est visible par les autres membres ; un profil privé apparaît dans la recherche mais son contenu reste caché. |
+| **Lecteur intégré (embed)** | Lecteur vidéo d'un autre service (ici YouTube) affiché directement dans notre page. |
+| **BPM** | *Beats per minute* : le tempo d'un morceau (ex. 124 BPM en house). Donnée essentielle pour un DJ. |
+| **Tonalité / notation Camelot** | La tonalité musicale d'un morceau (ex. La mineur). La **roue Camelot** la note `8A`, `9B`… pour trouver d'un coup d'œil les morceaux qui s'enchaînent harmonieusement. |
+| **XML** | Format de fichier texte structuré par balises. Le logiciel DJ **rekordbox** l'utilise pour exporter sa bibliothèque. |
 
 ---
 
 ## 1. Vision et pitch
 
-**Data Music est le compagnon du digger de vinyles : chercher un disque, gérer sa collection et sa wantlist, et trouver chez quels revendeurs acheter le plus de disques désirés en une seule commande.**
+**Data Music est le compagnon du digger de vinyles : chercher un disque, gérer sa collection et sa wantlist, créer et écouter des playlists, et suivre d'autres passionnés pour découvrir de nouveaux morceaux.**
 
 **Pour qui ?** Collectionneurs, DJ et « diggers », c'est-à-dire les amateurs qui fouillent les bacs à la recherche de disques précis.
 
 **Quel problème ?**
-- Les informations sont dispersées : la base de données est sur Discogs, les stocks sont répartis entre de nombreuses boutiques (HHV, Decks, Juno…).
-- Une wantlist reste souvent une simple liste. La transformer en achats groupés, pour économiser les frais de port, demande beaucoup de recherches manuelles.
+- Les informations sont dispersées : la base de données des disques est sur Discogs, les écoutes sur YouTube, les playlists de travail dans rekordbox.
 - Les découvertes musicales se font souvent ailleurs (playlists YouTube), et il est fastidieux de retrouver les vinyles correspondants.
+- Partager ses trouvailles et suivre les sélections d'autres diggers demande de jongler entre plusieurs outils qui ne parlent pas de vinyle.
 
 **Positionnement par rapport aux sites d'inspiration :**
-- **Discogs** fait office de base de données collaborative et de marketplace entre particuliers et vendeurs.
-- **HHV, Decks, Juno, Deejay, Coldcuts Hot Wax** sont des boutiques en ligne, avec leur propre stock.
-- **Beatport** vend de la musique numérique (fichiers pour DJ), pas de vinyles.
-- **Data Music** se place **au-dessus** de ces sources : il ne vend rien, il **rassemble** les informations et **oriente** vers les revendeurs.
+- **Discogs** fait office de base de données collaborative (et de marketplace).
+- **HHV, Decks, Juno, Deejay, Coldcuts Hot Wax** sont des boutiques en ligne : une source d'inspiration visuelle.
+- **Spotify, YouTube Music** sont des services d'écoute, sans lien avec le vinyle.
+- **Data Music** ne vend rien et ne compare pas les prix : c'est un **outil de découverte, d'organisation et de partage**, centré sur le disque et ses morceaux.
+
+> **Abandonné :** l'affichage des prix et la liste des revendeurs (page Sales). Ces informations ne sont pas accessibles publiquement : l'API Discogs ne liste pas les annonces d'un disque, et les boutiques n'ont pas d'API.
 
 ---
 
@@ -46,32 +61,49 @@
 Chaque fonctionnalité est décrite par une *user story* (« En tant que… je veux… afin de… ») et par les données affichées.
 
 ### 2.1 Compte et connexion
-> En tant que visiteur, je veux créer un compte afin de sauvegarder ma collection et ma wantlist.
+> En tant que visiteur, je veux créer un compte afin de sauvegarder mes listes, mes playlists et suivre d'autres utilisateurs.
 
-- La **recherche et les fiches** (disque, artiste, label) sont **publiques**.
-- Le **profil**, la **collection**, la **wantlist** et la page **Sales** demandent d'être **connecté**.
-- Inscription par **email + mot de passe** (avec confirmation de l'email), ou connexion via un **compte de messagerie** : « Continuer avec Google / Apple / Microsoft » (OAuth).
+- Un visiteur non connecté n'accède qu'à l'**accueil** et à la page de **connexion**. Toutes les autres pages demandent d'être **connecté** : sinon il est renvoyé vers la connexion, puis ramené sur la page demandée. (Exception validée : un profil ou une playlist publics partagés par lien, voir 3.1.)
+- Une fois connecté, le bouton « Connexion » de l'en-tête devient **« Mon profil »**, et les liens **Collection**, **Wantlist** et **Playlists** apparaissent.
+- Inscription par **email + mot de passe** (avec confirmation de l'email), ou via un **compte de messagerie** : « Continuer avec Google / Apple / Microsoft » (OAuth).
+- **Étape « Choisis ton username »**, juste après l'email et le mot de passe (ou après la première connexion OAuth) :
+  - le champ vérifie **en direct** si le nom est libre (« ✓ disponible » / « déjà pris ») ;
+  - règles : 3 à 20 caractères, lettres minuscules, chiffres, `_` et `.` ; `Digger` et `digger` sont considérés comme identiques ;
+  - 💡 **Proposition** : une liste de noms réservés (`admin`, `datamusic`, `support`…) ;
+  - bouton **« Passer cette étape »** : un nom générique est attribué (`username01`, `username02`… le prochain numéro libre). Il reste modifiable depuis le profil.
 - Mot de passe oublié, déconnexion, suppression du compte.
 
 ### 2.2 Recherche
-> En tant qu'utilisateur, je veux chercher un disque par titre, artiste, label ou référence afin de le trouver rapidement.
+> En tant qu'utilisateur, je veux chercher un disque, un artiste, un label ou un autre utilisateur depuis une seule barre de recherche.
 
 - Barre de recherche présente sur toutes les pages, avec **autocomplétion** (suggestions pendant la frappe).
-- Résultats sous forme de cartes : pochette, titre, artiste, label, année, format.
+- Présentation des suggestions dans la liste déroulante :
+
+| Type | Visuel | Lignes de texte |
+|---|---|---|
+| Disque | carré (pochette) | **Titre** · Artiste · *année (light)* |
+| Artiste | rond | « Artiste » · **Nom** |
+| Label | carré | « Label » · **Nom** |
+| Utilisateur public | rond (photo de profil) | « Utilisateur » · **username** |
+| Utilisateur privé | rond, atténué | « Utilisateur · Privé 🔒 » · **username** — mène à la page « profil privé » (demande d'abonnement possible) |
+| 💡 Playlist publique | carré (mosaïque de pochettes) | « Playlist » · **Nom** · par *username* |
+
+- Un profil privé **apparaît** dans la recherche (pour qu'on sache qu'il existe) mais son **contenu n'est pas accessible**. Le clic mène uniquement à la page « Ce profil est privé 🔒 », où l'on peut **demander à s'abonner** (voir 2.9). Pour l'accessibilité, la mention « privé » est annoncée par les lecteurs d'écran.
+- Page de résultats complète : cartes de disques (pochette, titre, artiste, label, année, format).
 
 ### 2.3 Fiche disque
-> En tant qu'utilisateur, je veux voir toutes les informations essentielles d'un disque afin de savoir si c'est la bonne édition.
+> En tant qu'utilisateur, je veux voir toutes les informations essentielles d'un disque et l'écouter.
 
 Données affichées :
 - Photo(s) de la pochette
 - Titre, artiste, label, pays, année
 - Format (LP, 12", 7", EP…)
-- Liste des morceaux (tracklist)
 - Genre et style
-- **Prix : le plus bas, le médian et le plus haut** (voir la limite en 5.3)
+- **Tracklist**, avec pour chaque morceau : position (A1, B2…), titre, durée, **BPM** et **tonalité** quand ils sont connus (voir 5.5)
 - Boutons **« Ajouter à la collection »** et **« Ajouter à la wantlist »**, qui deviennent « Retirer » si le disque est déjà dans la liste
+- Sur chaque morceau : **▶ Écouter** et **« + Ajouter à une playlist »** (choix d'une playlist existante, ou « Nouvelle playlist… »)
+- Bouton **« Écouter le disque »** : toute la tracklist part dans le lecteur
 - L'artiste et le label sont des **liens vers leurs fiches**
-- Sous la fiche : **la liste des revendeurs** (voir 2.8)
 
 ### 2.4 Fiche artiste et fiche label
 > En tant qu'utilisateur, je veux voir la discographie d'un artiste ou le catalogue d'un label afin de découvrir d'autres disques.
@@ -80,14 +112,17 @@ Données affichées :
 - **Discographie** : la liste des disques sortis par l'artiste ou le label.
 - Filtres et tri : par année, par format.
 - Chaque disque mène à sa fiche, et peut être ajouté directement à la collection ou à la wantlist.
+- 💡 **Proposition** : un bouton « Écouter » qui lance une sélection de morceaux dans le lecteur.
 
-### 2.5 Profil : collection et wantlist
+### 2.5 Collection et wantlist
 > En tant qu'utilisateur connecté, je veux gérer la liste des vinyles que je possède et celle des vinyles que je cherche.
 
-- Deux listes : **Collection** (ce que je possède) et **Wantlist** (ce que je cherche).
-- Ajout depuis la fiche disque (ou depuis une fiche artiste/label).
-- **Suppression** d'une référence depuis le profil ou depuis la fiche.
-- Possibilité de déplacer un disque de la wantlist vers la collection (« Je l'ai acheté ! »).
+- Deux listes, chacune avec sa page dans l'en-tête : **Collection** (ce que je possède) et **Wantlist** (ce que je cherche).
+- Ajout depuis la fiche disque (ou depuis une fiche artiste / label).
+- **Suppression** d'une référence depuis la page de la liste ou depuis la fiche.
+- Déplacer un disque de la wantlist vers la collection (« Je l'ai acheté ! »).
+- **Visibles sur le profil public** si le profil est public (voir 2.9).
+- Import depuis Discogs : voir 2.12.
 
 ### 2.6 Notation
 > En tant qu'utilisateur, je veux noter un disque de 1 à 5 étoiles afin de garder une trace de mes préférences.
@@ -96,40 +131,108 @@ Données affichées :
 - Possibilité de trier sa collection par note.
 
 ### 2.7 Filtres
-> En tant qu'utilisateur, je veux filtrer les disques afin de réduire une liste trop longue.
+> En tant qu'utilisateur, je veux filtrer les disques et les morceaux afin de réduire une liste trop longue.
 
-- Filtres disponibles : **format, artiste, label, pays, année (ou période), genre, style**.
-- Utilisables dans les résultats de recherche, dans la collection et dans la wantlist.
+- Filtres disponibles : **genre, style, format, artiste, label, pays, année (ou période)**.
+- **Filtres cumulatifs** *(fait, en démo)* : chaque critère est une liste de cases à cocher, on peut en cocher plusieurs.
+  - Dans un même critère, les choix **s'additionnent** (« l'un ou l'autre ») : Style House + Acid House → les disques House **et** les disques Acid House.
+  - Entre critères différents, ils **se combinent** : (House ou Acid House) **et** pays US.
+  - Chaque choix affiche son **nombre de résultats**, qui tient compte des autres critères ; seuls les choix qui donnent des résultats sont proposés.
+  - Les choix actifs sont rappelés en étiquettes « ✕ » ; les longues listes ont un champ de recherche.
+  - Les filtres sont gardés dans l'adresse : un lien partagé garde la sélection.
+- **Genres et styles fins** : on reprend la classification de Discogs (15 genres, plusieurs centaines de styles : Acid House, Deep House, Dub Techno, Roots Reggae, Post-Punk…). Dans le filtre « Style », les styles sont **rangés par genre**.
+- **Nouveau : BPM et tonalité.**
+  - Filtre **« plage de BPM »** (ex. 120 → 128) et filtre **« tonalité / Camelot »** (ex. `8A`).
+  - Sur un disque, une plage indicative (ex. « 92–118 BPM »), calculée à partir de ses morceaux.
+  - Un morceau sans BPM connu affiche « — » ; il n'est pas masqué tant qu'aucun filtre BPM n'est actif.
+  - D'où viennent ces données : voir 5.5.
+- Utilisables dans les résultats de recherche, dans la collection, la wantlist, les discographies et les **playlists**.
+- **Playlist sur mesure** : dans une playlist, les filtres donnent une sélection qu'on écoute directement (« ▶ Écouter la sélection »). Ex. : ma playlist « Été » filtrée sur Deep House + années 1990.
 
-### 2.8 Revendeurs sous la fiche disque
-> En tant qu'utilisateur, je veux voir qui vend ce disque et à quel prix afin de choisir où l'acheter.
+### 2.8 Mon profil
+> En tant qu'utilisateur connecté, je veux personnaliser mon profil et contrôler qui le voit.
 
-Pour chaque revendeur :
-- Nom, note (réputation), pays
-- **Nombre de références en stock**
-- Lien vers sa boutique ou sa page marketplace
+Accessible par le bouton **« Mon profil »** de l'en-tête.
+- **Photo de profil** : ajout, remplacement, suppression. Recadrage carré, affichage en rond. Formats JPG / PNG / WebP, 5 Mo maximum.
+- **Modifier le username**, avec la même vérification de disponibilité qu'à l'inscription.
+- **Public / privé** : un interrupteur, avec une phrase qui explique la conséquence (« Les autres membres pourront voir vos playlists publiques, votre collection et votre wantlist »).
+- **Partager mon profil** : copie du lien `datamusic…/u/username`. Sur mobile, ouverture de la fenêtre de partage du téléphone.
+- **Demandes d'abonnement** (si le profil est privé) : liste des demandes reçues, avec **Accepter** / **Refuser**. Un abonné accepté voit le contenu du profil privé.
+- **Abonnés** et **Abonnements** : deux compteurs cliquables qui ouvrent la liste des personnes (photo + username + bouton S'abonner / Se désabonner).
+- **Paramètres du compte** (déjà en place) : changer de mot de passe, se déconnecter, supprimer le compte.
 
-Pour chaque annonce :
-- Titre du disque, artiste, année, pays, label
-- Prix et frais d'expédition
+### 2.9 Profil public d'un autre utilisateur
+> En tant qu'utilisateur, je veux découvrir la sélection d'un autre digger et le suivre.
 
-### 2.9 Page Sales
-> En tant qu'utilisateur connecté, je veux voir les revendeurs qui ont le plus de disques de ma wantlist afin de grouper mes achats.
+Mise en page sur le modèle de la **fiche artiste**.
+- Photo de profil (ronde), **username**.
+- Nombre d'**abonnés** et d'**abonnements**.
+- Boutons **S'abonner** / **Se désabonner** et **Partager**.
+- Onglets : **Playlists** (publiques uniquement), **Collection**, **Wantlist**.
+- On n'y accède que **par la barre de recherche** (ou par un lien partagé).
+- Si le profil est **privé** : son contenu n'est pas accessible. La page (ou un lien direct) affiche « Ce profil est privé 🔒 » avec un bouton **« Demander à s'abonner »** (qui devient « Demande envoyée »). Une fois la demande acceptée, le profil s'affiche normalement.
 
-- Classement des revendeurs selon le **nombre de références de ma wantlist** qu'ils ont en stock.
-- Pour chaque revendeur : le nombre de disques trouvés, leur prix total, les frais de port, le pays.
-- En dépliant un revendeur : la liste des disques de ma wantlist qu'il propose.
+### 2.10 Playlists
+> En tant qu'utilisateur connecté, je veux rassembler des morceaux dans des playlists, les écouter et les partager.
 
-### 2.10 Import rapide dans les listes
-> En tant qu'utilisateur connecté, je veux ajouter beaucoup de références d'un coup afin de ne pas tout saisir à la main.
+Une page **Playlists** dans l'en-tête regroupe **toutes mes playlists**, quelle que soit leur origine, avec un badge indiquant celle-ci.
 
-Sur la **Collection** comme sur la **Wantlist**, un bouton **« Importer »** propose deux sources :
-- **Discogs** : on colle le lien de sa wantlist (ou de sa collection) Discogs.
-- **YouTube** : on colle le lien d'une playlist. La plateforme repère les morceaux qui existent en vinyle et propose les disques correspondants.
+**Quatre origines :**
 
-Dans les deux cas :
-1. Un **écran de prévisualisation** liste les références trouvées.
-2. L'utilisateur coche ou décoche chaque ligne. Pour YouTube, il valide les correspondances incertaines (ex. « Ce morceau correspond-il bien à ce disque ? »).
+1. **Créée dans Data Music.** « Nouvelle playlist » → je la nomme → j'y ajoute des morceaux depuis les fiches disque ou les résultats de recherche.
+
+2. **Importée de YouTube.** Je colle le lien (URL) d'une playlist YouTube.
+   1. Data Music récupère la liste des vidéos ; chaque vidéo devient un morceau.
+   2. Un **écran de prévisualisation** liste les morceaux trouvés ; je coche ou décoche chaque ligne.
+   3. Quand le morceau existe en vinyle, un badge **« Trouvé en vinyle »** propose le disque correspondant, avec une validation pour les correspondances incertaines (voir 5.4).
+   4. La playlist est créée : je peux la renommer et la modifier comme les autres.
+
+3. **Importée de rekordbox (XML).** Pour les DJ : dans rekordbox, *Fichier › Exporter la collection au format XML*, puis je dépose ce fichier dans Data Music.
+   1. Le fichier est **lu directement dans le navigateur** : aucune API n'est nécessaire, et le fichier n'est pas envoyé en entier sur un serveur.
+   2. Data Music affiche l'arborescence des dossiers et playlists de rekordbox ; je coche celles à importer.
+   3. Pour chaque morceau sont récupérés : titre, artiste, album, label, année, genre, **BPM** et **tonalité**, déjà analysés par rekordbox.
+   4. Les **chemins des fichiers audio** de l'ordinateur ne sont **pas** conservés : ce sont des données personnelles, inutiles en ligne.
+   5. Même suite que pour YouTube : recherche d'une vidéo pour l'écoute, correspondance vinyle proposée.
+
+4. **Suivie.** La playlist d'un autre utilisateur que j'ai choisi de suivre (voir plus bas).
+
+**Actions sur mes playlists :**
+- Nommer, **renommer**.
+- **Ajouter** et **retirer** des morceaux.
+- **Réordonner** les morceaux par **glisser-déposer**, à la souris (on saisit la ligne) comme au doigt (on saisit la poignée ⠿, le reste de la ligne fait défiler la page). Au clavier : flèches haut / bas sur la poignée. Réordonner n'est possible que sur la playlist complète, sans tri ni filtre.
+- **Public / privé.**
+- **Partager** (copie du lien ou partage natif sur mobile).
+- Supprimer.
+
+**Playlist d'un autre utilisateur.** Possible seulement si **son profil ET sa playlist sont publics**. Deux actions :
+- **Suivre** : la playlist apparaît dans ma page Playlists, en **lecture seule**, et reste **synchronisée** avec son auteur (elle évolue quand il la modifie). Je peux arrêter de la suivre.
+- **Copier les morceaux dans…** : les morceaux sont ajoutés à une de mes playlists (ou à une nouvelle). Ensuite, ils m'appartiennent : les modifications de l'auteur ne me concernent plus.
+- Si l'auteur repasse sa playlist (ou son profil) en privé, elle devient **« Indisponible »** chez ceux qui la suivent. Les copies, elles, sont conservées.
+
+### 2.11 Écoute
+> En tant qu'utilisateur, je veux écouter les morceaux et les playlists sans quitter Data Music.
+
+- **Lecteur persistant** en bas de l'écran, **centré** : la musique continue pendant que je navigue d'une page à l'autre.
+- **Mini-lecteur carré :** la vidéo YouTube est le petit visuel carré du lecteur (200 × 200 px). C'est la **plus petite taille autorisée** par YouTube (viewport minimum de 200 × 200 px, vidéo toujours visible, jamais en audio seul). Tout le reste (titre, boutons, progression, file) est dessiné par Data Music.
+- **Piste d'évolution (Proposition) :** pour un lecteur 100 % libre, avec la pochette du disque à la place de la vidéo, il faudrait changer de source audio : extraits de 30 s (API Deezer, sans morceau entier) ou Spotify Web Playback SDK (Premium obligatoire).
+- Contrôles : lecture / pause, précédent / suivant, barre de progression, volume, **file d'attente**.
+- On peut écouter : un morceau, un disque entier, une playlist.
+- **Source du son : le lecteur YouTube intégré** (voir 5.6). Pour lire un morceau, il faut l'identifiant de sa vidéo YouTube. Il est trouvé **au moment du clic sur ▶** (jamais à l'avance), dans cet ordre :
+  1. **Notre cache** : la vidéo a déjà été trouvée pour ce morceau, par n'importe quel utilisateur.
+  2. **Import YouTube** : la vidéo est fournie directement par la playlist importée.
+  3. **Vidéos Discogs** : la liste de vidéos YouTube que la communauté Discogs a associées au disque.
+  4. **Recherche YouTube**, en dernier recours, si le quota du jour le permet (voir 5.3).
+- Toute vidéo trouvée est **mémorisée pour tout le monde** : un morceau n'est cherché qu'une seule fois.
+- Si aucune vidéo n'est trouvée : « Pas d'écoute disponible pour ce morceau », avec un bouton **« Proposer une vidéo »** (coller un lien YouTube).
+- 💡 **Proposition** : un lien « Mauvaise vidéo ? » sur le lecteur, pour signaler ou remplacer une correspondance fausse.
+- Le lecteur YouTube doit rester **visible** (vignette vidéo dans le lecteur), conformément aux conditions de YouTube.
+
+### 2.12 Import Discogs dans la collection et la wantlist
+> En tant qu'utilisateur, je veux récupérer ma collection et ma wantlist Discogs sans tout ressaisir.
+
+Sur la **Collection** comme sur la **Wantlist**, un bouton **« Importer depuis Discogs »** :
+1. Je colle le lien de ma wantlist (ou de ma collection) Discogs.
+2. Un **écran de prévisualisation** liste les disques trouvés ; je coche ou décoche chaque ligne.
 3. La sélection est ajoutée à **la liste d'où l'import a été lancé**.
 4. Les doublons sont ignorés automatiquement.
 
@@ -142,46 +245,72 @@ Dans les deux cas :
 ```
 Data Music
 ├── Accueil / Recherche ............... public
-├── Fiche disque ...................... public (boutons « Ajouter » → connexion requise)
-│     └── Revendeurs (sous la fiche)
-├── Fiche artiste ..................... public
-├── Fiche label ....................... public
 ├── Connexion / Inscription ........... public
-├── Profil ............................ connecté
-│     ├── Collection  [Importer]
-│     └── Wantlist    [Importer]
-└── Sales ............................. connecté
+│     └── Étape « Choisis ton username » (ou Passer)
+├── Fiche disque ...................... connecté
+├── Fiche artiste ..................... connecté
+├── Fiche label ....................... connecté
+├── Collection  [Importer Discogs] .... connecté (lien dans l'en-tête)
+├── Wantlist    [Importer Discogs] .... connecté (lien dans l'en-tête)
+├── Playlists ......................... connecté (lien dans l'en-tête)
+│     ├── [Nouvelle] [Importer YouTube] [Importer rekordbox]
+│     └── Playlist (détail) ........... /playlist/:id
+├── Profil public d'un utilisateur .... connecté, /u/:username
+└── Mon profil ........................ connecté (bouton dans l'en-tête)
+      ├── Photo · Username · Public/privé · Partager
+      ├── Abonnés · Abonnements
+      └── Mot de passe · Déconnexion · Suppression du compte
+
++ Lecteur audio : présent en bas de toutes les pages une fois connecté
 ```
 
-Un visiteur non connecté qui clique sur « Ajouter à la collection » est invité à se connecter, puis ramené sur la fiche.
+✅ **Validé — le partage sans compte.** Partager un profil ou une playlist n'a d'intérêt que si la personne qui reçoit le lien peut voir quelque chose. Un **profil public** ou une **playlist publique** reçus par lien sont **visibles sans compte, en lecture seule**, avec une invitation à s'inscrire pour s'abonner, suivre ou copier. C'est une exception à la règle « tout est réservé aux membres sauf l'accueil ».
 
-### 3.2 Parcours principal
-
-```
-[Recherche] → [Fiche disque] ─┬→ [Fiche artiste / label] → [autre fiche disque]
-                              │
-                              └→ « Ajouter à la wantlist » → [Profil › Wantlist] → [Sales]
-                                                                                    │
-                                                          lien vers la boutique ◄───┘
-```
-
-### 3.3 Parcours d'import
+### 3.2 Parcours principal : de la découverte à la playlist
 
 ```
-[Profil › Wantlist] → « Importer » → choix Discogs / YouTube → coller le lien
-      → [Prévisualisation : cocher / valider] → « Ajouter » → liste mise à jour
+[Recherche] → [Fiche disque] ─┬→ ▶ Écouter un morceau → [Lecteur]
+                              ├→ « + Ajouter à une playlist » → [Playlists] → Partager
+                              ├→ « Ajouter à la collection / wantlist »
+                              └→ [Fiche artiste / label] → [autre fiche disque]
+```
+
+### 3.3 Autres parcours
+
+**Inscription**
+```
+[Connexion] → email + mot de passe (ou Google / Apple / Microsoft)
+      → [Choisis ton username] ─┬→ nom libre ✓ → [Accueil]
+                                └→ « Passer » → username07 → [Accueil]
+```
+
+**Social**
+```
+[Recherche « digger »] ─┬→ profil privé 🔒 → « Demander à s'abonner » → (accepté) → [Profil]
+                        └→ [Profil public] → S'abonner
+                               └→ [Playlist publique] ─┬→ Suivre → [Mes playlists]
+                                                       └→ Copier les morceaux dans… → [Ma playlist]
+```
+
+**Imports de playlist**
+```
+[Playlists] → « Importer » ─┬→ YouTube : coller le lien
+                            └→ rekordbox : déposer le fichier XML → cocher les playlists
+      → [Prévisualisation : cocher / valider les correspondances vinyle]
+      → « Créer la playlist » → [Playlist] (renommable, modifiable)
 ```
 
 ### 3.4 Correspondance avec le code existant
 
-À appliquer lors de la phase de développement (rien n'est modifié à ce stade) :
+Le prototype actuel (mode démonstration) couvre la recherche, les fiches, les comptes, la collection, la wantlist, les notes, l'étape username, le profil enrichi, les playlists et l'écoute. Évolutions :
 
-| Existant | Évolution |
+| Action | Fichiers |
 |---|---|
-| `src/pages/Profil.jsx` | Conservé, accueille Collection et Wantlist |
-| `src/pages/Match.jsx` | Renommé en `Sales.jsx`, route `/sales`, clés de traduction mises à jour |
-| `src/pages/Formulaire.jsx` | Supprimé, avec sa route et ses traductions |
-| — | Pages à créer : Recherche, Fiche disque, Fiche artiste, Fiche label, Connexion |
+| ✅ **Supprimé** (étape 3) | `src/pages/Sales.jsx`, `src/components/StatsPrix.jsx`, `src/utils/prix.js`, `src/data/demo/listings.json`, le lien Sales de l'en-tête et les traductions associées |
+| ✅ **Créé / modifié** (étape 3) | `src/pages/Bienvenue.jsx` (étape username), `Profil.jsx` (photo, username, public/privé, partage), `Avatar.jsx`, `ChampUsername.jsx`, `useVerificationUsername.js`, `utils/image.js`, `utils/partage.js`, `services/auth.js` |
+| ✅ **Créé** (étape 4) | `Playlists.jsx`, `Playlist.jsx`, `Lecteur.jsx`, `MenuPlaylist.jsx`, `CouverturePlaylist.jsx`, `Egaliseur.jsx`, `LecteurContext.jsx`, `PlaylistsContext.jsx`, `services/playlists.js`, `services/ecoute.js`, `utils/youtube.js`, `utils/morceaux.js` ; champ `videos` dans les disques de démo |
+| **Créer** | `src/pages/ProfilPublic.jsx`, `src/services/social.js`, `src/utils/rekordbox.js` (lecture du XML) |
+| **Faire évoluer** | `Profil.jsx` (abonnés, abonnements, demandes d'abonnement), `BarreRecherche.jsx` (types utilisateur et playlist, mention « Privé 🔒 »), `Tracklist.jsx` (BPM, tonalité), `utils/filtres.js` (BPM, tonalité) |
 
 ---
 
@@ -191,22 +320,35 @@ Un « modèle de données » décrit les informations que la plateforme stocke e
 
 | Entité | Informations principales |
 |---|---|
-| **Utilisateur** | id, email, fournisseur de connexion (email, Google, Apple, Microsoft), langue, date d'inscription |
-| **Disque** (release Discogs) | id Discogs, titre, format, pays, année, genres, styles, pochettes, prix bas / médian / haut calculés |
+| **Utilisateur** | id, email, **username** (unique), **photo**, **estPublic**, fournisseur de connexion (email, Google, Apple, Microsoft), langue, date d'inscription |
+| **Abonnement** | abonné (utilisateur), suivi (utilisateur), date |
+| **Disque** (release Discogs) | id Discogs, titre, format, pays, année, genres, styles, pochettes |
 | **Artiste** | id Discogs, nom, image, description |
 | **Label** | id Discogs, nom, image, description |
-| **Morceau** | position (A1, B2…), titre, durée — rattaché à un disque |
+| **Morceau** | titre, artiste, position (A1, B2…), durée, **bpm**, **tonalité**, **source du bpm** (`rekordbox`, `deezer`, `getsongbpm`, `utilisateur`), **id de vidéo YouTube** + **source de la vidéo** (`import`, `discogs`, `recherche`, `utilisateur`) — partagés par tous les utilisateurs (cache), disque (facultatif) |
 | **EntréeCollection** | utilisateur, disque, note (1 à 5), date d'ajout |
 | **EntréeWantlist** | utilisateur, disque, date d'ajout |
-| **Import** | utilisateur, liste cible, source (Discogs ou YouTube), lien, statut, date |
-| **Revendeur** | nom, note, pays, lien, nombre de références en stock, source (Discogs ou simulée) |
-| **Annonce** | revendeur, disque, prix, devise, frais de port, état du disque |
+| **Playlist** | propriétaire, nom, description, **estPublique**, origine (`creee`, `youtube`, `rekordbox`), lien source, dates de création et de modification |
+| **MorceauPlaylist** | playlist, morceau, position, date d'ajout |
+| **PlaylistSuivie** | utilisateur, playlist, date |
+| **Import** | utilisateur, cible (playlist, collection ou wantlist), source (YouTube, rekordbox, Discogs), statut, date |
 
 Relations :
 - Un **disque** a un ou plusieurs **artistes**, un ou plusieurs **labels**, et plusieurs **morceaux**.
-- Un **utilisateur** a plusieurs entrées dans sa **collection** et dans sa **wantlist**.
-- Un **revendeur** a plusieurs **annonces** ; chaque annonce concerne un **disque**.
-- La page **Sales** croise : wantlist de l'utilisateur × annonces × revendeurs.
+- Un **utilisateur** a plusieurs entrées dans sa **collection**, sa **wantlist**, et plusieurs **playlists**.
+- Une **playlist** contient plusieurs **morceaux**, dans un ordre précis.
+- Un **utilisateur** suit plusieurs utilisateurs et plusieurs playlists.
+
+**Qui voit quoi ?**
+
+| Profil | Playlist | Le propriétaire | Un autre membre | Un visiteur avec le lien (3.1) |
+|---|---|---|---|---|
+| Public | Publique | voit, modifie | voit, suit, copie | voit |
+| Public | Privée | voit, modifie | ❌ | ❌ |
+| Privé | Publique | voit, modifie | ❌, sauf abonnés acceptés : voient, suivent, copient | ❌ |
+| Privé | Privée | voit, modifie | ❌ | ❌ |
+
+La collection et la wantlist suivent la règle du profil : visibles par les autres membres si le profil est public.
 
 ---
 
@@ -214,126 +356,173 @@ Relations :
 
 ### 5.1 Plateformes existantes (benchmark)
 
-| Plateforme | Type | Catalogue | Recherche & filtres | Wantlist | Multi-vendeurs | Extraits audio | À retenir |
+| Plateforme | Type | Catalogue | Recherche & filtres | Listes / playlists | Social | Écoute | À retenir |
 |---|---|---|---|---|---|---|---|
-| **Discogs** | Base de données collaborative + marketplace | Le plus vaste (toutes éditions, tous pays) | Très riches (format, pays, année, genre, style, label) | Oui, + collection et notes | Oui (des milliers de vendeurs) | Via vidéos YouTube liées | La référence des données ; UX dense et peu lisible |
-| **HHV** | Boutique (Allemagne) | Large, orienté hip-hop, électro, soul | Filtres par genre, format, nouveautés | Liste de souhaits | Non | Oui | Mise en avant visuelle soignée |
-| **Decks.de** | Boutique (Allemagne) | Musique électronique | Par genre et nouveautés | Liste de souhaits | Non | Oui | Écoute rapide des extraits, pensée pour les DJ |
-| **Juno Records** | Boutique (Royaume-Uni) | Très large, surtout électronique | Filtres par genre, format, date | Liste de souhaits | Non | Oui | Programme d'affiliation |
-| **Deejay.de** | Boutique (Allemagne) | Musique électronique | Par genre | Liste de souhaits | Non | Oui | Navigation pensée pour l'écoute en série |
-| **Coldcuts Hot Wax** | Disquaire indépendant (Royaume-Uni) | Sélection pointue | Basique | — | Non | Oui | Curation, ton « disquaire » |
-| **Beatport** | Vente numérique pour DJ | Fichiers audio, pas de vinyles | Très riches (BPM, tonalité, genre) | Oui | Non | Oui | Filtres DJ (BPM, tonalité) à imiter |
+| **Discogs** | Base collaborative + marketplace | Le plus vaste en vinyle | Très riches (format, pays, année, genre, style) | Collection, wantlist, listes | Profils publics, pas d'abonnements | Vidéos YouTube liées | La référence des données ; interface dense |
+| **HHV** | Boutique (Allemagne) | Hip-hop, électro, soul | Genre, format, nouveautés | Liste de souhaits | — | Extraits | Mise en avant visuelle soignée |
+| **Decks.de / Deejay.de** | Boutiques (Allemagne) | Électronique | Par genre | Liste de souhaits | — | Extraits | Écoute en série pensée pour les DJ |
+| **Juno Records** | Boutique (Royaume-Uni) | Très large | Genre, format, date | Liste de souhaits | — | Extraits | Catalogue très lisible |
+| **Coldcuts Hot Wax** | Disquaire indépendant | Sélection pointue | Basique | — | — | Extraits | Curation, ton « disquaire » |
+| **Beatport** | Vente numérique pour DJ | Fichiers audio | **BPM, tonalité**, genre | Playlists, charts | Charts d'artistes | Extraits | Filtres DJ (BPM, tonalité) à imiter |
+| **Spotify** | Streaming | Très vaste, peu de vinyle | Simple | Playlists, partage | Abonnements, profils | Complète (Premium) | Référence UX des playlists |
+| **YouTube / YouTube Music** | Vidéo et streaming | Immense, raretés comprises | Simple | Playlists publiques / privées | Abonnements aux chaînes | Complète (gratuite avec pub) | Source d'écoute de Data Music |
+| **Bandcamp** | Vente directe artistes | Indépendants | Par tag | Collection publique, wishlist | **Suivre des fans**, fil d'activité | Complète | Le modèle social le plus proche : « ma collection » + « je suis ce fan » |
+| **RateYourMusic** | Base communautaire + notes | Très vaste | Avancée (genres fins) | Listes, notes | Profils, suivis | — | Notes et listes comme moyen de découverte |
+| **Last.fm** | Historique d'écoute | Très vaste | Simple | — | Abonnés, voisins musicaux | Via services liés | Profil comme vitrine de goûts |
 
-**Points forts à reprendre :** la richesse des données Discogs, l'écoute rapide des boutiques électro, les filtres avancés de Beatport.
+**Points forts à reprendre :** les données Discogs, les filtres BPM / tonalité de Beatport, l'expérience playlist de Spotify, le modèle social de Bandcamp (« ce que je possède » + « je suis ce fan »).
 
-**Manques à combler :** aucune plateforme ne compare **plusieurs boutiques** pour **toute une wantlist**, et aucune n'importe une **playlist YouTube**.
+**Manques à combler :** aucune plateforme ne relie **vinyle + playlists écoutables + communauté de diggers**, ni n'importe une **playlist YouTube** ou une **bibliothèque rekordbox** vers des disques.
 
-### 5.2 Outils existants autour de la wantlist
+### 5.2 Plateformes sociales de musique : ce qu'on en retient
 
-Ce que fait déjà la concurrence, à connaître pour se différencier :
+- **Bandcamp** : la collection est publique par défaut, on suit des fans dont on voit les achats dans un fil d'activité. Le meilleur modèle pour Data Music.
+- **Spotify** : profils publics, playlists publiques / privées / collaboratives, compteur d'abonnés sur chaque playlist, partage par lien avec aperçu.
+- **Instagram** (comme référence d'usage, pas musicale) : les profils privés reçoivent des **demandes d'abonnement**, que le propriétaire accepte ou refuse.
+- **RateYourMusic** : listes thématiques partagées, très utilisées pour la découverte.
 
-- **Wantlister** (racheté par Discogs en 2024) : alertes de disponibilité, et fonction « More from this seller » qui montre les autres disques de la wantlist chez un même vendeur.
-- **Discogs TopTool** (extension Firefox) : fonction « Smart Buy », qui trouve les vendeurs proposant plusieurs disques d'une wantlist. C'est le **concurrent le plus direct de la page Sales**, mais il reste limité à Discogs et demande d'installer une extension.
-- **Discogs Enhancer** (extension Chrome) : outils pratiques pour les acheteurs (comparaison de prix, filtres vendeurs).
-- **discogs_alert** (outil Python) : alertes quand un disque de la wantlist est mis en vente.
-- **Discogs « Shop your wantlist »** : fonction native qui liste les annonces correspondant à la wantlist.
-
-**Différenciation de Data Music :** une interface claire et visuelle, plusieurs sources de revendeurs, et l'import depuis YouTube.
+**Différenciation de Data Music :** une interface claire et visuelle, centrée sur le vinyle, avec l'écoute intégrée et l'import depuis YouTube et rekordbox.
 
 ### 5.3 Sources de données musicales
 
-#### API Discogs (source principale)
-Elle sert pour la recherche, les fiches, les imports de wantlist et de collection.
+#### API Discogs (source principale du catalogue)
+Elle sert pour la recherche, les fiches et l'import de collection / wantlist.
 
 | Besoin | Endpoint |
 |---|---|
 | Recherche | `/database/search` (authentification obligatoire), filtres `type`, `format`, `genre`, `style`, `country`, `year`, `label`… |
-| Fiche disque | `/releases/{id}` |
+| Fiche disque | `/releases/{id}` (contient aussi la liste `videos` : liens YouTube ajoutés par la communauté, utilisés pour l'écoute) |
 | Fiche artiste + discographie | `/artists/{id}` et `/artists/{id}/releases` (paginée) |
 | Fiche label + catalogue | `/labels/{id}` et `/labels/{id}/releases` (paginée) |
 | Import wantlist | `/users/{nom}/wants` |
 | Import collection | `/users/{nom}/collection/folders/0/releases` |
-| Stock d'un vendeur | `/users/{nom}/inventory` (donne aussi le nombre total de références en stock) |
-| Statistiques de vente | `/marketplace/stats/{release_id}` (nombre en vente, prix le plus bas) |
 
 Contraintes :
-- Limite d'environ **60 requêtes par minute** avec authentification (jeton personnel ou OAuth), d'où l'importance du **cache**.
+- Limite d'environ **60 requêtes par minute** avec authentification, d'où l'importance du **cache**.
 - Les **images** ne sont accessibles qu'avec authentification.
-- **Import Discogs :** le lien collé contient le nom d'utilisateur, ce qui permet d'appeler `/users/{nom}/wants`. Cela ne fonctionne que si la liste est **publique**. Sinon, il faut une connexion OAuth Discogs.
-- **Limite clé :** il n'existe **pas d'endpoint qui liste toutes les annonces d'un disque**. On a seulement les statistiques globales (`/marketplace/stats`) et le stock d'**un vendeur donné** (`/inventory`).
-- **Prix bas / médian / haut :** l'API fournit le prix le plus bas actuellement en vente. Le médian et le plus haut affichés sur discogs.com viennent de l'**historique des ventes**, qui n'est **pas exposé** par l'API publique.
-  - Solution pour le prototype : calculer les trois valeurs à partir des **annonces connues** (stock des vendeurs suivis + données simulées).
-  - L'interface précise qu'il s'agit des « prix des annonces en cours ».
-- Attribution obligatoire : afficher « Data provided by Discogs » selon les conditions d'utilisation de l'API.
-- Alternative : Discogs publie chaque mois un **export complet de sa base** (licence CC0, libre d'usage). Utile pour une recherche hors ligne, mais lourd à mettre en place pour un prototype.
+- **Import Discogs :** ne fonctionne que si la liste est **publique**. Sinon, il faut une connexion OAuth Discogs.
+- Discogs **ne fournit pas de BPM** ni de tonalité (voir 5.5).
+- Attribution obligatoire : afficher « Data provided by Discogs ».
+
+#### API YouTube Data v3 (imports et recherche de vidéos)
+- `playlistItems.list` récupère les vidéos d'une playlist (50 par page) : **1 unité** par appel.
+- `search.list` trouve la vidéo d'un morceau (« artiste titre ») : **100 unités** par appel.
+- Quota gratuit : **10 000 unités par jour** et par projet, soit environ **100 recherches de vidéos par jour pour tout le site**. Exemple : un DJ qui importe 300 morceaux rekordbox et les fait tous chercher épuiserait le quota pendant 3 jours.
+
+**Stratégie d'économie du quota** (de la moins coûteuse à la plus coûteuse) :
+
+| Solution | Coût en unités | Rôle |
+|---|---|---|
+| **Cache partagé** | 0 | Une vidéo trouvée est enregistrée pour tous les utilisateurs. Plus il y a de membres, plus le catalogue est déjà prêt. |
+| **Vidéos Discogs** (champ `videos` des releases) | 0 | Couvre la plupart des morceaux des fiches disque. Limite : les disques rares n'en ont pas toujours. |
+| **Import YouTube** | ~1 pour 50 morceaux | Fournit directement l'identifiant de chaque vidéo. |
+| **Recherche à la demande** | 100 (une seule fois par morceau) | Lancée seulement au clic sur ▶, jamais lors d'un ajout ou d'un import : beaucoup de morceaux importés ne seront jamais écoutés. |
+| **Contribution des utilisateurs** (« Proposer une vidéo ») | 0 | Comble les morceaux introuvables et enrichit le cache commun. |
+| **Augmentation du quota** auprès de Google | — | Demande gratuite avec audit de conformité. Plusieurs semaines : à envisager seulement quand le site aura du trafic. |
+
+```
+Clic sur ▶
+  → vidéo déjà dans notre cache ?             → lecture (0 unité)
+  → sinon, vidéo trouvée dans Discogs ?        → lecture + mise en cache (0 unité)
+  → sinon, recherche YouTube (si quota dispo)  → lecture + mise en cache (100 unités)
+  → sinon : « Pas d'écoute disponible » + bouton « Proposer une vidéo »
+```
+
+⛔ **À ne pas faire :** multiplier les projets Google pour cumuler les quotas (interdit, risque de suspension), ou récupérer les résultats de youtube.com par scraping (interdit lui aussi).
 
 #### MusicBrainz et Cover Art Archive
-- Base musicale **ouverte et gratuite**, avec les pochettes via Cover Art Archive.
-- Limite d'environ **1 requête par seconde**.
-- Moins complète que Discogs sur les pressages vinyles, mais utile en **complément** (ex. pour aider à identifier un morceau lors d'un import YouTube).
-
-#### API YouTube Data v3
-- `playlistItems.list` récupère les vidéos d'une playlist, jusqu'à 50 par page.
-- Chaque appel coûte **1 unité**, sur un quota gratuit de **10 000 unités par jour**. Largement suffisant pour un prototype.
-- On obtient les **titres des vidéos** (et le nom de la chaîne), qu'il faut ensuite interpréter (voir 5.5).
+- Base musicale **ouverte et gratuite**, avec les pochettes via Cover Art Archive. Limite d'environ **1 requête par seconde**.
+- Utile en **complément**, par exemple pour identifier un morceau lors d'un import.
 
 #### Pistes futures
-- **Spotify** et **Bandcamp** comme sources d'import supplémentaires : playlists Spotify, collection Bandcamp.
+- **Spotify** et **Bandcamp** comme sources d'import supplémentaires.
 
-### 5.4 Données revendeurs : ce qui est faisable
+### 5.4 Rapprochement d'un morceau avec un vinyle (matching)
 
-| Source | Accès | Faisabilité |
-|---|---|---|
-| Vendeurs Discogs | API (`/inventory`, `/marketplace/stats`) | ✅ Oui, pour des vendeurs connus à l'avance |
-| HHV, Decks, Deejay, Coldcuts | Pas d'API publique | ❌ Scraping seulement (fragile, contraire aux conditions d'utilisation) |
-| Juno | Programme d'affiliation (liens trackés), pas de flux produit documenté | ⚠️ Liens oui, stocks non |
-
-**Recommandation pour le prototype :**
-1. Une **liste de vendeurs Discogs choisis à l'avance** (ex. une vingtaine de vendeurs réputés). On interroge leur stock via l'API et on le **met en cache**.
-2. Un **jeu de données simulé** (fichier JSON) pour les boutiques HHV, Decks, Juno, etc., afin de montrer l'expérience complète.
-3. Une **mention claire dans l'interface** (« données de démonstration ») : c'est honnête et parfaitement acceptable pour un portfolio.
-
-### 5.5 Rapprochement YouTube → vinyle (matching)
-
-Le défi : un titre de vidéo comme `Daft Punk - Around The World (Official Video) [HD]` doit devenir un disque Discogs précis.
+Le défi : un titre de vidéo comme `Daft Punk - Around The World (Official Video) [HD]`, ou une ligne rekordbox, doit être rattaché à un disque Discogs.
 
 **Pipeline proposé :**
-1. **Récupérer** les titres des vidéos de la playlist (API YouTube).
+1. **Récupérer** les titres (API YouTube) ou les champs titre / artiste / label (rekordbox, déjà propres).
 2. **Nettoyer** : retirer « Official Video », « [HD] », « (Lyrics) », « Remastered », etc.
 3. **Découper** en artiste et titre, sur le modèle « Artiste - Titre ».
 4. **Chercher** sur Discogs : `/database/search?artist=…&track=…&format=Vinyl`.
-5. **Calculer un score de similarité** entre le titre trouvé et le titre cherché, avec Fuse.js (bibliothèque de recherche approximative) ou la distance de Levenshtein (nombre de lettres à changer pour passer d'un mot à l'autre).
+5. **Calculer un score de similarité** avec Fuse.js (recherche approximative) ou la distance de Levenshtein (nombre de lettres à changer pour passer d'un mot à l'autre).
 6. **Faire valider par l'utilisateur** :
-   - score élevé → pré-coché ;
+   - score élevé → « Trouvé en vinyle », pré-coché ;
    - score moyen → « À vérifier » ;
-   - aucun résultat → « Non trouvé en vinyle ».
+   - aucun résultat → « Pas d'édition vinyle trouvée ». Le morceau reste quand même dans la playlist.
 
-**Approches avancées** (non retenues pour le prototype) :
-- **Empreinte audio** (AcoustID / Chromaprint) : reconnaît le morceau à partir du son, mais demande de traiter l'audio.
-- **Modèle de langage (LLM)** pour interpréter les titres compliqués : efficace, mais ajoute un coût et une dépendance.
+**Approches avancées** (non retenues pour le prototype) : empreinte audio (AcoustID), modèle de langage (LLM) pour les titres compliqués.
 
-### 5.6 Authentification (connexion des utilisateurs)
+### 5.5 BPM et tonalité : quelles sources ?
+
+Discogs ne fournit ni BPM ni tonalité. Plusieurs pistes existent, d'inégale qualité :
+
+| Source | Données | Accès | Fiabilité | Verdict |
+|---|---|---|---|---|
+| **rekordbox XML** | BPM (`AverageBpm`) + tonalité (`Tonality`) | Fichier déposé par l'utilisateur, lu dans le navigateur | ⭐⭐⭐ Analysés par le logiciel du DJ | ✅ **Source prioritaire**, pour les morceaux importés |
+| **API Deezer** | BPM (champ `bpm` de `/track/{id}`) | Gratuite, sans clé | ⭐ Souvent 0 ou approximatif, pas de tonalité | ✅ En complément |
+| **GetSongBPM** | BPM + tonalité, recherche par nom | Gratuite avec clé, **lien d'attribution obligatoire** | ⭐⭐ Correcte sur les titres connus | ✅ En complément (conditions à vérifier) |
+| **MetaBrainz** (MusicBrainz / AcousticBrainz) | AcousticBrainz fournissait BPM et tonalité | Projet **arrêté en 2022** (archives seulement). MetaBrainz annonce avoir ajouté BPM et tonalité à son API | ? | 🔍 À vérifier |
+| **Spotify Audio Features** | BPM, tonalité, énergie… | **Fermé aux nouvelles applications** depuis novembre 2024 | — | ❌ Écarté |
+| **Analyse audio** (Essentia.js, TempoCNN…) | BPM calculé à partir du son | Interdit sur l'audio YouTube (conditions d'utilisation) | — | ❌ Écarté |
+| 💡 **Saisie par l'utilisateur** | BPM corrigé à la main | Dans l'interface | Selon l'utilisateur | 💡 Proposition, pour corriger les erreurs |
+
+**Recommandation :**
+1. Le BPM et la tonalité de **rekordbox** priment quand ils existent.
+2. Sinon, une recherche **Deezer**, puis **GetSongBPM**, **mise en cache**.
+3. L'interface indique la **source** et affiche **« BPM estimé »** quand la valeur ne vient pas de rekordbox.
+
+### 5.6 Écoute intégrée : comparatif
+
+| Solution | Écoute complète | Compte requis pour l'auditeur | Contraintes | Verdict |
+|---|---|---|---|---|
+| **YouTube IFrame Player API** | ✅ | Non | Lecteur visible obligatoire, publicités possibles, vidéos parfois supprimées ou bloquées par pays | ✅ **Retenu** |
+| Spotify Web Playback SDK | ✅ | **Spotify Premium** obligatoire | Peu de vinyles rares au catalogue | ❌ Trop restrictif |
+| Extraits 30 s (Deezer, iTunes) | ❌ 30 secondes | Non | Qualité correcte, mais extraits seulement | Solution de secours possible |
+
+**Points d'attention :**
+- Les conditions de YouTube interdisent d'extraire l'audio et de masquer complètement le lecteur.
+- Sur mobile (iOS notamment), la lecture doit être lancée par un **geste de l'utilisateur** (un toucher), pas automatiquement.
+- La lecture en arrière-plan quand le téléphone est verrouillé n'est pas garantie.
+
+### 5.7 Formats d'import DJ
+
+- **rekordbox XML** (retenu) : un fichier texte structuré.
+  - `COLLECTION` contient tous les morceaux (`TRACK`), avec leurs informations (`Name`, `Artist`, `Album`, `Label`, `Year`, `Genre`, `AverageBpm`, `Tonality`…).
+  - `PLAYLISTS` contient l'arborescence : des `NODE` de type `0` (dossier) et de type `1` (playlist), qui renvoient aux morceaux par leur identifiant.
+  - Il se lit dans le navigateur avec `DOMParser`, sans bibliothèque.
+- 💡 **Proposition d'extension** :
+  - **Traktor** (`.nml`, du XML lui aussi) : facile à ajouter ensuite ;
+  - **Serato** (format binaire) : plus complexe ;
+  - fichiers **`.m3u`** ou **`.csv`** : simples, mais sans BPM fiable.
+
+### 5.8 Authentification, social et images
 
 **Ce qu'on attend d'un service de connexion :**
 - Inscription email + mot de passe, avec **confirmation de l'email**.
 - **Mot de passe oublié**.
 - Connexion **OAuth** : « Continuer avec Google / Apple / Microsoft ».
-- En option, le **lien magique** : connexion par un simple lien reçu par email, sans mot de passe.
+- L'**étape username** après l'inscription, y compris après une connexion OAuth.
 
 | Service | Points forts | Points faibles |
 |---|---|---|
-| **Supabase Auth** ⭐ | Intégré à la base de données Supabase, gratuit pour un prototype, OAuth et lien magique inclus | Moins de composants d'interface prêts à l'emploi |
-| Firebase Auth | Très répandu, bien documenté | Base de données NoSQL moins adaptée aux relations entre listes |
-| Clerk | Composants d'interface prêts (formulaires de connexion) | Service séparé de la base de données |
-| Auth0 | Très complet, pensé pour l'entreprise | Plus complexe, surdimensionné pour un prototype |
+| **Supabase Auth** ⭐ | Intégré à la base de données Supabase, gratuit pour un prototype, OAuth inclus | Moins de composants d'interface prêts à l'emploi |
+| Firebase Auth | Très répandu, bien documenté | Base NoSQL moins adaptée aux relations (abonnements, playlists) |
+| Clerk | Composants d'interface prêts | Service séparé de la base de données |
+| Auth0 | Très complet | Surdimensionné pour un prototype |
 
-**Recommandation : Supabase Auth.**
+**Recommandation : Supabase**, pour tout le volet social :
+- **Unicité du username** : une contrainte dans la base, insensible aux majuscules. La vérification « en direct » est un confort ; c'est la base qui tranche.
+- **Public / privé** : les **règles d'accès de la base** (Row Level Security) garantissent qu'une playlist privée n'est jamais envoyée à quelqu'un d'autre, même en cas d'erreur dans l'interface.
+- **Photos de profil** : **Supabase Storage** (stockage de fichiers), avec redimensionnement.
+- **Partage** : la **Web Share API** ouvre la fenêtre de partage native du téléphone ; sur ordinateur, copie du lien. Des **balises Open Graph** donnent un bel aperçu (photo, nom) quand le lien est collé dans une messagerie.
 
-**Côté React :** une **route protégée** (un composant qui vérifie si l'utilisateur est connecté, sinon le renvoie vers la page Connexion) entoure les pages Profil et Sales.
+**Côté React :** une **route protégée** entoure toutes les pages sauf l'accueil et la connexion (et, si validé, les pages publiques partagées).
 
-**RGPD :** conserver un minimum de données, permettre la suppression du compte. Les mots de passe ne sont jamais stockés en clair : le service d'authentification s'en charge.
+**RGPD :** conserver un minimum de données, permettre la suppression du compte, ne jamais stocker les mots de passe en clair, ne pas conserver les chemins de fichiers des imports rekordbox.
 
-### 5.7 Stack technique recommandée
+### 5.9 Stack technique recommandée
 
 | Couche | Choix | Rôle |
 |---|---|---|
@@ -342,34 +531,42 @@ Le défi : un titre de vidéo comme `Daft Punk - Around The World (Official Vide
 | Traductions | **react-i18next** (en place) | Français / anglais |
 | Navigation | **React Router** (en place) | Adresses des pages |
 | Chargement des données | **TanStack Query** | Appels aux API, cache, états « chargement » et « erreur » |
-| Backend | **Supabase** (Auth + base Postgres + Edge Functions) | Comptes, listes, et fonctions serveur qui appellent Discogs et YouTube |
-| Recherche avancée (option) | Meilisearch, Typesense ou Algolia | Recherche instantanée dans de grosses collections |
+| Backend | **Supabase** (Auth + base Postgres + Storage + Edge Functions) | Comptes, listes, playlists, abonnements, photos, appels à Discogs / YouTube / Deezer |
+| Écoute | **YouTube IFrame Player API** | Lecteur intégré |
 | Hébergement | **Vercel** ou **Netlify** | Mise en ligne gratuite du site |
 
 **Pourquoi un backend est-il obligatoire ?**
-- Les **clés d'API** Discogs et YouTube ne doivent jamais être visibles dans le code du navigateur, sinon n'importe qui peut les copier.
-- Il faut **respecter les limites de requêtes** et **mettre en cache** les réponses.
-
-Les **Edge Functions** de Supabase (petites fonctions exécutées sur un serveur) jouent ce rôle d'intermédiaire.
+- Les **clés d'API** (Discogs, YouTube, GetSongBPM) ne doivent jamais être visibles dans le code du navigateur.
+- Il faut **partager le cache** entre utilisateurs (vidéos trouvées, BPM) pour tenir dans les quotas.
+- Les règles **public / privé** doivent être appliquées côté serveur.
 
 ---
 
-## 6. Fonctionnalités proposées en plus
+## 6. Propositions (ce que le brief n'aborde pas encore)
 
-| Idée | Intérêt |
-|---|---|
-| **Optimiseur de panier** | Aller plus loin que Sales : trouver la combinaison avec le moins de vendeurs pour le plus de disques, **frais de port inclus**. |
-| **Alertes prix et disponibilité** | Être prévenu quand un disque de la wantlist apparaît ou passe sous un prix choisi. |
-| **Valeur de la collection** | Estimation basée sur les prix médians. |
-| **Lecteur intégré** | Extraits audio ou vidéos YouTube directement sur la fiche disque. |
-| **État du disque** | Afficher l'état selon l'échelle Goldmine (M, NM, VG+, VG…) dans les annonces, avec un filtre. |
-| **Filtre « livre dans mon pays »** et **conversion de devise** | Comparer les prix réellement payés. |
-| **Recherches sauvegardées** | Retrouver ses recherches fréquentes, avec un historique. |
-| **Scan de code-barres** (mobile) | Ajouter un disque à sa collection en scannant la pochette chez un disquaire. |
-| **Profils publics et partage** | Partager sa wantlist (ex. pour un cadeau). |
-| **Export CSV** | Récupérer ses listes dans un tableur. |
-| **Mode sombre** | Déjà prévu dans le CSS. |
-| **Accessibilité** | Contrastes, navigation au clavier, respect de `prefers-reduced-motion` (déjà géré par `useApparition`). |
+| Thème | Idée | Pourquoi |
+|---|---|---|
+| **Social** | ✅ *Validé, intégré en 2.8 et 2.9* — **Demandes d'abonnement** pour les profils privés | Sans cela, un profil privé ne peut jamais être suivi : le propriétaire accepte ou refuse chaque demande. |
+| | **Bloquer** un utilisateur, le retirer de ses abonnés | Protection contre le harcèlement. |
+| | **Signaler** un profil, une photo, une playlist | Modération des contenus inappropriés (photos, usernames). |
+| | **Fil d'activité** des abonnements | « Alex a créé une playlist », « Sam a ajouté 3 disques à sa collection » : le moteur de découverte. |
+| | **Notifications** | Nouvel abonné, playlist suivie mise à jour. |
+| **Playlists** | **Couverture automatique** (mosaïque des 4 premières pochettes) ou image personnalisée | Rend la page Playlists et la recherche visuelles. |
+| | **Description** de playlist | Contexte (« warm-up deep house »). |
+| | **Playlists collaboratives** | Plusieurs membres ajoutent des morceaux. |
+| | **Compteur d'abonnés** sur une playlist | Valorise les meilleures sélections. |
+| | **Lecture aléatoire**, **export vers YouTube** | Usages attendus d'un lecteur. |
+| **DJ** | **Morceaux compatibles** (BPM ± 3 %, tonalités voisines sur la roue Camelot) | Aide à construire un set : un vrai plus par rapport à Discogs. |
+| **Username** | Changement limité (ex. 1 fois tous les 30 jours) | Évite l'usurpation et les liens cassés. |
+| | **Redirection** de l'ancien lien `/u/ancien-nom` | Les liens déjà partagés continuent de marcher. |
+| | Ancien username **non réutilisable** pendant un délai | Évite qu'un autre ne prenne l'identité. |
+| **RGPD** | Profil **privé par défaut** à l'inscription | Protection des données dès la conception (ou choix explicite à l'étape username). |
+| | **Export de ses données** | Droit à la portabilité. |
+| | Effet de la **suppression du compte** | Ses playlists disparaissent chez ceux qui les suivent ; les copies restent. À indiquer avant de confirmer. |
+| **Accessibilité** | Lecteur pilotable au clavier, morceau en cours annoncé aux lecteurs d'écran | Le lecteur est présent sur toutes les pages. |
+| **Déjà prévues** | Scan de code-barres (mobile), export CSV, mode sombre | Inchangées. |
+
+> Retirée de la liste précédente : la « valeur de la collection », car elle reposait sur les prix.
 
 ---
 
@@ -378,38 +575,56 @@ Les **Edge Functions** de Supabase (petites fonctions exécutées sur un serveur
 | Risque | Conséquence | Parade |
 |---|---|---|
 | Limites de requêtes Discogs | Site lent ou bloqué temporairement | Cache systématique, chargement progressif |
-| Données revendeurs incomplètes | Page Sales partielle | Vendeurs Discogs choisis + données simulées, clairement signalées |
-| Qualité du matching YouTube | Mauvais disques proposés | Score de confiance + validation par l'utilisateur |
-| Conditions d'utilisation des API | Retrait de l'accès | Attribution « Data provided by Discogs », pas de scraping |
-| Wantlist Discogs privée | Import impossible | Message explicite + option de connexion OAuth Discogs |
-| Données personnelles (RGPD) | Obligations légales | Données minimales, suppression du compte, service d'authentification reconnu |
+| Quota de recherche YouTube (≈ 100 / jour) | Morceaux sans écoute | Stratégie de 5.3 : cache partagé, vidéos Discogs, recherche seulement au clic sur ▶, contribution des utilisateurs, puis demande d'augmentation du quota |
+| Vidéos supprimées ou bloquées par pays | Écoute impossible | Si le lecteur signale une erreur, retirer la vidéo du cache et relancer la recherche (étapes de 5.3), sinon marquer le morceau « indisponible » avec « Proposer une vidéo » |
+| BPM absents ou faux | Filtres peu fiables | Priorité à rekordbox, mention « BPM estimé », correction par l'utilisateur |
+| Qualité du matching vinyle | Mauvais disques proposés | Score de confiance + validation par l'utilisateur |
+| Usurpation de username | Confusion, abus | Noms réservés, changements limités, signalement |
+| Contenus inappropriés (photos, noms) | Image de la plateforme | Signalement, modération |
+| Fuite d'une playlist ou d'un profil privé | Atteinte à la vie privée | Règles d'accès dans la base (Row Level Security), testées |
+| Harcèlement | Mauvaise expérience | Blocage, profils privés, demandes d'abonnement |
+| Conditions d'utilisation des API | Retrait de l'accès | Attributions (Discogs, GetSongBPM), lecteur YouTube visible, pas de scraping |
+| Données personnelles (RGPD) | Obligations légales | Données minimales, suppression et export du compte, chemins de fichiers non conservés |
 
 ---
 
 ## 8. Feuille de route
 
-| Étape | Contenu | Résultat visible |
+| Étape | Contenu | État |
 |---|---|---|
-| **1** | Recherche, fiche disque, fiches artiste et label (API Discogs via une Edge Function) | On peut explorer le catalogue |
-| **2** | Authentification (email + mot de passe, OAuth), profil, collection, wantlist, notes (Supabase) | On peut gérer ses listes |
-| **3** | Bouton « Importer » dans les listes : source Discogs, avec prévisualisation | Import de sa wantlist en quelques secondes |
-| **4** | Revendeurs sous la fiche disque + page Sales (vendeurs Discogs + données simulées) | On sait où acheter |
-| **5** | Bouton « Importer » : source YouTube, avec validation des correspondances | De la playlist aux vinyles |
-| **6** | Fonctionnalités de la section 6, selon les priorités | Enrichissement |
+| **1** | Recherche, fiche disque, fiches artiste et label | ✅ Fait (démo) |
+| **2** | Comptes, collection, wantlist, notes, filtres | ✅ Fait (démo) |
+| **3** | Suppression de Sales et des prix ; étape username ; profil enrichi (photo, public / privé, partage) | ✅ Fait (démo) |
+| **4** | Playlists créées dans Data Music + lecteur YouTube intégré | ✅ Fait (démo) |
+| **5** | Imports de playlist YouTube et rekordbox XML ; BPM et tonalité (rekordbox, puis Deezer / GetSongBPM) ; filtres BPM | À faire |
+| **6** | Social : recherche d'utilisateurs, profil public, abonnements, suivre / copier une playlist | À faire |
+| **7** | Import Discogs vers la collection et la wantlist | À faire |
+| **8** | Propositions de la section 6, selon les priorités | À faire |
 
 ---
 
 ## 9. Sources
 
-- [Conditions d'utilisation de l'API Discogs](https://support.discogs.com/hc/en-us/articles/360009334593)
+**Catalogue et imports**
 - [Documentation de l'API Discogs](https://www.discogs.com/developers)
-- [Spécification de l'API Discogs Marketplace (apis.io)](https://apis.io/apis/discogs/discogs-marketplace-api/)
-- [API YouTube Data — coût des requêtes](https://developers.google.com/youtube/v3/determine_quota_cost)
-- [Fonctionnement de Wantlister (support Discogs)](https://support.discogs.com/hc/fr/articles/26355982507149-Comment-fonctionne-la-Wantlister)
-- [Rachat de Wantlister par Discogs](https://radiox.cms.socastsrm.com/2024/06/05/discogs-knows-your-wantlist-needs-uncluttering-acquires-wantlister/)
-- [Discogs TopTool (Firefox)](https://addons.mozilla.org/cs/firefox/addon/discogs-toptool/)
-- [Discogs Enhancer (Chrome)](https://chromewebstore.google.com/detail/fljfmblajgejeicncojogelbkhbobejn)
-- [discogs_alert (PyPI)](https://pypi.org/project/discogs_alert)
-- [Programme d'affiliation Juno Records](https://affiliate.juno.co.uk)
+- [Conditions d'utilisation de l'API Discogs](https://support.discogs.com/hc/en-us/articles/360009334593)
 - [MusicBrainz API](https://musicbrainz.org/doc/MusicBrainz_API)
+- [Format XML de rekordbox (documentation pyrekordbox)](https://pyrekordbox.readthedocs.io/en/latest/formats/xml.html)
+- [rekordbox for Developers](https://rekordbox.com/en/support/developer.php)
+
+**Écoute et YouTube**
+- [YouTube IFrame Player API](https://developers.google.com/youtube/iframe_api_reference)
+- [API YouTube Data — coût des requêtes](https://developers.google.com/youtube/v3/determine_quota_cost)
+- [Spotify Web Playback SDK](https://developer.spotify.com/documentation/web-playback-sdk)
+
+**BPM et tonalité**
+- [API Deezer — objet Track](https://developers.deezer.com/api/track)
+- [GetSongBPM API](https://getsongbpm.com/api)
+- [MetaBrainz — mise à jour après l'annonce de Spotify](https://blog.metabrainz.org/?p=12333)
+- [Fin de Spotify Audio Features (retour d'expérience)](https://dev.to/birrings/spotifys-audiofeatures-api-died-in-2024-heres-what-i-built-to-replace-it-3dn3)
+
+**Social, partage et authentification**
 - [Supabase Auth](https://supabase.com/docs/guides/auth)
+- [Supabase Storage](https://supabase.com/docs/guides/storage)
+- [Supabase Row Level Security](https://supabase.com/docs/guides/database/postgres/row-level-security)
+- [Web Share API (MDN)](https://developer.mozilla.org/fr/docs/Web/API/Navigator/share)

@@ -1,0 +1,326 @@
+// =============================================================
+// Playlist.jsx — Une playlist (/playlist/:id).
+//
+// Deux cas :
+//   - c'est MA playlist : je peux la renommer, la rendre publique ou
+//     privée, la partager, la supprimer, et gérer ses morceaux
+//     (retirer, réordonner par glisser-déposer : souris, doigt ou clavier) ;
+//   - c'est la playlist d'un autre : visible seulement si elle ET le
+//     profil de son auteur sont publics, en lecture seule (même sans
+//     compte, via un lien partagé).
+// Dans les deux cas : ▶ pour tout écouter ou écouter un morceau, et des
+// FILTRES (genre, style, année…) comme dans Collection / Wantlist : ils
+// donnent une playlist « sur mesure » qu'on écoute directement
+// (▶ Écouter la sélection). Les filtres sont dans l'URL : le lien partagé
+// garde la sélection.
+// =============================================================
+import { useEffect, useRef, useState } from 'react'
+import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
+import { useAuth } from '../context/AuthContext'
+import { usePlaylists } from '../context/PlaylistsContext'
+import { useLecteur } from '../context/LecteurContext'
+import { getPlaylist } from '../services/playlists'
+import { profilPublicDe } from '../services/auth'
+import { getDisques } from '../services/catalogue'
+import useChargement from '../hooks/useChargement'
+import useFiltresUrl from '../hooks/useFiltresUrl'
+import useGlisserDeposer from '../hooks/useGlisserDeposer'
+import { correspond, extraireOptions, filtresActifs, trier } from '../utils/filtres'
+import useApparition from '../animations/useApparition'
+import { partagerLien } from '../utils/partage'
+import CouverturePlaylist from '../components/CouverturePlaylist'
+import Egaliseur from '../components/Egaliseur'
+import PanneauFiltres from '../components/PanneauFiltres'
+import Chargement from '../components/Chargement'
+
+// Tris proposés : l'ordre choisi par l'auteur d'abord.
+const TRIS_PLAYLIST = ['ordre', 'titre', 'artiste', 'anneeDesc', 'anneeAsc']
+const COMPARATEURS = {
+  titre: (a, b) => a.titre.localeCompare(b.titre),
+  artiste: (a, b) => a.artiste.localeCompare(b.artiste),
+  anneeDesc: (a, b) => (b.annee ?? 0) - (a.annee ?? 0),
+  anneeAsc: (a, b) => (a.annee ?? 9999) - (b.annee ?? 9999),
+}
+
+export default function Playlist() {
+  const { id } = useParams()
+  const { t } = useTranslation()
+  const navigate = useNavigate()
+  const location = useLocation()
+  const { utilisateur } = useAuth()
+  const mesPlaylists = usePlaylists()
+  const lecteur = useLecteur()
+
+  // Ma playlist ? Elle est déjà dans le contexte (et se met à jour toute seule).
+  const mienne = mesPlaylists.trouver(id)
+  // Sinon, on demande au service si on a le droit de la voir.
+  const { donnees: autre, chargement } = useChargement(
+    () => (mienne ? Promise.resolve(null) : getPlaylist(id, utilisateur?.id, profilPublicDe)),
+    [id, Boolean(mienne), utilisateur?.id],
+  )
+  const playlist = mienne ?? autre
+  const estProprietaire = Boolean(mienne)
+
+  const [renommage, setRenommage] = useState(null) // null = pas en cours, sinon le nom saisi
+  const [message, setMessage] = useState(null) // { type, texte }
+  const [annonce, setAnnonce] = useState('') // lu par les lecteurs d'écran après un déplacement
+  const aFocaliser = useRef(null) // poignée à garder sous le clavier après un déplacement
+  // Ordre provisoire affiché juste après un déplacement, le temps que la
+  // sauvegarde revienne (évite que la ligne « saute » à son ancienne place).
+  const [provisoire, setProvisoire] = useState(null) // { pour: liste d'origine, morceaux: nouvel ordre }
+  const conteneur = useApparition([Boolean(playlist)])
+
+  // ---------- Filtres ----------
+  const { filtres, modifier, reinitialiser } = useFiltresUrl()
+  const tous = playlist?.morceaux ?? []
+  // Les filtres portent sur les disques : on charge la fiche du disque de chaque morceau.
+  const idsDisques = [...new Set(tous.map((m) => m.disqueId).filter(Boolean))]
+  const { donnees: disques } = useChargement(() => getDisques(idsDisques), [idsDisques.join(',')])
+  const disqueDe = new Map((disques ?? []).map((d) => [d.id, d]))
+
+  const morceaux = provisoire?.pour === tous ? provisoire.morceaux : tous
+  const filtre = filtresActifs(filtres)
+  const tri = filtres.tri || 'ordre'
+  // Un morceau sans disque connu (ex. import) ne passe pas un filtre actif.
+  const correspondants = morceaux.filter((m) => {
+    const disque = disqueDe.get(m.disqueId)
+    return disque ? correspond(disque, filtres) : !filtre
+  })
+  const affiches = trier(correspondants, tri, COMPARATEURS)
+  // Un disque par morceau (avec répétitions) : les nombres du panneau comptent des morceaux.
+  const options = extraireOptions(morceaux.map((m) => disqueDe.get(m.disqueId)).filter(Boolean), filtres)
+
+  // On ne réordonne que la playlist complète, dans son ordre : avec un filtre
+  // ou un tri, la place d'un morceau à l'écran n'est pas sa place réelle.
+  const reordonnable = estProprietaire && !filtre && tri === 'ordre'
+
+  const deplacer = (de, vers) => {
+    const nouvelOrdre = [...morceaux]
+    const [deplace] = nouvelOrdre.splice(de, 1)
+    nouvelOrdre.splice(vers, 0, deplace)
+    setProvisoire({ pour: tous, morceaux: nouvelOrdre })
+    setAnnonce(t('playlist.deplace', { titre: deplace.titre, position: vers + 1, total: nouvelOrdre.length }))
+    mesPlaylists.deplacerMorceau(playlist.id, de, vers)
+  }
+  const { liste: refListe, demarrer, styleLigne, clavier, glisse } = useGlisserDeposer({ actif: reordonnable, deplacer })
+
+  // Après un déplacement au clavier, la poignée garde le focus (la ligne a changé de place dans la page).
+  useEffect(() => {
+    if (!aFocaliser.current) return
+    document.querySelector(`[data-poignee="${CSS.escape(aFocaliser.current)}"]`)?.focus()
+    aFocaliser.current = null
+  }, [morceaux])
+
+  if (mesPlaylists.chargement || (!playlist && chargement)) return <Chargement />
+  if (!playlist) {
+    // Visiteur : c'est peut-être sa playlist privée → on lui propose de se connecter.
+    if (!utilisateur) return <Navigate to={`/connexion?retour=${encodeURIComponent(location.pathname)}`} replace />
+    return <p className="etat-vide">{t('playlist.introuvable')}</p>
+  }
+
+  const auteur = estProprietaire ? utilisateur : profilPublicDe(playlist.proprietaireId)
+  const signaler = (type, cle, options) => setMessage({ type, texte: t(cle, options) })
+
+  // ---------- Actions du propriétaire ----------
+  async function renommer(e) {
+    e.preventDefault()
+    try {
+      await mesPlaylists.renommer(playlist.id, renommage)
+      setRenommage(null)
+      signaler('succes', 'playlist.renommee')
+    } catch (err) {
+      signaler('erreur', err.message)
+    }
+  }
+  async function basculerVisibilite() {
+    const estPublique = !playlist.estPublique
+    await mesPlaylists.definirVisibilite(playlist.id, estPublique)
+    signaler('succes', estPublique ? 'playlist.devenuePublique' : 'playlist.devenuePrivee')
+  }
+  async function supprimer() {
+    if (!window.confirm(t('playlist.confirmerSuppression', { nom: playlist.nom }))) return
+    await mesPlaylists.supprimer(playlist.id)
+    navigate('/playlists')
+  }
+  async function partager() {
+    const url = `${window.location.origin}/playlist/${playlist.id}`
+    const resultat = await partagerLien({ url, titre: playlist.nom })
+    if (resultat === 'copie') signaler('succes', 'profil.partage.copie')
+    if (resultat === 'echec') signaler('erreur', 'profil.partage.echec')
+  }
+
+  return (
+    <section ref={conteneur} className="page">
+      {/* En-tête : couverture, nom, auteur, actions */}
+      <header data-anim className="playlist__entete">
+        <CouverturePlaylist playlist={playlist} taille="grande" />
+        <div className="playlist__identite">
+          <p className="playlist__type">
+            {t('playlist.type')} · {playlist.estPublique ? t('playlists.publique') : `🔒 ${t('playlists.privee')}`}
+          </p>
+
+          {renommage === null ? (
+            <h1>{playlist.nom}</h1>
+          ) : (
+            <form className="playlist__renommer" onSubmit={renommer}>
+              <input
+                // eslint-disable-next-line jsx-a11y/no-autofocus
+                autoFocus
+                type="text"
+                maxLength={60}
+                aria-label={t('playlists.nom')}
+                value={renommage}
+                onChange={(e) => setRenommage(e.target.value)}
+                onKeyDown={(e) => e.key === 'Escape' && setRenommage(null)}
+              />
+              <button type="submit" className="btn btn--petit btn--plein" disabled={!renommage.trim()}>
+                {t('commun.enregistrer')}
+              </button>
+              <button type="button" className="btn btn--petit btn--lien" onClick={() => setRenommage(null)}>
+                {t('commun.annuler')}
+              </button>
+            </form>
+          )}
+
+          <p className="page__intro">
+            {auteur?.username && <>@{auteur.username} · </>}
+            {t('playlists.nbMorceaux', { count: playlist.morceaux.length })}
+          </p>
+
+          <div className="playlist__actions">
+            {/* Avec des filtres, on écoute la sélection (dans l'ordre affiché) */}
+            <button type="button" className="btn btn--plein" disabled={affiches.length === 0} onClick={() => lecteur.lire(affiches)}>
+              ▶ {filtre ? t('playlist.ecouterSelection', { count: affiches.length }) : t('playlist.toutEcouter')}
+            </button>
+            <button type="button" className="btn" onClick={partager}>
+              {t('profil.partage.bouton')}
+            </button>
+            {estProprietaire && (
+              <>
+                <button type="button" className="btn" onClick={() => setRenommage(playlist.nom)}>
+                  {t('playlist.renommer')}
+                </button>
+                <button type="button" className="btn btn--danger" onClick={supprimer}>
+                  {t('playlist.supprimer')}
+                </button>
+              </>
+            )}
+          </div>
+
+          {estProprietaire && (
+            <button type="button" role="switch" aria-checked={playlist.estPublique} className="interrupteur playlist__visibilite" onClick={basculerVisibilite}>
+              <span className="interrupteur__piste" aria-hidden="true">
+                <span className="interrupteur__bouton" />
+              </span>
+              {t('playlist.publiqueLibelle')}
+            </button>
+          )}
+          {estProprietaire && playlist.estPublique && !utilisateur.estPublic && <p className="note-bas">{t('playlist.profilPrive')}</p>}
+
+          {message && (
+            <p className={`message message--${message.type}`} role={message.type === 'erreur' ? 'alert' : 'status'}>
+              {message.texte}
+            </p>
+          )}
+        </div>
+      </header>
+
+      {/* Morceaux */}
+      {playlist.morceaux.length === 0 ? (
+        <p className="etat-vide">{estProprietaire ? t('playlist.vide') : t('playlist.videAutre')}</p>
+      ) : (
+        <div className="mise-en-page-filtres">
+          <PanneauFiltres options={options} filtres={{ ...filtres, tri }} modifier={modifier} reinitialiser={reinitialiser} tris={TRIS_PLAYLIST} />
+
+          <div className="playlist__liste">
+            <p className="page__compte" aria-live="polite">
+              {filtre ? t('playlist.selection', { count: affiches.length, total: morceaux.length }) : t('playlists.nbMorceaux', { count: morceaux.length })}
+            </p>
+
+            {/* Réordonner n'a de sens que sur la playlist complète, dans son ordre */}
+            {estProprietaire && !reordonnable && (
+              <p className="note-bas playlist__note">
+                {t('playlist.reordonnerImpossible')}{' '}
+                <button type="button" className="btn btn--lien" onClick={() => reinitialiser({ tri: '' })}>
+                  {t('playlist.revenirOrdre')}
+                </button>
+              </p>
+            )}
+
+            {affiches.length === 0 ? (
+              <p className="etat-vide">{t('playlist.aucunResultat')}</p>
+            ) : (
+              <ol ref={refListe} className={`tracklist playlist__morceaux ${glisse ? 'playlist__morceaux--tri' : ''}`}>
+                {affiches.map((m, i) => {
+                  const enCours = lecteur.estEnCours(m.id)
+                  const joue = enCours && lecteur.etat === 'lecture'
+                  const saisi = glisse?.de === i
+                  return (
+                    <li
+                      key={m.id}
+                      data-anim
+                      className={`tracklist__ligne ${enCours ? 'tracklist__ligne--active' : ''} ${reordonnable ? 'tracklist__ligne--mobile' : ''} ${saisi ? 'tracklist__ligne--saisie' : ''}`}
+                      aria-current={enCours ? 'true' : undefined}
+                      style={styleLigne(i)}
+                      onPointerDown={(e) => demarrer(e, i)}
+                    >
+                      {/* Poignée : à saisir au doigt ; au clavier, flèches haut / bas */}
+                      {reordonnable && (
+                        <button
+                          type="button"
+                          className="playlist__poignee"
+                          data-poignee={m.id}
+                          aria-label={t('playlist.deplacer', { titre: m.titre })}
+                          onKeyDown={(e) => {
+                            if (e.key === 'ArrowUp' || e.key === 'ArrowDown') aFocaliser.current = m.id
+                            clavier(e, i, affiches.length)
+                          }}
+                        >
+                          <span aria-hidden="true">⠿</span>
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        className="tracklist__jouer"
+                        onClick={() => (enCours ? lecteur.basculer() : lecteur.lire(affiches, i))}
+                        aria-label={joue ? t('lecteur.pauseTitre', { titre: m.titre }) : t('lecteur.ecouterTitre', { titre: m.titre })}
+                      >
+                        <span className="tracklist__position">{enCours ? <Egaliseur actif={joue} /> : i + 1}</span>
+                        <span className="tracklist__icone" aria-hidden="true">
+                          {joue ? '⏸' : '▶'}
+                        </span>
+                      </button>
+                      <span className="tracklist__titre">
+                        {m.titre}
+                        <span className="tracklist__sous-titre">
+                          {m.artiste}
+                          {m.disqueId && (
+                            <>
+                              {' · '}
+                              <Link to={`/disque/${m.disqueId}`}>{m.disqueTitre}</Link>
+                            </>
+                          )}
+                        </span>
+                      </span>
+                      {estProprietaire && (
+                        <button type="button" className="playlist__retirer" onClick={() => mesPlaylists.retirerMorceau(playlist.id, m.id)} aria-label={t('playlist.retirer', { titre: m.titre })}>
+                          ✕
+                        </button>
+                      )}
+                    </li>
+                  )
+                })}
+              </ol>
+            )}
+
+            {/* Annonce pour les lecteurs d'écran après un déplacement */}
+            <p className="visuellement-cache" aria-live="polite">
+              {annonce}
+            </p>
+          </div>
+        </div>
+      )}
+    </section>
+  )
+}

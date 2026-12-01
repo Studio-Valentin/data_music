@@ -1,0 +1,223 @@
+/* =============================================================
+   layout.css — Mise en page des grandes zones du site.
+   Approche "mobile d'abord" : on écrit d'abord le style pour
+   petit écran, puis on l'adapte aux grands écrans avec @media.
+   ============================================================= */
+
+/* ---------- En-tête ---------- */
+.header {
+  display: flex;
+  flex-wrap: wrap;            /* passe à la ligne sur petits écrans */
+  align-items: center;
+  gap: var(--space-s) var(--space-m);
+  padding: var(--space-m);
+  border-bottom: 1px solid var(--color-border);
+  position: sticky;           /* reste visible pendant le défilement */
+  top: 0;
+  z-index: 10;
+  background: var(--color-bg);
+}
+.header__logo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+  font-weight: 800;
+  color: var(--color-text);
+  text-decoration: none;
+}
+/* Mini vinyle en CSS : un rond noir avec un centre coloré */
+.header__logo-disque {
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--color-accent) 0 25%, var(--color-vinyl) 26%);
+}
+.header__nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;            /* les liens passent à la ligne si la place manque */
+  gap: var(--space-s) var(--space-m);
+  margin-left: auto;          /* pousse la navigation à droite */
+}
+/* Sur mobile, la navigation prend toute la largeur, sous le logo */
+@media (max-width: 799px) {
+  .header__nav { flex-basis: 100%; margin-left: 0; }
+}
+.header__link { color: var(--color-muted); text-decoration: none; }
+.header__link.active { color: var(--color-accent); font-weight: 600; }
+.header__utilisateur {
+  max-width: 10ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+/* Sur mobile, la barre de recherche prend toute la largeur, sous la navigation */
+.header .recherche { order: 3; flex-basis: 100%; }
+@media (min-width: 800px) {
+  .header .recherche { order: 0; flex-basis: auto; flex: 1; max-width: 480px; }
+}
+
+/* ---------- Contenu des pages ---------- */
+.page-container {
+  flex: 1;                    /* occupe l'espace restant (pied de page en bas) */
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--space-l) var(--space-m);
+}
+.page--etroite { max-width: 460px; margin: 0 auto; }
+.page__entete { margin-bottom: var(--space-l); }
+.page__intro { color: var(--color-muted); max-width: 60ch; margin: 0 0 var(--space-s); }
+.page__compte { color: var(--color-muted); font-size: 0.9rem; font-weight: 400; }
+
+/* Filtres à gauche, résultats à droite (sur grand écran) */
+.mise-en-page-filtres { display: grid; gap: var(--space-l); align-items: start; }
+@media (min-width: 900px) {
+  .mise-en-page-filtres { grid-template-columns: 240px 1fr; }
+}
+
+/* Grille de cartes : autant de colonnes que la largeur le permet */
+.grille {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: var(--space-l) var(--space-m);
+}
+
+/* ---------- Fiche disque ---------- */
+.fiche__haut { display: grid; gap: var(--space-l); margin-bottom: var(--space-l); }
+@media (min-width: 760px) {
+  .fiche__haut { grid-template-columns: 320px 1fr; }
+}
+.fiche__artiste { font-size: 1.25rem; margin: 0 0 var(--space-s); }
+.fiche__artiste a + a::before { content: ', '; }
+.fiche__details {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: var(--space-m);
+  margin: var(--space-m) 0;
+}
+.fiche__details dt { color: var(--color-muted); font-size: 0.85rem; }
+.fiche__details dd { margin: 0; font-weight: 600; }
+.fiche__note { display: flex; align-items: center; gap: var(--space-s); margin-top: var(--space-m); }
+
+/* ---------- Fiches artiste / label ---------- */
+.entite__type {
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 0.8rem;
+  color: var(--color-accent);
+  font-weight: 700;
+}
+
+/* ---------- Profil ---------- */
+.profil__entete {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-m);
+}
+.compte { margin-top: var(--space-xl); }
+.compte__actions { display: flex; flex-wrap: wrap; gap: var(--space-s); }
+
+/* ---------- Pied de page ---------- */
+.pied {
+  padding: var(--space-l) var(--space-m);
+  border-top: 1px solid var(--color-border);
+  text-align: center;
+  color: var(--color-muted);
+  font-size: 0.9rem;
+}
+.pied p { margin: 0 0 var(--space-xs); }
+
+/* ---------- Mon profil ---------- */
+.profil__identite { display: flex; align-items: center; gap: var(--space-l); flex-wrap: wrap; margin-bottom: var(--space-xl); }
+.profil__identite > div { flex: 1; min-width: 12rem; } /* le texte reste à côté de la photo tant qu'il y a la place */
+.profil__identite h1 { margin: 0; overflow-wrap: anywhere; }
+.profil__identite .page__intro { margin: var(--space-xs) 0 var(--space-s); }
+.profil__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-m); }
+.profil__partage { display: flex; gap: var(--space-s); }
+.profil__partage input {
+  flex: 1; min-width: 0;
+  font: inherit; padding: 8px 10px;
+  border: 1px solid var(--color-border); border-radius: var(--radius);
+  background: var(--color-surface); color: var(--color-muted);
+}
+.bienvenue__passer { margin-top: var(--space-l); text-align: center; }
+
+/* ---------- Place réservée au lecteur ----------
+   Le lecteur (fixé en bas) mesure sa hauteur et la range dans
+   --hauteur-lecteur : on ajoute cet espace sous la page pour qu'il
+   ne cache jamais le bas du contenu. */
+body { padding-bottom: var(--hauteur-lecteur, 0px); }
+
+/* ---------- Fiche disque : écoute ---------- */
+.fiche__ecoute { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-s); }
+
+/* ---------- Playlists ---------- */
+.playlists__actions { display: flex; flex-wrap: wrap; gap: var(--space-s); }
+.playlists__creation { margin-bottom: var(--space-l); }
+.grille-playlists {
+  list-style: none; margin: 0; padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: var(--space-l);
+}
+.carte-playlist { display: flex; flex-direction: column; gap: var(--space-xs); }
+.carte-playlist__visuel { position: relative; }
+.carte-playlist__jouer {
+  position: absolute; right: 8px; bottom: 8px;
+  width: 44px; height: 44px;
+  border: none; border-radius: 50%;
+  font: inherit; font-size: 1rem;
+  background: var(--color-accent); color: var(--color-accent-text);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  opacity: 0; transform: translateY(6px);
+  transition: opacity 0.2s, transform 0.2s;
+}
+.carte-playlist:hover .carte-playlist__jouer,
+.carte-playlist__jouer:focus-visible { opacity: 1; transform: none; }
+@media (hover: none) { .carte-playlist__jouer { opacity: 1; transform: none; } }
+.carte-playlist__nom { font-weight: 700; color: inherit; text-decoration: none; margin-top: var(--space-xs); }
+.carte-playlist__nom:hover { color: var(--color-accent); }
+
+.playlist__entete { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-l); margin-bottom: var(--space-xl); }
+.playlist__identite { flex: 1; min-width: 14rem; display: grid; gap: var(--space-s); }
+.playlist__identite h1 { margin: 0; overflow-wrap: anywhere; }
+.playlist__identite .page__intro { margin: 0; }
+.playlist__type { margin: 0; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-muted); }
+.playlist__actions { display: flex; flex-wrap: wrap; gap: var(--space-s); }
+.playlist__visibilite { justify-self: start; }
+.playlist__renommer { display: flex; flex-wrap: wrap; gap: var(--space-s); align-items: center; }
+.playlist__renommer input {
+  flex: 1; min-width: 12rem;
+  font: inherit; font-size: 1.4rem; font-weight: 700;
+  padding: 6px 10px;
+  border: 1px solid var(--color-border); border-radius: var(--radius);
+  background: var(--color-surface); color: inherit;
+}
+.playlist__liste { min-width: 0; display: grid; gap: var(--space-s); align-content: start; }
+.playlist__liste .page__compte { margin: 0; }
+.playlist__note { margin: 0; }
+/* Poignée ⠿ : touch-action none = le navigateur ne fait pas défiler la page
+   quand on la saisit au doigt, il nous laisse gérer le glissement. */
+.playlist__poignee {
+  flex: none;
+  width: 2rem; height: 2.5rem;
+  display: grid; place-items: center;
+  font: inherit; font-size: 1.2rem; line-height: 1; color: var(--color-muted);
+  background: none; border: none; border-radius: 4px;
+  cursor: grab; touch-action: none;
+}
+.playlist__poignee:hover, .playlist__poignee:focus-visible { color: var(--color-text); background: var(--color-bg); }
+.playlist__retirer {
+  flex: none; width: 2.25rem; height: 2.25rem;
+  font: inherit; color: var(--color-muted);
+  background: none; border: none; border-radius: 4px; cursor: pointer;
+}
+.playlist__retirer:hover { color: var(--color-text); background: var(--color-bg); }
+@media (max-width: 599px) {
+  .couverture--grande { width: 120px; font-size: 2rem; }
+}

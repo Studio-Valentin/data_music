@@ -1,6 +1,10 @@
 # Data Music
 
-Site web réalisé avec **Vite + React**, animations **GSAP**, bilingue **FR / EN**.
+Plateforme dédiée au vinyle : recherche de disques, collection, wantlist, playlists écoutables et partage entre diggers.
+Réalisée avec **Vite + React**, animations **GSAP**, bilingue **FR / EN**.
+
+- Concept et état de l'art : [02_Concept_Etat_de_l_art.md](02_Concept_Etat_de_l_art.md)
+- Règles techniques : [01_Configuration_Technique.md](01_Configuration_Technique.md)
 
 ## Démarrer
 
@@ -13,34 +17,113 @@ Grâce à l'option `--host`, le terminal affiche deux adresses :
 - `Local` → pour l'ordinateur
 - `Network` → à ouvrir sur un téléphone connecté au **même Wi-Fi**
 
-Autres commandes : `npm run build` (version finale dans `dist/`), `npm run preview` (tester cette version).
+Autres commandes : `npm run build` (version finale dans `dist/`), `npm run preview` (tester cette version), `npm run lint` (vérification du code).
+
+## Mode démonstration
+
+Le prototype fonctionne **sans serveur ni clé d'API** :
+- le catalogue (31 disques, artistes, labels) vient de fichiers JSON dans `src/data/demo/` ;
+- les comptes, la collection et la wantlist sont enregistrés **dans le navigateur** (localStorage).
+
+Compte de démonstration, déjà rempli : **demo@datamusic.fr** / **demo1234** (username `@digger_demo`)
+(Les boutons « Continuer avec Google / Apple / Microsoft » sont simulés.)
+
+Pour repartir de zéro : vider le stockage du site dans les outils de développement du navigateur.
+
+## Qui voit quoi
+
+| | Visiteur | Membre connecté |
+|---|---|---|
+| Accueil (`/`) et connexion (`/connexion`) | ✅ | ✅ |
+| Fiches disque / artiste / label | ❌ → redirigé vers la connexion | ✅ |
+| `/collection`, `/wantlist`, `/playlists`, `/profil` | ❌ → redirigé vers la connexion | ✅ |
+| `/playlist/:id` | ✅ seulement si la playlist **et** le profil de son auteur sont publics (lecture seule) | ✅ les siennes, et les publiques des autres |
+| `/bienvenue` (choix du username) | ❌ | ✅ une seule fois, après l'inscription : obligatoire avant toute autre page |
+| En-tête | bouton **Connexion** | liens **Collection · Wantlist · Playlists** + bouton **Mon profil** (avec la photo) |
+
+La protection est dans [src/App.jsx](src/App.jsx) (toutes les routes sous `<RouteProtegee />`) ; le menu est dans [src/components/Header.jsx](src/components/Header.jsx).
+
+## Fonctionnalités disponibles (étapes 1 et 2 de la feuille de route)
+
+| Fonction | Où |
+|---|---|
+| Recherche avec autocomplétion (clavier ↑ ↓ Entrée Échap) | Barre en haut de chaque page |
+| Filtres **cumulatifs** (cases à cocher : genre, style, format, artiste, label, pays, période) avec nombre de résultats, styles rangés par genre (classification Discogs), et tri, gardés dans l'URL | Accueil, Collection, Wantlist, fiches artiste/label, playlists |
+| Fiche disque : infos, tracklist, ▶ écouter (un morceau ou tout le disque), + ajouter à une playlist | `/disque/:id` |
+| Playlists : créer, renommer, ajouter / retirer / réordonner des morceaux (glisser-déposer à la souris, au doigt avec la poignée ⠿, ou au clavier), filtrer pour écouter une sélection sur mesure, public / privé, partager, supprimer | `/playlists`, `/playlist/:id` |
+| Mini-lecteur YouTube intégré (la vidéo est un carré de 200 × 200 px, le minimum autorisé par YouTube) : continue pendant la navigation, file d'attente, « Proposer une vidéo » si aucune n'est trouvée | En bas de l'écran, centré |
+| Fiches artiste et label avec discographie | `/artiste/:id`, `/label/:id` |
+| Connexion, inscription, mot de passe oublié, connexion via Google/Apple/Microsoft | `/connexion` |
+| Choix du username après l'inscription (vérifié en direct), ou « Passer » → `username01`, `username02`… | `/bienvenue` |
+| Collection et wantlist : ajout, retrait, note, « Je l'ai acheté » | Fiches + `/collection`, `/wantlist` |
+| Mon profil : photo, username, public / privé (privé par défaut), partage du lien, mot de passe, déconnexion, suppression | `/profil` |
+
+La page Sales et les prix ont été **retirés** (abandonnés dans le nouveau brief).
+
+**Écoute en mode démo :** 16 disques sur 31 ont des vidéos YouTube (champ `videos`, comme dans l'API Discogs, identifiants vérifiés). Pour les autres morceaux, le lecteur affiche « Pas d'écoute disponible » et propose de coller un lien YouTube. La recherche automatique sur YouTube (dernier recours) demandera un serveur et une clé d'API : elle est prévue mais désactivée.
+
+À venir (voir la feuille de route du [document de concept](02_Concept_Etat_de_l_art.md#8-feuille-de-route)) : imports YouTube et rekordbox avec BPM (étape 5), volet social et profils publics `/u/:username` (étape 6), import Discogs (étape 7).
 
 ## Organisation des fichiers
 
 ```
 src/
-├── main.jsx              Point d'entrée (branche React dans la page)
-├── App.jsx               En-tête commun + choix de la page selon l'URL
+├── main.jsx                 Point d'entrée : branche React + les "Providers"
+├── App.jsx                  En-tête, pied de page et table des routes
 ├── animations/
-│   ├── gsapSetup.js      Configuration centrale de GSAP
-│   └── useApparition.js  Animation d'entrée réutilisable (attribut data-anim)
-├── components/
-│   ├── Header.jsx        Navigation
-│   └── LanguageSwitcher.jsx  Boutons FR / EN
-├── i18n/
-│   ├── index.js          Configuration des traductions
-│   └── locales/
-│       ├── fr.json       Textes en français (langue par défaut)
-│       └── en.json       Textes en anglais
-├── pages/
-│   ├── Profil.jsx
-│   ├── Match.jsx
-│   └── Formulaire.jsx
-└── styles/index.css      Styles globaux et variables CSS
+│   ├── gsapSetup.js         Configuration centrale de GSAP
+│   └── useApparition.js     Animation d'entrée en cascade (attribut data-anim)
+├── components/              Briques réutilisables
+│   ├── Header.jsx           En-tête (recherche, navigation, compte, langue)
+│   ├── BarreRecherche.jsx   Champ de recherche avec autocomplétion
+│   ├── CarteDisque.jsx      Carte d'un disque · GrilleDisques.jsx : la grille
+│   ├── Pochette.jsx         Pochette générée + vinyle qui sort au survol
+│   ├── PanneauFiltres.jsx   Filtres et tri
+│   ├── BoutonsListe.jsx     Boutons Collection / Wantlist
+│   ├── NoteEtoiles.jsx      Notation 1 à 5 étoiles
+│   ├── FicheEntite.jsx      Modèle commun aux fiches artiste et label
+│   ├── RouteProtegee.jsx    Redirige les visiteurs vers /connexion (et vers /bienvenue sans username)
+│   ├── Avatar.jsx           Photo de profil ronde (ou initiale colorée)
+│   ├── ChampUsername.jsx    Champ username avec vérification en direct
+│   ├── Lecteur.jsx          Mini-lecteur YouTube centré en bas de l'écran
+│   ├── MenuPlaylist.jsx     Bouton « + Ajouter à une playlist » et son menu
+│   ├── CouverturePlaylist.jsx · Egaliseur.jsx (barres animées du morceau en cours)
+│   └── …                    Tracklist, Vignette, Chargement, PiedDePage, LanguageSwitcher
+├── context/
+│   ├── AuthContext.jsx      Utilisateur connecté, partagé dans tout le site
+│   ├── ListesContext.jsx    Collection et wantlist, partagées dans tout le site
+│   ├── PlaylistsContext.jsx Mes playlists
+│   └── LecteurContext.jsx   Le lecteur et sa file d'attente (la musique continue entre les pages)
+├── data/
+│   ├── genres.js            Classification des genres et styles (noms Discogs)
+│   └── demo/                Données de démonstration (JSON)
+├── hooks/
+│   ├── useChargement.js     Appeler un service et suivre "chargement / erreur"
+│   ├── useFiltresUrl.js     Lire et écrire les filtres dans l'adresse
+│   ├── useGlisserDeposer.js Réordonner une liste à la souris, au doigt ou au clavier
+│   └── useVerificationUsername.js  Vérifier un username pendant la frappe
+├── i18n/                    Traductions (fr.json, en.json)
+├── pages/                   Une page = une route
+│   ├── Recherche.jsx · FicheDisque.jsx · FicheArtiste.jsx · FicheLabel.jsx
+│   ├── Connexion.jsx · Bienvenue.jsx (username) · MaListe.jsx (collection / wantlist) · Profil.jsx
+│   └── Playlists.jsx (mes playlists) · Playlist.jsx (une playlist)
+├── services/                ⚡ Seul endroit qui sait d'où viennent les données
+│   ├── catalogue.js         Disques, artistes, labels
+│   ├── auth.js              Comptes, username, photo, visibilité
+│   ├── playlists.js         Playlists
+│   ├── ecoute.js            Trouver la vidéo d'un morceau (cache → import → Discogs → recherche)
+│   └── listes.js            Collection et wantlist
+├── utils/                   filtres.js, stockage.js, visuel.js (couleurs générées),
+│                            image.js (recadrage de la photo), partage.js (partager un lien),
+│                            morceaux.js (piste → morceau), youtube.js (lien → identifiant, chargement du lecteur), texte.js
+└── styles/                  index.css (variables) · layout.css · composants.css
 ```
+
+**Brancher les vraies API plus tard** (Supabase, Discogs) : il suffit de réécrire les fichiers de `src/services/`. Chacun explique en en-tête par quoi remplacer chaque fonction ; les pages et composants n'ont pas à changer.
 
 ## Règles du projet
 
 - Toutes les animations utilisent **GSAP** (importer depuis `src/animations/gsapSetup.js`).
 - Aucun texte en dur dans les pages : utiliser `t('cle')` et ajouter la clé dans `fr.json` **et** `en.json`.
+- Les pages ne lisent jamais directement les données : elles passent par `src/services/`.
 - Code commenté en français, de façon didactique.

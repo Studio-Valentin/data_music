@@ -1,23 +1,330 @@
 {
+  "commun": {
+    "chargement": "Chargement…",
+    "aucunResultat": "Aucun disque ne correspond.",
+    "bientot": "Bientôt",
+    "annuler": "Annuler",
+    "enregistrer": "Enregistrer"
+  },
   "nav": {
-    "profil": "Profil",
-    "match": "Match",
-    "formulaire": "Formulaire",
-    "langue": "Changer de langue"
+    "principale": "Navigation principale",
+    "profil": "Mon profil",
+    "connexion": "Connexion",
+    "langue": "Changer de langue",
+    "collection": "Collection",
+    "wantlist": "Wantlist",
+    "playlists": "Playlists"
+  },
+  "recherche": {
+    "label": "Rechercher un disque",
+    "placeholder": "Disque, artiste, label…",
+    "bouton": "Lancer la recherche",
+    "titreAccueil": "Explorer le catalogue",
+    "introAccueil": "Cherchez un vinyle, ajoutez-le à votre collection ou à votre wantlist.",
+    "resultatsPour": "Résultats pour « {{q}} »",
+    "nombre_one": "{{count}} disque",
+    "nombre_other": "{{count}} disques",
+    "types": {
+      "disque": "Disque",
+      "artiste": "Artiste",
+      "label": "Label"
+    }
+  },
+  "filtres": {
+    "titre": "Filtres",
+    "trierPar": "Trier par",
+    "periode": "Période",
+    "anneeMin": "Année minimum",
+    "anneeMax": "Année maximum",
+    "reinitialiser": "Réinitialiser les filtres",
+    "criteres": {
+      "format": "Format",
+      "artiste": "Artiste",
+      "label": "Label",
+      "pays": "Pays",
+      "genre": "Genre",
+      "style": "Style"
+    },
+    "tris": {
+      "ordre": "Ordre de la playlist",
+      "pertinence": "Pertinence",
+      "ajout": "Date d'ajout",
+      "anneeDesc": "Année (récent → ancien)",
+      "anneeAsc": "Année (ancien → récent)",
+      "titre": "Titre (A → Z)",
+      "artiste": "Artiste (A → Z)",
+      "note": "Ma note"
+    },
+    "chercher": "Chercher un {{critere}}…",
+    "autres": "Autres",
+    "aucunChoix": "Aucun choix ne correspond.",
+    "actifs": "Filtres actifs",
+    "retirer": "Retirer le filtre « {{valeur}} »"
+  },
+  "disque": {
+    "introuvable": "Ce disque est introuvable.",
+    "label": "Label",
+    "format": "Format",
+    "pays": "Pays",
+    "annee": "Année",
+    "genre": "Genre",
+    "style": "Style",
+    "reference": "Référence",
+    "tracklist": "Liste des morceaux"
+  },
+  "artiste": {
+    "type": "Artiste",
+    "introuvable": "Cet artiste est introuvable."
+  },
+  "label": {
+    "type": "Label",
+    "introuvable": "Ce label est introuvable."
+  },
+  "discographie": {
+    "titre": "Discographie"
+  },
+  "listes": {
+    "noms": {
+      "collection": "Collection",
+      "wantlist": "Wantlist"
+    },
+    "ajouterA": {
+      "collection": "Ajouter à ma collection",
+      "wantlist": "Ajouter à ma wantlist"
+    },
+    "retirerDe": {
+      "collection": "Retirer de ma collection",
+      "wantlist": "Retirer de ma wantlist"
+    }
+  },
+  "note": {
+    "legende": "Ma note",
+    "maNote": "Ma note :",
+    "etoiles_one": "{{count}} étoile",
+    "etoiles_other": "{{count}} étoiles"
+  },
+  "auth": {
+    "email": "Adresse e-mail",
+    "motDePasse": "Mot de passe",
+    "ou": "ou",
+    "continuerAvec": "Continuer avec {{fournisseur}}",
+    "fournisseurs": {
+      "google": "Google",
+      "apple": "Apple",
+      "microsoft": "Microsoft"
+    },
+    "connexion": {
+      "titre": "Connexion",
+      "onglet": "Se connecter",
+      "bouton": "Se connecter"
+    },
+    "inscription": {
+      "titre": "Créer un compte",
+      "onglet": "Créer un compte",
+      "bouton": "Créer mon compte",
+      "aide": "8 caractères minimum."
+    },
+    "oubli": {
+      "titre": "Mot de passe oublié",
+      "lien": "Mot de passe oublié ?",
+      "bouton": "Recevoir un lien de réinitialisation",
+      "retour": "Retour à la connexion",
+      "envoye": "Si un compte existe pour {{email}}, un lien de réinitialisation vient d'être envoyé (simulation)."
+    },
+    "demo": {
+      "texte": "Pour tester, utilisez le compte de démonstration :",
+      "remplir": "Remplir automatiquement"
+    },
+    "erreurs": {
+      "emailInvalide": "Adresse e-mail invalide.",
+      "motDePasseCourt": "Le mot de passe doit contenir au moins 8 caractères.",
+      "emailPris": "Un compte existe déjà avec cette adresse.",
+      "identifiants": "E-mail ou mot de passe incorrect.",
+      "inconnue": "Une erreur est survenue. Réessayez.",
+      "ancienIncorrect": "Le mot de passe actuel est incorrect.",
+      "stockagePlein": "Le stockage du navigateur est plein : essayez une image plus légère."
+    }
   },
   "profil": {
-    "title": "Profil",
-    "intro": "Cette page présentera le profil musical de l'utilisateur."
+    "titre": "Mon profil",
+    "membreDepuis": "membre depuis le {{date}}",
+    "achete": "Je l'ai acheté !",
+    "import": {
+      "bouton": "Importer depuis Discogs",
+      "bientot": "L'import depuis Discogs arrive bientôt."
+    },
+    "vide": {
+      "collection": "Votre collection est vide. Cherchez un disque et cliquez sur « + Collection ».",
+      "wantlist": "Votre wantlist est vide. Cherchez un disque et cliquez sur « + Wantlist »."
+    },
+    "compte": {
+      "titre": "Mon compte",
+      "deconnexion": "Se déconnecter",
+      "supprimer": "Supprimer mon compte",
+      "confirmerSuppression": "Supprimer définitivement votre compte, votre collection et votre wantlist ?"
+    },
+    "intro": {
+      "collection": "Les disques que vous possédez, avec vos notes.",
+      "wantlist": "Les disques que vous cherchez."
+    },
+    "motDePasse": {
+      "titre": "Changer de mot de passe",
+      "ancien": "Mot de passe actuel",
+      "nouveau": "Nouveau mot de passe",
+      "bouton": "Changer le mot de passe",
+      "succes": "Votre mot de passe a été modifié.",
+      "fournisseur": "Votre compte est connecté via {{fournisseur}} : le mot de passe se gère chez ce fournisseur."
+    },
+    "photo": {
+      "titre": "Photo de profil",
+      "ajouter": "Ajouter une photo",
+      "changer": "Changer la photo",
+      "supprimer": "Supprimer la photo",
+      "aide": "JPG, PNG ou WebP, 5 Mo maximum. L'image est recadrée en carré (centre de la photo).",
+      "succes": "Photo de profil mise à jour.",
+      "supprimee": "Photo de profil supprimée.",
+      "erreurs": {
+        "format": "Format non pris en charge : choisissez un fichier JPG, PNG ou WebP.",
+        "poids": "Fichier trop lourd : 5 Mo maximum.",
+        "illisible": "Impossible de lire cette image."
+      }
+    },
+    "username": {
+      "titre": "Nom d'utilisateur",
+      "bouton": "Enregistrer",
+      "succes": "Nom d'utilisateur modifié."
+    },
+    "visibilite": {
+      "titre": "Visibilité du profil",
+      "libelle": "Profil public",
+      "public": "Public",
+      "prive": "Privé",
+      "explicationPublic": "Les autres membres peuvent voir votre profil, vos playlists publiques, votre collection et votre wantlist.",
+      "explicationPrive": "Votre profil apparaît dans la recherche avec la mention « Privé », mais son contenu n'est visible que par vous (et, plus tard, par les abonnés que vous aurez acceptés).",
+      "devenuPublic": "Votre profil est maintenant public.",
+      "devenuPrive": "Votre profil est maintenant privé."
+    },
+    "partage": {
+      "titre": "Partager mon profil",
+      "lien": "Lien de votre profil",
+      "bouton": "Partager",
+      "copie": "Lien copié dans le presse-papiers.",
+      "echec": "Copie impossible : sélectionnez le lien et copiez-le à la main.",
+      "prive": "Votre profil est privé : les personnes qui reçoivent ce lien ne verront pas son contenu.",
+      "titreLien": "@{{username}} sur Data Music"
+    }
   },
-  "match": {
-    "title": "Match",
-    "intro": "Cette page présentera les correspondances musicales."
+  "pied": {
+    "demo": "Prototype — catalogue et comptes sont des données de démonstration.",
+    "discogs": "Avec l'API Discogs, la mention « Data provided by Discogs » sera affichée ici."
   },
-  "formulaire": {
-    "title": "Formulaire",
-    "intro": "Cette page permettra de saisir vos informations.",
-    "name": "Nom",
-    "email": "Adresse e-mail",
-    "submit": "Envoyer"
+  "username": {
+    "libelle": "Nom d'utilisateur",
+    "aide": "3 à 20 caractères : lettres minuscules, chiffres, « _ » et « . ».",
+    "etats": {
+      "verification": "Vérification…",
+      "disponible": "Disponible !",
+      "actuel": "C'est votre nom actuel.",
+      "tropCourt": "Trop court : 3 caractères minimum.",
+      "tropLong": "Trop long : 20 caractères maximum.",
+      "caracteres": "Seuls les lettres minuscules, les chiffres, « _ » et « . » sont autorisés.",
+      "reserve": "Ce nom est réservé.",
+      "pris": "Ce nom est déjà pris."
+    }
+  },
+  "bienvenue": {
+    "titre": "Choisissez votre nom d'utilisateur",
+    "intro": "C'est votre nom public sur Data Music : les autres membres vous trouveront grâce à lui, et il servira d'adresse à votre profil.",
+    "valider": "Valider",
+    "passer": "Passer cette étape",
+    "passerAide": "Un nom générique vous sera attribué (ex. username01). Vous pourrez le modifier à tout moment depuis votre profil."
+  },
+  "lecteur": {
+    "titre": "Lecteur",
+    "fermer": "Fermer le lecteur",
+    "progression": "Position dans le morceau",
+    "precedent": "Morceau précédent",
+    "suivant": "Morceau suivant",
+    "lecture": "Lecture",
+    "pause": "Pause",
+    "volume": "Volume",
+    "file_one": "File d'attente ({{count}})",
+    "file_other": "File d'attente ({{count}})",
+    "retirerDeLaFile": "Retirer « {{titre}} » de la file d'attente",
+    "ecouterTitre": "Écouter « {{titre}} »",
+    "pauseTitre": "Mettre « {{titre}} » en pause",
+    "ecouterDisque": "Écouter le disque",
+    "etats": {
+      "recherche": "Recherche de la vidéo…",
+      "erreur": "Le lecteur YouTube ne peut pas être chargé. Vérifiez votre connexion.",
+      "aucuneVideo": "Pas d'écoute disponible pour ce morceau.",
+      "videoIllisible": "Cette vidéo n'est plus disponible (supprimée ou bloquée)."
+    },
+    "proposer": {
+      "libelle": "Vous connaissez une vidéo de ce morceau ? Collez son lien YouTube :",
+      "bouton": "Proposer",
+      "chercher": "Chercher ce morceau sur YouTube"
+    },
+    "erreurs": {
+      "chargement": "Le lecteur YouTube ne peut pas être chargé.",
+      "lienInvalide": "Ce lien n'est pas un lien de vidéo YouTube."
+    }
+  },
+  "playlists": {
+    "titre": "Mes playlists",
+    "intro": "Rassemblez des morceaux trouvés sur Data Music, écoutez-les et partagez-les.",
+    "nouvelle": "Nouvelle playlist",
+    "nom": "Nom de la playlist",
+    "nomPlaceholder": "Ex. Warm-up trip-hop",
+    "creer": "Créer",
+    "vide": "Vous n'avez pas encore de playlist. Créez-en une, ou ajoutez un morceau depuis une fiche disque (bouton + à côté de chaque morceau).",
+    "nbMorceaux_one": "{{count}} morceau",
+    "nbMorceaux_other": "{{count}} morceaux",
+    "publique": "Publique",
+    "privee": "Privée",
+    "import": {
+      "bouton": "Importer (YouTube, rekordbox)",
+      "bientot": "L'import depuis YouTube et rekordbox arrive bientôt."
+    },
+    "menu": {
+      "titre": "Ajouter à une playlist",
+      "ajouterTitre": "Ajouter « {{titre}} » à une playlist",
+      "ajouterDisque": "Ajouter à une playlist",
+      "dejaDedans": "Déjà dans « {{nom}} ».",
+      "ajoute_one": "{{count}} morceau ajouté à « {{nom}} ».",
+      "ajoute_other": "{{count}} morceaux ajoutés à « {{nom}} ».",
+      "creee": "Playlist « {{nom}} » créée."
+    },
+    "erreurs": {
+      "nomVide": "Donnez un nom à la playlist.",
+      "nomLong": "Nom trop long : 60 caractères maximum.",
+      "introuvable": "Cette playlist est introuvable.",
+      "stockage": "Le stockage du navigateur est plein."
+    }
+  },
+  "playlist": {
+    "type": "Playlist",
+    "introuvable": "Cette playlist est privée ou n'existe pas.",
+    "toutEcouter": "Tout écouter",
+    "renommer": "Renommer",
+    "supprimer": "Supprimer",
+    "renommee": "Playlist renommée.",
+    "publiqueLibelle": "Playlist publique",
+    "devenuePublique": "La playlist est maintenant publique.",
+    "devenuePrivee": "La playlist est maintenant privée.",
+    "profilPrive": "Votre profil est privé : cette playlist ne sera visible par les autres que si vous rendez aussi votre profil public.",
+    "confirmerSuppression": "Supprimer définitivement la playlist « {{nom}} » ?",
+    "vide": "Cette playlist est vide. Ajoutez des morceaux depuis une fiche disque (bouton + à côté de chaque morceau).",
+    "videAutre": "Cette playlist est vide.",
+    "retirer": "Retirer « {{titre}} » de la playlist",
+    "deplacer": "Déplacer « {{titre}} » (flèches haut et bas)",
+    "deplace": "« {{titre}} » déplacé en position {{position}} sur {{total}}.",
+    "ecouterSelection_one": "Écouter la sélection ({{count}} morceau)",
+    "ecouterSelection_other": "Écouter la sélection ({{count}} morceaux)",
+    "selection_one": "{{count}} morceau sur {{total}}",
+    "selection_other": "{{count}} morceaux sur {{total}}",
+    "reordonnerImpossible": "Un tri ou des filtres sont actifs : la playlist ne peut pas être réordonnée.",
+    "revenirOrdre": "Revenir à la playlist complète",
+    "aucunResultat": "Aucun morceau ne correspond à ces filtres."
   }
 }

@@ -1,0 +1,202 @@
+[
+  {
+    "id": "daft-punk",
+    "name": "Daft Punk",
+    "profile": {
+      "fr": "Duo électronique français formé à Paris en 1993, pionnier de la French Touch.",
+      "en": "French electronic duo formed in Paris in 1993, pioneers of the French Touch."
+    }
+  },
+  {
+    "id": "massive-attack",
+    "name": "Massive Attack",
+    "profile": {
+      "fr": "Collectif de Bristol à l'origine du trip-hop.",
+      "en": "Bristol collective credited with shaping trip-hop."
+    }
+  },
+  {
+    "id": "portishead",
+    "name": "Portishead",
+    "profile": {
+      "fr": "Groupe de Bristol mêlant hip-hop, soul et ambiances cinématographiques.",
+      "en": "Bristol band blending hip hop, soul and cinematic moods."
+    }
+  },
+  {
+    "id": "dj-shadow",
+    "name": "DJ Shadow",
+    "profile": {
+      "fr": "Producteur californien, maître du sampling.",
+      "en": "Californian producer and sampling virtuoso."
+    }
+  },
+  {
+    "id": "a-tribe-called-quest",
+    "name": "A Tribe Called Quest",
+    "profile": {
+      "fr": "Groupe new-yorkais emblématique du hip-hop jazz.",
+      "en": "New York group emblematic of jazz rap."
+    }
+  },
+  {
+    "id": "nas",
+    "name": "Nas",
+    "profile": {
+      "fr": "Rappeur du Queens, auteur d'un des albums les plus influents du hip-hop.",
+      "en": "Queens rapper behind one of hip hop's most influential albums."
+    }
+  },
+  {
+    "id": "miles-davis",
+    "name": "Miles Davis",
+    "profile": {
+      "fr": "Trompettiste américain, figure majeure du jazz.",
+      "en": "American trumpeter and towering figure of jazz."
+    }
+  },
+  {
+    "id": "john-coltrane",
+    "name": "John Coltrane",
+    "profile": {
+      "fr": "Saxophoniste américain, explorateur du jazz modal et spirituel.",
+      "en": "American saxophonist, explorer of modal and spiritual jazz."
+    }
+  },
+  {
+    "id": "herbie-hancock",
+    "name": "Herbie Hancock",
+    "profile": {
+      "fr": "Pianiste et claviériste, du jazz au funk et à l'électro.",
+      "en": "Pianist and keyboardist spanning jazz, funk and electro."
+    }
+  },
+  {
+    "id": "marvin-gaye",
+    "name": "Marvin Gaye",
+    "profile": {
+      "fr": "Chanteur soul de la Motown.",
+      "en": "Motown soul singer."
+    }
+  },
+  {
+    "id": "stevie-wonder",
+    "name": "Stevie Wonder",
+    "profile": {
+      "fr": "Chanteur et multi-instrumentiste soul de la Motown.",
+      "en": "Motown soul singer and multi-instrumentalist."
+    }
+  },
+  {
+    "id": "kraftwerk",
+    "name": "Kraftwerk",
+    "profile": {
+      "fr": "Groupe allemand de Düsseldorf, fondateur de la musique électronique moderne.",
+      "en": "Düsseldorf group, founders of modern electronic music."
+    }
+  },
+  {
+    "id": "aphex-twin",
+    "name": "Aphex Twin",
+    "profile": {
+      "fr": "Producteur britannique de musique électronique expérimentale.",
+      "en": "British producer of experimental electronic music."
+    }
+  },
+  {
+    "id": "radiohead",
+    "name": "Radiohead",
+    "profile": {
+      "fr": "Groupe de rock d'Oxford.",
+      "en": "Rock band from Oxford."
+    }
+  },
+  {
+    "id": "air",
+    "name": "Air",
+    "profile": {
+      "fr": "Duo versaillais de musique électronique et pop.",
+      "en": "Electronic pop duo from Versailles."
+    }
+  },
+  {
+    "id": "fela-kuti",
+    "name": "Fela Kuti",
+    "profile": {
+      "fr": "Musicien nigérian, inventeur de l'afrobeat.",
+      "en": "Nigerian musician, inventor of Afrobeat."
+    }
+  },
+  {
+    "id": "sade",
+    "name": "Sade",
+    "profile": {
+      "fr": "Groupe britannique de soul et de jazz mené par Sade Adu.",
+      "en": "British soul and jazz band fronted by Sade Adu."
+    }
+  },
+  {
+    "id": "phuture",
+    "name": "Phuture",
+    "profile": {
+      "fr": "Trio de Chicago (DJ Pierre, Spanky, Herb J), inventeur de l'acid house avec la TB-303 de Roland.",
+      "en": "Chicago trio (DJ Pierre, Spanky, Herb J) who invented acid house with the Roland TB-303."
+    }
+  },
+  {
+    "id": "mr-fingers",
+    "name": "Mr. Fingers",
+    "profile": {
+      "fr": "Alias de Larry Heard, producteur de Chicago, père de la deep house.",
+      "en": "Alias of Larry Heard, Chicago producer and father of deep house."
+    }
+  },
+  {
+    "id": "bob-marley",
+    "name": "Bob Marley & The Wailers",
+    "profile": {
+      "fr": "Groupe jamaïcain qui a fait connaître le reggae dans le monde entier.",
+      "en": "Jamaican band who brought reggae to the whole world."
+    }
+  },
+  {
+    "id": "the-upsetters",
+    "name": "The Upsetters",
+    "profile": {
+      "fr": "Groupe de studio de Lee « Scratch » Perry, pionnier du dub au Black Ark.",
+      "en": "Lee \"Scratch\" Perry's studio band, dub pioneers at the Black Ark."
+    }
+  },
+  {
+    "id": "joy-division",
+    "name": "Joy Division",
+    "profile": {
+      "fr": "Groupe post-punk de Manchester (1976-1980).",
+      "en": "Post-punk band from Manchester (1976-1980)."
+    }
+  },
+  {
+    "id": "burial",
+    "name": "Burial",
+    "profile": {
+      "fr": "Producteur londonien anonyme, figure du dubstep et du UK garage nocturne.",
+      "en": "Anonymous London producer, key figure of nocturnal dubstep and UK garage."
+    }
+  },
+  {
+    "id": "buena-vista-social-club",
+    "name": "Buena Vista Social Club",
+    "profile": {
+      "fr": "Ensemble de musiciens cubains réunis à La Havane en 1996.",
+      "en": "Ensemble of Cuban musicians brought together in Havana in 1996."
+    }
+  },
+  {
+    "id": "jorge-ben",
+    "name": "Jorge Ben",
+    "profile": {
+      "fr": "Chanteur et guitariste brésilien, entre samba, funk et MPB.",
+      "en": "Brazilian singer and guitarist, between samba, funk and MPB."
+    }
+  }
+]

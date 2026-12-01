@@ -1,0 +1,186 @@
+// =============================================================
+// BarreRecherche.jsx — Champ de recherche avec autocomplétion.
+//
+// Fonctionnement :
+//  1. L'utilisateur tape → on attend 200 ms sans frappe ("debounce")
+//     avant de demander des suggestions, pour ne pas surcharger l'API.
+//  2. Les suggestions (artistes, labels, disques) s'affichent dans une
+//     liste déroulante, ouverte avec une animation GSAP.
+//  3. Clavier : ↑ ↓ pour se déplacer, Entrée pour valider, Échap pour fermer.
+//  4. Entrée sans suggestion choisie → page de résultats /?q=...
+//
+// Accessibilité : on suit le modèle "combobox" (rôles ARIA) pour que
+// les lecteurs d'écran annoncent les suggestions.
+// =============================================================
+import { useEffect, useId, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import { gsap, useGSAP } from '../animations/gsapSetup'
+import Vignette from './Vignette.jsx'
+import { suggestions as chercherSuggestions } from '../services/catalogue'
+
+// Adresse de la fiche correspondant à chaque type de suggestion.
+const CHEMINS = { disque: '/disque/', artiste: '/artiste/', label: '/label/' }
+
+export default function BarreRecherche() {
+  const { t } = useTranslation()
+  const navigate = useNavigate()
+  const [params] = useSearchParams()
+  const idListe = useId()
+
+  const [texte, setTexte] = useState(params.get('q') ?? '')
+  const [resultats, setResultats] = useState([])
+  const [ouvert, setOuvert] = useState(false)
+  const [actif, setActif] = useState(-1) // index de la suggestion surlignée
+  const liste = useRef(null)
+
+  // Si la recherche de l'URL change (ex. bouton Retour), on resynchronise le champ.
+  // On compare avec la valeur précédente directement pendant l'affichage
+  // (méthode recommandée par React plutôt qu'un useEffect).
+  const qUrl = params.get('q') ?? ''
+  const [qPrecedent, setQPrecedent] = useState(qUrl)
+  if (qUrl !== qPrecedent) {
+    setQPrecedent(qUrl)
+    setTexte(qUrl)
+  }
+
+  const assezLong = texte.trim().length >= 2 // pas de suggestions avant 2 lettres
+
+  // Debounce : on relance un minuteur à chaque frappe.
+  useEffect(() => {
+    if (!assezLong) return
+    let annule = false
+    const minuteur = setTimeout(async () => {
+      const r = await chercherSuggestions(texte)
+      if (!annule) {
+        setResultats(r)
+        setActif(-1)
+      }
+    }, 200)
+    return () => {
+      annule = true
+      clearTimeout(minuteur)
+    }
+  }, [texte, assezLong])
+
+  const visible = ouvert && assezLong && resultats.length > 0
+
+  // Animation d'ouverture de la liste (rejouée quand elle apparaît).
+  useGSAP(
+    () => {
+      if (!visible) return
+      gsap.from(liste.current, { opacity: 0, y: -8, duration: 0.25 })
+      gsap.from(liste.current.children, { opacity: 0, x: -10, stagger: 0.03, duration: 0.25 })
+    },
+    { dependencies: [visible], revertOnUpdate: true },
+  )
+
+  function fermer() {
+    setOuvert(false)
+    setActif(-1)
+  }
+
+  function allerA(suggestion) {
+    fermer()
+    navigate(CHEMINS[suggestion.type] + suggestion.id)
+  }
+
+  function rechercher(evenement) {
+    evenement.preventDefault() // pas de rechargement de page
+    if (actif >= 0) return allerA(resultats[actif])
+    fermer()
+    const q = texte.trim()
+    navigate(q ? `/?q=${encodeURIComponent(q)}` : '/')
+  }
+
+  function gererClavier(e) {
+    if (!visible) return
+    if (e.key === 'ArrowDown') {
+      e.preventDefault()
+      setActif((i) => (i + 1) % resultats.length)
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault()
+      setActif((i) => (i <= 0 ? resultats.length - 1 : i - 1))
+    } else if (e.key === 'Escape') {
+      fermer()
+    }
+  }
+
+  return (
+    <form role="search" className="recherche" onSubmit={rechercher}>
+      <label htmlFor={`${idListe}-champ`} className="visuellement-cache">
+        {t('recherche.label')}
+      </label>
+      <input
+        id={`${idListe}-champ`}
+        type="search"
+        className="recherche__champ"
+        placeholder={t('recherche.placeholder')}
+        value={texte}
+        autoComplete="off"
+        role="combobox"
+        aria-expanded={visible}
+        aria-controls={idListe}
+        aria-activedescendant={actif >= 0 ? `${idListe}-${actif}` : undefined}
+        onChange={(e) => {
+          setTexte(e.target.value)
+          setOuvert(true)
+        }}
+        onFocus={() => setOuvert(true)}
+        // Petit délai pour laisser le temps à un clic sur une suggestion d'être pris en compte
+        onBlur={() => setTimeout(fermer, 150)}
+        onKeyDown={gererClavier}
+      />
+      <button type="submit" className="recherche__bouton" aria-label={t('recherche.bouton')}>
+        {/* Loupe en SVG : plus nette et mieux dimensionnée qu'un caractère de texte */}
+        <svg
+          className="recherche__icone"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="11" cy="11" r="7" />
+          <line x1="16.5" y1="16.5" x2="21" y2="21" />
+        </svg>
+      </button>
+
+      {visible && (
+        <ul ref={liste} id={idListe} role="listbox" className="recherche__suggestions">
+          {resultats.map((s, i) => (
+            <li
+              key={s.type + s.id}
+              id={`${idListe}-${i}`}
+              role="option"
+              aria-selected={i === actif}
+              className={`suggestion ${i === actif ? 'suggestion--active' : ''}`}
+              // onMouseDown (et non onClick) : se déclenche avant le "blur" du champ
+              onMouseDown={() => allerA(s)}
+            >
+              {/* Pochette et label : visuel carré. Artiste : visuel rond. */}
+              <Vignette id={s.id} texte={s.libelle} forme={s.type === 'artiste' ? 'rond' : 'carre'} />
+              <span className="suggestion__textes">
+                {s.type === 'disque' ? (
+                  <>
+                    <span className="suggestion__titre">{s.libelle}</span>
+                    <span className="suggestion__sous-titre">{s.artiste}</span>
+                    <span className="suggestion__annee">{s.annee}</span>
+                  </>
+                ) : (
+                  <>
+                    {/* Pour un artiste ou un label : le type en petit, puis le nom en gras */}
+                    <span className="suggestion__sous-titre">{t(`recherche.types.${s.type}`)}</span>
+                    <span className="suggestion__titre">{s.libelle}</span>
+                  </>
+                )}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </form>
+  )
+}

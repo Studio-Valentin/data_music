@@ -1,0 +1,28 @@
+// =============================================================
+// CarteDisque.jsx — Carte d'un disque dans une grille de résultats.
+// Toute la carte est un lien vers la fiche du disque.
+// "enfants" (children) permet d'ajouter du contenu en bas de carte,
+// par exemple la note ou des actions dans le profil.
+// =============================================================
+import { Link } from 'react-router-dom'
+import Pochette from './Pochette'
+import BoutonsListe from './BoutonsListe'
+
+export default function CarteDisque({ disque, children, avecBoutons = true }) {
+  return (
+    <article className="carte" data-anim>
+      <Link to={`/disque/${disque.id}`} className="carte__lien">
+        <Pochette disque={disque} />
+        <div className="carte__infos">
+          <h3 className="carte__titre">{disque.title}</h3>
+          <p className="carte__artiste">{disque.artists.map((a) => a.name).join(', ')}</p>
+          <p className="carte__meta">
+            {disque.labels[0].name} · {disque.year} · {disque.format}
+          </p>
+        </div>
+      </Link>
+      {avecBoutons && <BoutonsListe idDisque={disque.id} compact />}
+      {children}
+    </article>
+  )
+}

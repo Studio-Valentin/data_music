@@ -1,0 +1,2221 @@
+[
+  {
+    "id": "daft-punk-homework",
+    "title": "Homework",
+    "artists": [
+      {
+        "id": "daft-punk",
+        "name": "Daft Punk"
+      }
+    ],
+    "labels": [
+      {
+        "id": "virgin",
+        "name": "Virgin",
+        "catno": "V 2821"
+      }
+    ],
+    "format": "2xLP",
+    "country": "France",
+    "year": 1997,
+    "genres": [
+      "Electronic"
+    ],
+    "styles": [
+      "House",
+      "French House",
+      "Acid House",
+      "Techno",
+      "Disco"
+    ],
+    "tracklist": [
+      {
+        "position": "A1",
+        "title": "Daftendirekt"
+      },
+      {
+        "position": "A2",
+        "title": "WDPK 83.7 FM"
+      },
+      {
+        "position": "A3",
+        "title": "Revolution 909"
+      },
+      {
+        "position": "A4",
+        "title": "Da Funk"
+      },
+      {
+        "position": "B1",
+        "title": "Phoenix"
+      },
+      {
+        "position": "B2",
+        "title": "Fresh"
+      },
+      {
+        "position": "B3",
+        "title": "Around The World"
+      },
+      {
+        "position": "B4",
+        "title": "Rollin' & Scratchin'"
+      },
+      {
+        "position": "C1",
+        "title": "Teachers"
+      },
+      {
+        "position": "C2",
+        "title": "High Fidelity"
+      },
+      {
+        "position": "C3",
+        "title": "Rock'n Roll"
+      },
+      {
+        "position": "C4",
+        "title": "Oh Yeah"
+      },
+      {
+        "position": "D1",
+        "title": "Burnin'"
+      },
+      {
+        "position": "D2",
+        "title": "Indo Silver Club"
+      },
+      {
+        "position": "D3",
+        "title": "Alive"
+      },
+      {
+        "position": "D4",
+        "title": "Funk Ad"
+      }
+    ],
+    "videos": [
+      {
+        "uri": "https://www.youtube.com/watch?v=LKYPYj2XX80",
+        "title": "Daft Punk - Around The World (Official Music Video)"
+      },
+      {
+        "uri": "https://www.youtube.com/watch?v=mmi60Bd4jSs",
+        "title": "Daft Punk - Da Funk (Official Music Video Remastered)"
+      }
+    ]
+  },
+  {
+    "id": "daft-punk-da-funk",
+    "title": "Da Funk / Musique",
+    "artists": [
+      {
+        "id": "daft-punk",
+        "name": "Daft Punk"
+      }
+    ],
+    "labels": [
+      {
+        "id": "soma",
+        "name": "Soma Quality Recordings",
+        "catno": "SOMA 025"
+      }
+    ],
+    "format": "12\"",
+    "country": "UK",
+    "year": 1995,
+    "genres": [
+      "Electronic"
+    ],
+    "styles": [
+      "House",
+      "French House",
+      "Acid House"
+    ],
+    "tracklist": [
+      {
+        "position": "A",
+        "title": "Da Funk"
+      },
+      {
+        "position": "B",
+        "title": "Musique"
+      }
+    ],
+    "videos": [
+      {
+        "uri": "https://www.youtube.com/watch?v=mmi60Bd4jSs",
+        "title": "Daft Punk - Da Funk (Official Music Video Remastered)"
+      }
+    ]
+  },
+  {
+    "id": "daft-punk-discovery",
+    "title": "Discovery",
+    "artists": [
+      {
+        "id": "daft-punk",
+        "name": "Daft Punk"
+      }
+    ],
+    "labels": [
+      {
+        "id": "virgin",
+        "name": "Virgin",
+        "catno": "V 2940"
+      }
+    ],
+    "format": "2xLP",
+    "country": "France",
+    "year": 2001,
+    "genres": [
+      "Electronic"
+    ],
+    "styles": [
+      "French House",
+      "House",
+      "Disco",
+      "Nu-Disco",
+      "Synth-pop"
+    ],
+    "tracklist": [
+      {
+        "position": "A1",
+        "title": "One More Time"
+      },
+      {
+        "position": "A2",
+        "title": "Aerodynamic"
+      },
+      {
+        "position": "A3",
+        "title": "Digital Love"
+      },
+      {
+        "position": "A4",
+        "title": "Harder, Better, Faster, Stronger"
+      },
+      {
+        "position": "B1",
+        "title": "Crescendolls"
+      },
+      {
+        "position": "B2",
+        "title": "Nightvision"
+      },
+      {
+        "position": "B3",
+        "title": "Superheroes"
+      },
+      {
+        "position": "B4",
+        "title": "High Life"
+      },
+      {
+        "position": "C1",
+        "title": "Something About Us"
+      },
+      {
+        "position": "C2",
+        "title": "Voyager"
+      },
+      {
+        "position": "C3",
+        "title": "Veridis Quo"
+      },
+      {
+        "position": "C4",
+        "title": "Short Circuit"
+      },
+      {
+        "position": "D1",
+        "title": "Face To Face"
+      },
+      {
+        "position": "D2",
+        "title": "Too Long"
+      }
+    ],
+    "videos": [
+      {
+        "uri": "https://www.youtube.com/watch?v=FGBhQbmPwH8",
+        "title": "Daft Punk - One More Time (Official Video)"
+      },
+      {
+        "uri": "https://www.youtube.com/watch?v=gAjR4_CbPpQ",
+        "title": "Daft Punk - Harder, Better, Faster, Stronger (Official Video)"
+      }
+    ]
+  },
+  {
+    "id": "daft-punk-ram",
+    "title": "Random Access Memories",
+    "artists": [
+      {
+        "id": "daft-punk",
+        "name": "Daft Punk"
+      }
+    ],
+    "labels": [
+      {
+        "id": "columbia",
+        "name": "Columbia",
+        "catno": "88883716861"
+      }
+    ],
+    "format": "2xLP",
+    "country": "Europe",
+    "year": 2013,
+    "genres": [
+      "Electronic",
+      "Funk / Soul"
+    ],
+    "styles": [
+      "Disco",
+      "Nu-Disco",
+      "Funk",
+      "Soft Rock"
+    ],
+    "tracklist": [
+      {
+        "position": "A1",
+        "title": "Give Life Back To Music"
+      },
+      {
+        "position": "A2",
+        "title": "The Game Of Love"
+      },
+      {
+        "position": "A3",
+        "title": "Giorgio By Moroder"
+      },
+      {
+        "position": "A4",
+        "title": "Within"
+      },
+      {
+        "position": "B1",
+        "title": "Instant Crush"
+      },
+      {
+        "position": "B2",
+        "title": "Lose Yourself To Dance"
+      },
+      {
+        "position": "B3",
+        "title": "Touch"
+      },
+      {
+        "position": "B4",
+        "title": "Get Lucky"
+      },
+      {
+        "position": "C1",
+        "title": "Beyond"
+      },
+      {
+        "position": "C2",
+        "title": "Motherboard"
+      },
+      {
+        "position": "C3",
+        "title": "Fragments Of Time"
+      },
+      {
+        "position": "C4",
+        "title": "Doin' It Right"
+      },
+      {
+        "position": "D1",
+        "title": "Contact"
+      }
+    ],
+    "videos": [
+      {
+        "uri": "https://www.youtube.com/watch?v=5NV6Rdv1a3I",
+        "title": "Daft Punk - Get Lucky (Official Audio) ft. Pharrell Williams, Nile Rodgers"
+      }
+    ]
+  },
+  {
+    "id": "massive-attack-blue-lines",
+    "title": "Blue Lines",
+    "artists": [
+      {
+        "id": "massive-attack",
+        "name": "Massive Attack"
+      }
+    ],
+    "labels": [
+      {
+        "id": "circa",
+        "name": "Circa",
+        "catno": "WBRLP 1"
+      }
+    ],
+    "format": "LP",
+    "country": "UK",
+    "year": 1991,
+    "genres": [
+      "Electronic",
+      "Hip Hop"
+    ],
+    "styles": [
+      "Trip Hop",
+      "Downtempo",
+      "Dub"
+    ],
+    "tracklist": [
+      {
+        "position": "A1",
+        "title": "Safe From Harm"
+      },
+      {
+        "position": "A2",
+        "title": "One Love"
+      },
+      {
+        "position": "A3",
+        "title": "Blue Lines"
+      },
+      {
+        "position": "A4",
+        "title": "Be Thankful For What You've Got"
+      },
+      {
+        "position": "A5",
+        "title": "Five Man Army"
+      },
+      {
+        "position": "B1",
+        "title": "Unfinished Sympathy"
+      },
+      {
+        "position": "B2",
+        "title": "Daydreaming"
+      },
+      {
+        "position": "B3",
+        "title": "Lately"
+      },
+      {
+        "position": "B4",
+        "title": "Hymn Of The Big Wheel"
+      }
+    ],
+    "videos": [
+      {
+        "uri": "https://www.youtube.com/watch?v=ZWmrfgj0MZI",
+        "title": "Massive Attack - Unfinished Sympathy"
+      }
+    ]
+  },
+  {
+    "id": "massive-attack-mezzanine",
+    "title": "Mezzanine",
+    "artists": [
+      {
+        "id": "massive-attack",
+        "name": "Massive Attack"
+      }
+    ],
+    "labels": [
+      {
+        "id": "circa",
+        "name": "Circa",
+        "catno": "WBRLP 4"
+      }
+    ],
+    "format": "2xLP",
+    "country": "UK",
+    "year": 1998,
+    "genres": [
+      "Electronic"
+    ],
+    "styles": [
+      "Trip Hop",
+      "Downtempo",
+      "Dub"
+    ],
+    "tracklist": [
+      {
+        "position": "A1",
+        "title": "Angel"
+      },
+      {
+        "position": "A2",
+        "title": "Risingson"
+      },
+      {
+        "position": "A3",
+        "title": "Teardrop"
+      },
+      {
+        "position": "B1",
+        "title": "Inertia Creeps"
+      },
+      {
+        "position": "B2",
+        "title": "Exchange"
+      },
+      {
+        "position": "B3",
+        "title": "Dissolved Girl"
+      },
+      {
+        "position": "C1",
+        "title": "Man Next Door"
+      },
+      {
+        "position": "C2",
+        "title": "Black Milk"
+      },
+      {
+        "position": "C3",
+        "title": "Mezzanine"
+      },
+      {
+        "position": "D1",
+        "title": "Group Four"
+      },
+      {
+        "position": "D2",
+        "title": "(Exchange)"
+      }
+    ],
+    "videos": [
+      {
+        "uri": "https://www.youtube.com/watch?v=hbe3CQamF8k",
+        "title": "Massive Attack - Angel"
+      },
+      {
+        "uri": "https://www.youtube.com/watch?v=u7K72X4eo_s",
+        "title": "Massive Attack - Teardrop (Official Video)"
+      }
+    ]
+  },
+  {
+    "id": "portishead-dummy",
+    "title": "Dummy",
+    "artists": [
+      {
+        "id": "portishead",
+        "name": "Portishead"
+      }
+    ],
+    "labels": [
+      {
+        "id": "go-beat",
+        "name": "Go! Beat",
+        "catno": "828 553-1"
+      }
+    ],
+    "format": "LP",
+    "country": "UK",
+    "year": 1994,
+    "genres": [
+      "Electronic"
+    ],
+    "styles": [
+      "Trip Hop",
+      "Downtempo"
+    ],
+    "tracklist": [
+      {
+        "position": "A1",
+        "title": "Mysterons"
+      },
+      {
+        "position": "A2",
+        "title": "Sour Times"
+      },
+      {
+        "position": "A3",
+        "title": "Strangers"
+      },
+      {
+        "position": "A4",
+        "title": "It Could Be Sweet"
+      },
+      {
+        "position": "A5",
+        "title": "Wandering Star"
+      },
+      {
+        "position": "A6",
+        "title": "It's A Fire"
+      },
+      {
+        "position": "B1",
+        "title": "Numb"
+      },
+      {
+        "position": "B2",
+        "title": "Roads"
+      },
+      {
+        "position": "B3",
+        "title": "Pedestal"
+      },
+      {
+        "position": "B4",
+        "title": "Biscuit"
+      },
+      {
+        "position": "B5",
+        "title": "Glory Box"
+      }
+    ],
+    "videos": [
+      {
+        "uri": "https://www.youtube.com/watch?v=4qQyUi4zfDs",
+        "title": "Portishead - Glory Box"
+      }
+    ]
+  },
+  {
+    "id": "dj-shadow-endtroducing",
+    "title": "Endtroducing.....",
+    "artists": [
+      {
+        "id": "dj-shadow",
+        "name": "DJ Shadow"
+      }
+    ],
+    "labels": [
+      {
+        "id": "mo-wax",
+        "name": "Mo' Wax",
+        "catno": "MW059LP"
+      }
+    ],
+    "format": "2xLP",
+    "country": "UK",
+    "year": 1996,
+    "genres": [
+      "Electronic",
+      "Hip Hop"
+    ],
+    "styles": [
+      "Instrumental",
+      "Abstract",
+      "Downtempo",
+      "Trip Hop",
+      "Turntablism"
+    ],
+    "tracklist": [
+      {
+        "position": "A1",
+        "title": "Best Foot Forward"
+      },
+      {
+        "position": "A2",
+        "title": "Building Steam With A Grain Of Salt"
+      },
+      {
+        "position": "A3",
+        "title": "The Number Song"
+      },
+      {
+        "position": "A4",
+        "title": "Changeling"
+      },
+      {
+        "position": "B1",
+        "title": "Transmission 1"
+      },
+      {
+        "position": "B2",
+        "title": "What Does Your Soul Look Like (Part 4)"
+      },
+      {
+        "position": "B3",
+        "title": "Untitled"
+      },
+      {
+        "position": "B4",
+        "title": "Stem / Long Stem"
+      },
+      {
+        "position": "C1",
+        "title": "Transmission 2"
+      },
+      {
+        "position": "C2",
+        "title": "Mutual Slump"
+      },
+      {
+        "position": "C3",
+        "title": "Organ Donor"
+      },
+      {
+        "position": "C4",
+        "title": "Why Hip Hop Sucks In '96"
+      },
+      {
+        "position": "D1",
+        "title": "Midnight In A Perfect World"
+      },
+      {
+        "position": "D2",
+        "title": "Napalm Brain / Scatter Brain"
+      },
+      {
+        "position": "D3",
+        "title": "What Does Your Soul Look Like (Part 1 - Blue Sky Revisit)"
+      },
+      {
+        "position": "D4",
+        "title": "Transmission 3"
+      }
+    ],
+    "videos": [
+      {
+        "uri": "https://www.youtube.com/watch?v=InFbBlpDTfQ",
+        "title": "DJ Shadow - Midnight In A Perfect World"
+      }
+    ]
+  },
+  {
+    "id": "atcq-low-end-theory",
+    "title": "The Low End Theory",
+    "artists": [
+      {
+        "id": "a-tribe-called-quest",
+        "name": "A Tribe Called Quest"
+      }
+    ],
+    "labels": [
+      {
+        "id": "jive",
+        "name": "Jive",
+        "catno": "1418-1-J"
+      }
+    ],
+    "format": "LP",
+    "country": "US",
+    "year": 1991,
+    "genres": [
+      "Hip Hop"
+    ],
+    "styles": [
+      "Jazzy Hip-Hop",
+      "Conscious",
+      "Boom Bap"
+    ],
+    "tracklist": [
+      {
+        "position": "A1",
+        "title": "Excursions"
+      },
+      {
+        "position": "A2",
+        "title": "Buggin' Out"
+      },
+      {
+        "position": "A3",
+        "title": "Rap Promoter"
+      },
+      {
+        "position": "A4",
+        "title": "Butter"
+      },
+      {
+        "position": "A5",
+        "title": "Verses From The Abstract"
+      },
+      {
+        "position": "A6",
+        "title": "Show Business"
+      },
+      {
+        "position": "A7",
+        "title": "Vibes And Stuff"
+      },
+      {
+        "position": "B1",
+        "title": "The Infamous Date Rape"
+      },
+      {
+        "position": "B2",
+        "title": "Check The Rhime"
+      },
+      {
+        "position": "B3",
+        "title": "Everything Is Fair"
+      },
+      {
+        "position": "B4",
+        "title": "Jazz (We've Got)"
+      },
+      {
+        "position": "B5",
+        "title": "Skypager"
+      },
+      {
+        "position": "B6",
+        "title": "What?"
+      },
+      {
+        "position": "B7",
+        "title": "Scenario"
+      }
+    ],
+    "videos": [
+      {
+        "uri": "https://www.youtube.com/watch?v=Q6TLWqn82J4",
+        "title": "A Tribe Called Quest - Scenario (Official HD Video)"
+      }
+    ]
+  },
+  {
+    "id": "nas-illmatic",
+    "title": "Illmatic",
+    "artists": [
+      {
+        "id": "nas",
+        "name": "Nas"
+      }
+    ],
+    "labels": [
+      {
+        "id": "columbia",
+        "name": "Columbia",
+        "catno": "C 57684"
+      }
+    ],
+    "format": "LP",
+    "country": "US",
+    "year": 1994,
+    "genres": [
+      "Hip Hop"
+    ],
+    "styles": [
+      "Boom Bap",
+      "Conscious",
+      "Hardcore Hip-Hop"
+    ],
+    "tracklist": [
+      {
+        "position": "A1",
+        "title": "The Genesis"
+      },
+      {
+        "position": "A2",
+        "title": "N.Y. State Of Mind"
+      },
+      {
+        "position": "A3",
+        "title": "Life's A Bitch"
+      },
+      {
+        "position": "A4",
+        "title": "The World Is Yours"
+      },
+      {
+        "position": "A5",
+        "title": "Halftime"
+      },
+      {
+        "position": "B1",
+        "title": "Memory Lane (Sittin' In Da Park)"
+      },
+      {
+        "position": "B2",
+        "title": "One Love"
+      },
+      {
+        "position": "B3",
+        "title": "One Time 4 Your Mind"
+      },
+      {
+        "position": "B4",
+        "title": "Represent"
+      },
+      {
+        "position": "B5",
+        "title": "It Ain't Hard To Tell"
+      }
+    ],
+    "videos": [
+      {
+        "uri": "https://www.youtube.com/watch?v=hI8A14Qcv68",
+        "title": "Nas - N.Y. State of Mind (Official Audio)"
+      },
+      {
+        "uri": "https://www.youtube.com/watch?v=_srvHOu75vM",
+        "title": "Nas - The World Is Yours"
+      }
+    ]
+  },
+  {
+    "id": "miles-davis-kind-of-blue",
+    "title": "Kind Of Blue",
+    "artists": [
+      {
+        "id": "miles-davis",
+        "name": "Miles Davis"
+      }
+    ],
+    "labels": [
+      {
+        "id": "columbia",
+        "name": "Columbia",
+        "catno": "CL 1355"
+      }
+    ],
+    "format": "LP",
+    "country": "US",
+    "year": 1959,
+    "genres": [
+      "Jazz"
+    ],
+    "styles": [
+      "Modal",
+      "Cool Jazz"
+    ],
+    "tracklist": [
+      {
+        "position": "A1",
+        "title": "So What"
+      },
+      {
+        "position": "A2",
+        "title": "Freddie Freeloader"
+      },
+      {
+        "position": "A3",
+        "title": "Blue In Green"
+      },
+      {
+        "position": "B1",
+        "title": "All Blues"
+      },
+      {
+        "position": "B2",
+        "title": "Flamenco Sketches"
+      }
+    ],
+    "videos": [
+      {
+        "uri": "https://www.youtube.com/watch?v=zqNTltOGh5c",
+        "title": "Miles Davis - So What (Official Video)"
+      }
+    ]
+  },
+  {
+    "id": "coltrane-a-love-supreme",
+    "title": "A Love Supreme",
+    "artists": [
+      {
+        "id": "john-coltrane",
+        "name": "John Coltrane"
+      }
+    ],
+    "labels": [
+      {
+        "id": "impulse",
+        "name": "Impulse!",
+        "catno": "A-77"
+      }
+    ],
+    "format": "LP",
+    "country": "US",
+    "year": 1965,
+    "genres": [
+      "Jazz"
+    ],
+    "styles": [
+      "Modal",
+      "Spiritual Jazz",
+      "Hard Bop",
+      "Free Jazz"
+    ],
+    "tracklist": [
+      {
+        "position": "A1",
+        "title": "Part I - Acknowledgement"
+      },
+      {
+        "position": "A2",
+        "title": "Part II - Resolution"
+      },
+      {
+        "position": "B1",
+        "title": "Part III - Pursuance"
+      },
+      {
+        "position": "B2",
+        "title": "Part IV - Psalm"
+      }
+    ],
+    "videos": []
+  },
+  {
+    "id": "herbie-hancock-head-hunters",
+    "title": "Head Hunters",
+    "artists": [
+      {
+        "id": "herbie-hancock",
+        "name": "Herbie Hancock"
+      }
+    ],
+    "labels": [
+      {
+        "id": "columbia",
+        "name": "Columbia",
+        "catno": "KC 32731"
+      }
+    ],
+    "format": "LP",
+    "country": "US",
+    "year": 1973,
+    "genres": [
+      "Jazz",
+      "Funk / Soul"
+    ],
+    "styles": [
+      "Jazz-Funk",
+      "Fusion",
+      "Funk"
+    ],
+    "tracklist": [
+      {
+        "position": "A1",
+        "title": "Chameleon"
+      },
+      {
+        "position": "A2",
+        "title": "Watermelon Man"
+      },
+      {
+        "position": "B1",
+        "title": "Sly"
+      },
+      {
+        "position": "B2",
+        "title": "Vein Melter"
+      }
+    ],
+    "videos": []
+  },
+  {
+    "id": "herbie-hancock-future-shock",
+    "title": "Future Shock",
+    "artists": [
+      {
+        "id": "herbie-hancock",
+        "name": "Herbie Hancock"
+      }
+    ],
+    "labels": [
+      {
+        "id": "columbia",
+        "name": "Columbia",
+        "catno": "FC 38814"
+      }
+    ],
+    "format": "LP",
+    "country": "US",
+    "year": 1983,
+    "genres": [
+      "Electronic",
+      "Jazz",
+      "Funk / Soul"
+    ],
+    "styles": [
+      "Electro",
+      "Breakbeat",
+      "Jazz-Funk",
+      "Synth-pop"
+    ],
+    "tracklist": [
+      {
+        "position": "A1",
+        "title": "Rockit"
+      },
+      {
+        "position": "A2",
+        "title": "Future Shock"
+      },
+      {
+        "position": "A3",
+        "title": "TFS"
+      },
+      {
+        "position": "B1",
+        "title": "Earth Beat"
+      },
+      {
+        "position": "B2",
+        "title": "Autodrive"
+      },
+      {
+        "position": "B3",
+        "title": "Rough"
+      }
+    ],
+    "videos": [
+      {
+        "uri": "https://www.youtube.com/watch?v=GHhD4PD75zY",
+        "title": "Herbie Hancock - Rockit (Official Video)"
+      }
+    ]
+  },
+  {
+    "id": "marvin-gaye-whats-going-on",
+    "title": "What's Going On",
+    "artists": [
+      {
+        "id": "marvin-gaye",
+        "name": "Marvin Gaye"
+      }
+    ],
+    "labels": [
+      {
+        "id": "tamla",
+        "name": "Tamla",
+        "catno": "TS 310"
+      }
+    ],
+    "format": "LP",
+    "country": "US",
+    "year": 1971,
+    "genres": [
+      "Funk / Soul"
+    ],
+    "styles": [
+      "Soul",
+      "Rhythm & Blues"
+    ],
+    "tracklist": [
+      {
+        "position": "A1",
+        "title": "What's Going On"
+      },
+      {
+        "position": "A2",
+        "title": "What's Happening Brother"
+      },
+      {
+        "position": "A3",
+        "title": "Flyin' High (In The Friendly Sky)"
+      },
+      {
+        "position": "A4",
+        "title": "Save The Children"
+      },
+      {
+        "position": "A5",
+        "title": "God Is Love"
+      },
+      {
+        "position": "B1",
+        "title": "Mercy Mercy Me (The Ecology)"
+      },
+      {
+        "position": "B2",
+        "title": "Right On"
+      },
+      {
+        "position": "B3",
+        "title": "Wholy Holy"
+      },
+      {
+        "position": "B4",
+        "title": "Inner City Blues (Make Me Wanna Holler)"
+      }
+    ],
+    "videos": [
+      {
+        "uri": "https://www.youtube.com/watch?v=H-kA3UtBj4M",
+        "title": "Marvin Gaye - What's Going On"
+      }
+    ]
+  },
+  {
+    "id": "stevie-wonder-innervisions",
+    "title": "Innervisions",
+    "artists": [
+      {
+        "id": "stevie-wonder",
+        "name": "Stevie Wonder"
+      }
+    ],
+    "labels": [
+      {
+        "id": "tamla",
+        "name": "Tamla",
+        "catno": "T 326L"
+      }
+    ],
+    "format": "LP",
+    "country": "US",
+    "year": 1973,
+    "genres": [
+      "Funk / Soul"
+    ],
+    "styles": [
+      "Soul",
+      "Funk",
+      "Rhythm & Blues"
+    ],
+    "tracklist": [
+      {
+        "position": "A1",
+        "title": "Too High"
+      },
+      {
+        "position": "A2",
+        "title": "Visions"
+      },
+      {
+        "position": "A3",
+        "title": "Living For The City"
+      },
+      {
+        "position": "A4",
+        "title": "Golden Lady"
+      },
+      {
+        "position": "A5",
+        "title": "Higher Ground"
+      },
+      {
+        "position": "B1",
+        "title": "Jesus Children Of America"
+      },
+      {
+        "position": "B2",
+        "title": "All In Love Is Fair"
+      },
+      {
+        "position": "B3",
+        "title": "Don't You Worry 'Bout A Thing"
+      },
+      {
+        "position": "B4",
+        "title": "He's Misstra Know-It-All"
+      }
+    ],
+    "videos": []
+  },
+  {
+    "id": "kraftwerk-tee",
+    "title": "Trans-Europa Express",
+    "artists": [
+      {
+        "id": "kraftwerk",
+        "name": "Kraftwerk"
+      }
+    ],
+    "labels": [
+      {
+        "id": "kling-klang",
+        "name": "Kling Klang",
+        "catno": "1C 064-82 306"
+      }
+    ],
+    "format": "LP",
+    "country": "Germany",
+    "year": 1977,
+    "genres": [
+      "Electronic"
+    ],
+    "styles": [
+      "Synth-pop",
+      "Krautrock",
+      "Electro",
+      "Minimal"
+    ],
+    "tracklist": [
+      {
+        "position": "A1",
+        "title": "Europa Endlos"
+      },
+      {
+        "position": "A2",
+        "title": "Spiegelsaal"
+      },
+      {
+        "position": "A3",
+        "title": "Schaufensterpuppen"
+      },
+      {
+        "position": "A4",
+        "title": "Trans Europa Express"
+      },
+      {
+        "position": "B1",
+        "title": "Metall Auf Metall"
+      },
+      {
+        "position": "B2",
+        "title": "Franz Schubert"
+      },
+      {
+        "position": "B3",
+        "title": "Endlos Endlos"
+      }
+    ],
+    "videos": []
+  },
+  {
+    "id": "kraftwerk-mensch-maschine",
+    "title": "Die Mensch-Maschine",
+    "artists": [
+      {
+        "id": "kraftwerk",
+        "name": "Kraftwerk"
+      }
+    ],
+    "labels": [
+      {
+        "id": "kling-klang",
+        "name": "Kling Klang",
+        "catno": "1C 058-32 843"
+      }
+    ],
+    "format": "LP",
+    "country": "Germany",
+    "year": 1978,
+    "genres": [
+      "Electronic"
+    ],
+    "styles": [
+      "Synth-pop",
+      "Electro",
+      "Krautrock"
+    ],
+    "tracklist": [
+      {
+        "position": "A1",
+        "title": "Die Roboter"
+      },
+      {
+        "position": "A2",
+        "title": "Spacelab"
+      },
+      {
+        "position": "A3",
+        "title": "Metropolis"
+      },
+      {
+        "position": "B1",
+        "title": "Das Model"
+      },
+      {
+        "position": "B2",
+        "title": "Neonlicht"
+      },
+      {
+        "position": "B3",
+        "title": "Die Mensch-Maschine"
+      }
+    ],
+    "videos": []
+  },
+  {
+    "id": "aphex-twin-saw",
+    "title": "Selected Ambient Works 85-92",
+    "artists": [
+      {
+        "id": "aphex-twin",
+        "name": "Aphex Twin"
+      }
+    ],
+    "labels": [
+      {
+        "id": "apollo",
+        "name": "Apollo",
+        "catno": "AMB 3922"
+      }
+    ],
+    "format": "2xLP",
+    "country": "Belgium",
+    "year": 1992,
+    "genres": [
+      "Electronic"
+    ],
+    "styles": [
+      "Ambient",
+      "Techno",
+      "IDM",
+      "Acid",
+      "Breakbeat"
+    ],
+    "tracklist": [
+      {
+        "position": "A1",
+        "title": "Xtal"
+      },
+      {
+        "position": "A2",
+        "title": "Tha"
+      },
+      {
+        "position": "A3",
+        "title": "Pulsewidth"
+      },
+      {
+        "position": "A4",
+        "title": "Ageispolis"
+      },
+      {
+        "position": "B1",
+        "title": "i"
+      },
+      {
+        "position": "B2",
+        "title": "Green Calx"
+      },
+      {
+        "position": "B3",
+        "title": "Heliosphan"
+      },
+      {
+        "position": "B4",
+        "title": "We Are The Music Makers"
+      },
+      {
+        "position": "C1",
+        "title": "Schottkey 7th Path"
+      },
+      {
+        "position": "C2",
+        "title": "Ptolemy"
+      },
+      {
+        "position": "C3",
+        "title": "Hedphelym"
+      },
+      {
+        "position": "C4",
+        "title": "Delphium"
+      },
+      {
+        "position": "D1",
+        "title": "Actium"
+      }
+    ],
+    "videos": []
+  },
+  {
+    "id": "radiohead-ok-computer",
+    "title": "OK Computer",
+    "artists": [
+      {
+        "id": "radiohead",
+        "name": "Radiohead"
+      }
+    ],
+    "labels": [
+      {
+        "id": "parlophone",
+        "name": "Parlophone",
+        "catno": "NODATA 02"
+      }
+    ],
+    "format": "2xLP",
+    "country": "UK",
+    "year": 1997,
+    "genres": [
+      "Rock"
+    ],
+    "styles": [
+      "Alternative Rock",
+      "Art Rock",
+      "Indie Rock"
+    ],
+    "tracklist": [
+      {
+        "position": "A1",
+        "title": "Airbag"
+      },
+      {
+        "position": "A2",
+        "title": "Paranoid Android"
+      },
+      {
+        "position": "A3",
+        "title": "Subterranean Homesick Alien"
+      },
+      {
+        "position": "B1",
+        "title": "Exit Music (For A Film)"
+      },
+      {
+        "position": "B2",
+        "title": "Let Down"
+      },
+      {
+        "position": "B3",
+        "title": "Karma Police"
+      },
+      {
+        "position": "C1",
+        "title": "Fitter Happier"
+      },
+      {
+        "position": "C2",
+        "title": "Electioneering"
+      },
+      {
+        "position": "C3",
+        "title": "Climbing Up The Walls"
+      },
+      {
+        "position": "D1",
+        "title": "No Surprises"
+      },
+      {
+        "position": "D2",
+        "title": "Lucky"
+      },
+      {
+        "position": "D3",
+        "title": "The Tourist"
+      }
+    ],
+    "videos": [
+      {
+        "uri": "https://www.youtube.com/watch?v=fHiGbolFFGw",
+        "title": "Radiohead - Paranoid Android"
+      },
+      {
+        "uri": "https://www.youtube.com/watch?v=1uYWYWPc9HU",
+        "title": "Radiohead - Karma Police"
+      },
+      {
+        "uri": "https://www.youtube.com/watch?v=u5CVsCnxyXg",
+        "title": "Radiohead - No Surprises"
+      }
+    ]
+  },
+  {
+    "id": "air-moon-safari",
+    "title": "Moon Safari",
+    "artists": [
+      {
+        "id": "air",
+        "name": "Air"
+      }
+    ],
+    "labels": [
+      {
+        "id": "source",
+        "name": "Source",
+        "catno": "7243 8 44978 1"
+      }
+    ],
+    "format": "LP",
+    "country": "France",
+    "year": 1998,
+    "genres": [
+      "Electronic",
+      "Pop"
+    ],
+    "styles": [
+      "Downtempo",
+      "Space-Age",
+      "Synth-pop",
+      "Ambient"
+    ],
+    "tracklist": [
+      {
+        "position": "A1",
+        "title": "La Femme D'Argent"
+      },
+      {
+        "position": "A2",
+        "title": "Sexy Boy"
+      },
+      {
+        "position": "A3",
+        "title": "All I Need"
+      },
+      {
+        "position": "A4",
+        "title": "Kelly Watch The Stars"
+      },
+      {
+        "position": "A5",
+        "title": "Talisman"
+      },
+      {
+        "position": "B1",
+        "title": "Remember"
+      },
+      {
+        "position": "B2",
+        "title": "You Make It Easy"
+      },
+      {
+        "position": "B3",
+        "title": "Ce Matin-Là"
+      },
+      {
+        "position": "B4",
+        "title": "New Star In The Sky"
+      },
+      {
+        "position": "B5",
+        "title": "Le Voyage De Pénélope"
+      }
+    ],
+    "videos": []
+  },
+  {
+    "id": "fela-kuti-zombie",
+    "title": "Zombie",
+    "artists": [
+      {
+        "id": "fela-kuti",
+        "name": "Fela Kuti"
+      }
+    ],
+    "labels": [
+      {
+        "id": "coconut",
+        "name": "Coconut",
+        "catno": "PMLP 1000"
+      }
+    ],
+    "format": "LP",
+    "country": "Nigeria",
+    "year": 1976,
+    "genres": [
+      "Funk / Soul",
+      "Jazz"
+    ],
+    "styles": [
+      "Afrobeat",
+      "Jazz-Funk",
+      "Funk"
+    ],
+    "tracklist": [
+      {
+        "position": "A",
+        "title": "Zombie"
+      },
+      {
+        "position": "B",
+        "title": "Mr. Follow Follow"
+      }
+    ],
+    "videos": [
+      {
+        "uri": "https://www.youtube.com/watch?v=Qj5x6pbJMyU",
+        "title": "Fela Kuti - Zombie"
+      }
+    ]
+  },
+  {
+    "id": "sade-diamond-life",
+    "title": "Diamond Life",
+    "artists": [
+      {
+        "id": "sade",
+        "name": "Sade"
+      }
+    ],
+    "labels": [
+      {
+        "id": "epic",
+        "name": "Epic",
+        "catno": "EPC 26044"
+      }
+    ],
+    "format": "LP",
+    "country": "UK",
+    "year": 1984,
+    "genres": [
+      "Funk / Soul",
+      "Jazz",
+      "Pop"
+    ],
+    "styles": [
+      "Soul",
+      "Smooth Jazz",
+      "Rhythm & Blues"
+    ],
+    "tracklist": [
+      {
+        "position": "A1",
+        "title": "Smooth Operator"
+      },
+      {
+        "position": "A2",
+        "title": "Your Love Is King"
+      },
+      {
+        "position": "A3",
+        "title": "Hang On To Your Love"
+      },
+      {
+        "position": "A4",
+        "title": "Frankie's First Affair"
+      },
+      {
+        "position": "B1",
+        "title": "When Am I Going To Make A Living"
+      },
+      {
+        "position": "B2",
+        "title": "Cherry Pie"
+      },
+      {
+        "position": "B3",
+        "title": "Sally"
+      },
+      {
+        "position": "B4",
+        "title": "I Will Be Your Friend"
+      }
+    ],
+    "videos": [
+      {
+        "uri": "https://www.youtube.com/watch?v=4TYv2PhG89A",
+        "title": "Sade - Smooth Operator - Official - 1984"
+      }
+    ]
+  },
+  {
+    "id": "phuture-acid-tracks",
+    "title": "Acid Tracks",
+    "artists": [
+      {
+        "id": "phuture",
+        "name": "Phuture"
+      }
+    ],
+    "labels": [
+      {
+        "id": "trax",
+        "name": "Trax Records",
+        "catno": "TX142"
+      }
+    ],
+    "format": "12\"",
+    "country": "US",
+    "year": 1987,
+    "genres": [
+      "Electronic"
+    ],
+    "styles": [
+      "Acid House",
+      "Chicago House"
+    ],
+    "tracklist": [
+      {
+        "position": "A",
+        "title": "Acid Tracks"
+      },
+      {
+        "position": "B1",
+        "title": "Phuture Jacks"
+      },
+      {
+        "position": "B2",
+        "title": "Your Only Friend"
+      }
+    ],
+    "videos": []
+  },
+  {
+    "id": "mr-fingers-washing-machine",
+    "title": "Washing Machine / Can You Feel It",
+    "artists": [
+      {
+        "id": "mr-fingers",
+        "name": "Mr. Fingers"
+      }
+    ],
+    "labels": [
+      {
+        "id": "trax",
+        "name": "Trax Records",
+        "catno": "TX117"
+      }
+    ],
+    "format": "12\"",
+    "country": "US",
+    "year": 1986,
+    "genres": [
+      "Electronic"
+    ],
+    "styles": [
+      "Deep House",
+      "Acid House",
+      "Chicago House"
+    ],
+    "tracklist": [
+      {
+        "position": "A",
+        "title": "Washing Machine"
+      },
+      {
+        "position": "B",
+        "title": "Can You Feel It"
+      }
+    ],
+    "videos": []
+  },
+  {
+    "id": "bob-marley-exodus",
+    "title": "Exodus",
+    "artists": [
+      {
+        "id": "bob-marley",
+        "name": "Bob Marley & The Wailers"
+      }
+    ],
+    "labels": [
+      {
+        "id": "island",
+        "name": "Island Records",
+        "catno": "ILPS 9498"
+      }
+    ],
+    "format": "LP",
+    "country": "UK",
+    "year": 1977,
+    "genres": [
+      "Reggae"
+    ],
+    "styles": [
+      "Reggae",
+      "Roots Reggae"
+    ],
+    "tracklist": [
+      {
+        "position": "A1",
+        "title": "Natural Mystic"
+      },
+      {
+        "position": "A2",
+        "title": "So Much Things To Say"
+      },
+      {
+        "position": "A3",
+        "title": "Guiltiness"
+      },
+      {
+        "position": "A4",
+        "title": "The Heathen"
+      },
+      {
+        "position": "A5",
+        "title": "Exodus"
+      },
+      {
+        "position": "B1",
+        "title": "Jamming"
+      },
+      {
+        "position": "B2",
+        "title": "Waiting In Vain"
+      },
+      {
+        "position": "B3",
+        "title": "Turn Your Lights Down Low"
+      },
+      {
+        "position": "B4",
+        "title": "Three Little Birds"
+      },
+      {
+        "position": "B5",
+        "title": "One Love / People Get Ready"
+      }
+    ],
+    "videos": []
+  },
+  {
+    "id": "upsetters-super-ape",
+    "title": "Super Ape",
+    "artists": [
+      {
+        "id": "the-upsetters",
+        "name": "The Upsetters"
+      }
+    ],
+    "labels": [
+      {
+        "id": "island",
+        "name": "Island Records",
+        "catno": "ILPS 9417"
+      }
+    ],
+    "format": "LP",
+    "country": "UK",
+    "year": 1976,
+    "genres": [
+      "Reggae"
+    ],
+    "styles": [
+      "Dub",
+      "Roots Reggae"
+    ],
+    "tracklist": [
+      {
+        "position": "A1",
+        "title": "Zion's Blood"
+      },
+      {
+        "position": "A2",
+        "title": "Croaking Lizard"
+      },
+      {
+        "position": "A3",
+        "title": "Black Vest"
+      },
+      {
+        "position": "A4",
+        "title": "Underground"
+      },
+      {
+        "position": "A5",
+        "title": "Curly Dub"
+      },
+      {
+        "position": "B1",
+        "title": "Dread Lion"
+      },
+      {
+        "position": "B2",
+        "title": "Three In One"
+      },
+      {
+        "position": "B3",
+        "title": "Patience"
+      },
+      {
+        "position": "B4",
+        "title": "Dub Along"
+      },
+      {
+        "position": "B5",
+        "title": "Super Ape"
+      }
+    ],
+    "videos": []
+  },
+  {
+    "id": "joy-division-unknown-pleasures",
+    "title": "Unknown Pleasures",
+    "artists": [
+      {
+        "id": "joy-division",
+        "name": "Joy Division"
+      }
+    ],
+    "labels": [
+      {
+        "id": "factory",
+        "name": "Factory Records",
+        "catno": "FACT 10"
+      }
+    ],
+    "format": "LP",
+    "country": "UK",
+    "year": 1979,
+    "genres": [
+      "Rock"
+    ],
+    "styles": [
+      "Post-Punk",
+      "New Wave"
+    ],
+    "tracklist": [
+      {
+        "position": "A1",
+        "title": "Disorder"
+      },
+      {
+        "position": "A2",
+        "title": "Day Of The Lords"
+      },
+      {
+        "position": "A3",
+        "title": "Candidate"
+      },
+      {
+        "position": "A4",
+        "title": "Insight"
+      },
+      {
+        "position": "A5",
+        "title": "New Dawn Fades"
+      },
+      {
+        "position": "B1",
+        "title": "She's Lost Control"
+      },
+      {
+        "position": "B2",
+        "title": "Shadowplay"
+      },
+      {
+        "position": "B3",
+        "title": "Wilderness"
+      },
+      {
+        "position": "B4",
+        "title": "Interzone"
+      },
+      {
+        "position": "B5",
+        "title": "I Remember Nothing"
+      }
+    ],
+    "videos": []
+  },
+  {
+    "id": "burial-untrue",
+    "title": "Untrue",
+    "artists": [
+      {
+        "id": "burial",
+        "name": "Burial"
+      }
+    ],
+    "labels": [
+      {
+        "id": "hyperdub",
+        "name": "Hyperdub",
+        "catno": "HDBLP002"
+      }
+    ],
+    "format": "2xLP",
+    "country": "UK",
+    "year": 2007,
+    "genres": [
+      "Electronic"
+    ],
+    "styles": [
+      "Dubstep",
+      "UK Garage",
+      "Ambient"
+    ],
+    "tracklist": [
+      {
+        "position": "A1",
+        "title": "Untitled"
+      },
+      {
+        "position": "A2",
+        "title": "Archangel"
+      },
+      {
+        "position": "A3",
+        "title": "Near Dark"
+      },
+      {
+        "position": "B1",
+        "title": "Ghost Hardware"
+      },
+      {
+        "position": "B2",
+        "title": "Endorphin"
+      },
+      {
+        "position": "B3",
+        "title": "Etched Headplate"
+      },
+      {
+        "position": "C1",
+        "title": "In McDonalds"
+      },
+      {
+        "position": "C2",
+        "title": "Untrue"
+      },
+      {
+        "position": "C3",
+        "title": "Shell Of Light"
+      },
+      {
+        "position": "D1",
+        "title": "Dog Shelter"
+      },
+      {
+        "position": "D2",
+        "title": "Homeless"
+      },
+      {
+        "position": "D3",
+        "title": "UK"
+      },
+      {
+        "position": "D4",
+        "title": "Raver"
+      }
+    ],
+    "videos": []
+  },
+  {
+    "id": "buena-vista-social-club",
+    "title": "Buena Vista Social Club",
+    "artists": [
+      {
+        "id": "buena-vista-social-club",
+        "name": "Buena Vista Social Club"
+      }
+    ],
+    "labels": [
+      {
+        "id": "world-circuit",
+        "name": "World Circuit",
+        "catno": "WCD050"
+      }
+    ],
+    "format": "CD",
+    "country": "UK",
+    "year": 1997,
+    "genres": [
+      "Latin"
+    ],
+    "styles": [
+      "Son",
+      "Bolero",
+      "Guajira",
+      "Danzon"
+    ],
+    "tracklist": [
+      {
+        "position": "1",
+        "title": "Chan Chan"
+      },
+      {
+        "position": "2",
+        "title": "De Camino A La Vereda"
+      },
+      {
+        "position": "3",
+        "title": "El Cuarto De Tula"
+      },
+      {
+        "position": "4",
+        "title": "Pueblo Nuevo"
+      },
+      {
+        "position": "5",
+        "title": "Dos Gardenias"
+      },
+      {
+        "position": "6",
+        "title": "¿Y Tú Qué Has Hecho?"
+      },
+      {
+        "position": "7",
+        "title": "Veinte Años"
+      },
+      {
+        "position": "8",
+        "title": "El Carretero"
+      },
+      {
+        "position": "9",
+        "title": "Candela"
+      },
+      {
+        "position": "10",
+        "title": "Amor De Loca Juventud"
+      },
+      {
+        "position": "11",
+        "title": "Orgullecida"
+      },
+      {
+        "position": "12",
+        "title": "Murmullo"
+      },
+      {
+        "position": "13",
+        "title": "Buena Vista Social Club"
+      },
+      {
+        "position": "14",
+        "title": "La Bayamesa"
+      }
+    ],
+    "videos": []
+  },
+  {
+    "id": "jorge-ben-africa-brasil",
+    "title": "África Brasil",
+    "artists": [
+      {
+        "id": "jorge-ben",
+        "name": "Jorge Ben"
+      }
+    ],
+    "labels": [
+      {
+        "id": "philips",
+        "name": "Philips",
+        "catno": "6349 187"
+      }
+    ],
+    "format": "LP",
+    "country": "Brazil",
+    "year": 1976,
+    "genres": [
+      "Latin",
+      "Funk / Soul"
+    ],
+    "styles": [
+      "MPB",
+      "Samba",
+      "Funk"
+    ],
+    "tracklist": [
+      {
+        "position": "A1",
+        "title": "Ponta De Lança Africano (Umbabarauma)"
+      },
+      {
+        "position": "A2",
+        "title": "Hermes Trismegisto Escreveu"
+      },
+      {
+        "position": "A3",
+        "title": "O Filósofo"
+      },
+      {
+        "position": "A4",
+        "title": "Meus Filhos, Meu Tesouro"
+      },
+      {
+        "position": "A5",
+        "title": "O Plebeu"
+      },
+      {
+        "position": "B1",
+        "title": "Taj Mahal"
+      },
+      {
+        "position": "B2",
+        "title": "Xica Da Silva"
+      },
+      {
+        "position": "B3",
+        "title": "A História De Jorge"
+      },
+      {
+        "position": "B4",
+        "title": "Camisa 10 Da Gávea"
+      },
+      {
+        "position": "B5",
+        "title": "Cavaleiro Do Cavalo Imaculado"
+      },
+      {
+        "position": "B6",
+        "title": "África Brasil (Zumbi)"
+      }
+    ],
+    "videos": []
+  }
+]

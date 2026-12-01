@@ -1,36 +1,56 @@
 /* =============================================================
-   index.css — Styles globaux du site.
+   index.css — Base du site : variables et styles globaux.
    Les "variables CSS" (--nom) centralisent les couleurs, espacements…
    Modifier une variable ici la change partout sur le site.
+
+   Organisation des styles :
+     index.css      → variables + base (ce fichier)
+     layout.css     → grandes zones : en-tête, pages, grilles
+     composants.css → éléments réutilisables : boutons, cartes, filtres…
    ============================================================= */
 
 :root {
   /* Couleurs */
   --color-bg: #ffffff;
+  --color-surface: #f6f5f9;      /* fond des blocs et cartes */
   --color-text: #1a1a1a;
   --color-muted: #6b6b6b;
   --color-accent: #5b3cc4;
+  --color-accent-text: #ffffff;  /* texte posé sur la couleur d'accent */
   --color-border: #e2e2e2;
+  --color-danger: #c0392b;
+  --color-success: #1e8449;
+  --color-star: #f0a500;
+  --color-vinyl: #111111;
 
   /* Typographie */
   --font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
   /* Espacements */
+  --space-xs: 4px;
   --space-s: 8px;
   --space-m: 16px;
   --space-l: 32px;
+  --space-xl: 48px;
 
   --radius: 8px;
+  --shadow: 0 2px 12px rgb(0 0 0 / 0.08);
 }
 
 /* Mode sombre automatique, selon le réglage de l'appareil */
 @media (prefers-color-scheme: dark) {
   :root {
     --color-bg: #121212;
+    --color-surface: #1d1c22;
     --color-text: #f2f2f2;
     --color-muted: #a0a0a0;
     --color-accent: #9d85ff;
+    --color-accent-text: #121212;
     --color-border: #2c2c2c;
+    --color-danger: #ff6b5b;
+    --color-success: #4cd17f;
+    --color-vinyl: #000000;
+    --shadow: 0 2px 12px rgb(0 0 0 / 0.4);
   }
 }
 
@@ -45,62 +65,23 @@ body {
   line-height: 1.5;
 }
 
-/* ---------- En-tête ---------- */
-.header {
-  display: flex;
-  flex-wrap: wrap;           /* passe à la ligne sur petits écrans */
-  align-items: center;
-  gap: var(--space-m);
-  padding: var(--space-m);
-  border-bottom: 1px solid var(--color-border);
-}
-.header__logo { font-weight: 700; }
-.header__nav { display: flex; gap: var(--space-m); flex: 1; }
-.header__link { color: var(--color-muted); text-decoration: none; }
-.header__link.active { color: var(--color-accent); font-weight: 600; }
+/* Le contenu principal pousse le pied de page en bas de l'écran */
+#root { min-height: 100vh; display: flex; flex-direction: column; }
 
-/* ---------- Sélecteur de langue ---------- */
-.lang-switcher { display: flex; gap: 4px; }
-.lang-switcher__btn {
-  border: 1px solid var(--color-border);
-  background: transparent;
-  color: var(--color-text);
-  padding: 4px 10px;
-  border-radius: var(--radius);
-  cursor: pointer;
-}
-.lang-switcher__btn[aria-pressed='true'] {
-  background: var(--color-accent);
-  border-color: var(--color-accent);
-  color: #fff;
-}
+h1, h2, h3 { line-height: 1.2; margin: 0 0 var(--space-s); }
+h1 { font-size: clamp(1.6rem, 4vw, 2.4rem); }
+h2 { font-size: 1.25rem; }
 
-/* ---------- Contenu des pages ---------- */
-.page-container {
-  max-width: 960px;
-  margin: 0 auto;
-  padding: var(--space-l) var(--space-m);
-}
+a { color: var(--color-accent); }
 
-/* ---------- Formulaire ---------- */
-.form { display: grid; gap: var(--space-m); max-width: 420px; }
-.form__field { display: grid; gap: 4px; }
-.form__field input {
-  font: inherit;
-  padding: 10px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  background: transparent;
-  color: inherit;
-}
+/* Contour visible au clavier (accessibilité), discret à la souris */
+:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 
-.btn {
-  font: inherit;
-  padding: 10px 16px;
-  border: none;
-  border-radius: var(--radius);
-  background: var(--color-accent);
-  color: #fff;
-  cursor: pointer;
-  justify-self: start;
+/* Cache un élément à l'écran mais le laisse lisible par les lecteurs d'écran */
+.visuellement-cache {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }

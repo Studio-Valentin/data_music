@@ -1,34 +1,65 @@
 // =============================================================
 // App.jsx — La "coquille" du site.
-// Elle contient ce qui est commun à toutes les pages (l'en-tête)
-// et décide quelle page afficher selon l'adresse (URL).
+// Elle contient ce qui est commun à toutes les pages (en-tête,
+// pied de page) et décide quelle page afficher selon l'adresse (URL).
 // =============================================================
 import { Routes, Route, Navigate } from 'react-router-dom'
 
 import Header from './components/Header.jsx'
+import PiedDePage from './components/PiedDePage.jsx'
+import RouteProtegee from './components/RouteProtegee.jsx'
+import Recherche from './pages/Recherche.jsx'
+import FicheDisque from './pages/FicheDisque.jsx'
+import FicheArtiste from './pages/FicheArtiste.jsx'
+import FicheLabel from './pages/FicheLabel.jsx'
+import Connexion from './pages/Connexion.jsx'
+import MaListe from './pages/MaListe.jsx'
 import Profil from './pages/Profil.jsx'
-import Match from './pages/Match.jsx'
-import Formulaire from './pages/Formulaire.jsx'
+import Bienvenue from './pages/Bienvenue.jsx'
+import Playlists from './pages/Playlists.jsx'
+import Playlist from './pages/Playlist.jsx'
+import Lecteur from './components/Lecteur.jsx'
 
 export default function App() {
   return (
     <>
-      {/* L'en-tête (navigation + choix de langue) reste visible partout */}
       <Header />
 
-      {/* <main> : zone où s'affiche le contenu de la page courante */}
       <main className="page-container">
         {/* <Routes> = table de correspondance "adresse → page" */}
         <Routes>
-          {/* Arriver sur "/" redirige automatiquement vers la page Profil */}
-          <Route path="/" element={<Navigate to="/profil" replace />} />
-          <Route path="/profil" element={<Profil />} />
-          <Route path="/match" element={<Match />} />
-          <Route path="/formulaire" element={<Formulaire />} />
-          {/* Toute adresse inconnue renvoie aussi vers Profil */}
-          <Route path="*" element={<Navigate to="/profil" replace />} />
+          {/* Seule page ouverte à tous : l'accueil (et la connexion, pour pouvoir entrer) */}
+          <Route path="/" element={<Recherche />} />
+          <Route path="/connexion" element={<Connexion />} />
+          {/* Étape "Choisis ton username", juste après l'inscription */}
+          <Route path="/bienvenue" element={<Bienvenue />} />
+          {/* Une playlist publique peut être vue par lien, même sans compte :
+              la page vérifie elle-même qui a le droit de la voir. */}
+          <Route path="/playlist/:id" element={<Playlist />} />
+
+          {/* Tout le reste est réservé aux membres : <RouteProtegee> renvoie
+              les visiteurs vers /connexion. ":id" est une partie variable de
+              l'adresse, lue avec useParams(). */}
+          <Route element={<RouteProtegee />}>
+            <Route path="/disque/:id" element={<FicheDisque />} />
+            <Route path="/artiste/:id" element={<FicheArtiste />} />
+            <Route path="/label/:id" element={<FicheLabel />} />
+            <Route path="/collection" element={<MaListe liste="collection" />} />
+            <Route path="/wantlist" element={<MaListe liste="wantlist" />} />
+            <Route path="/playlists" element={<Playlists />} />
+            <Route path="/profil" element={<Profil />} />
+          </Route>
+
+          {/* Toute adresse inconnue renvoie vers l'accueil */}
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
+
+      <PiedDePage />
+
+      {/* Le lecteur est en dehors de <Routes> : il reste affiché (et la
+          musique continue) quand on change de page. */}
+      <Lecteur />
     </>
   )
 }

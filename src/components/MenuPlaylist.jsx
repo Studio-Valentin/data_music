@@ -1,0 +1,143 @@
+// =============================================================
+// MenuPlaylist.jsx — Bouton « + Ajouter à une playlist » et son menu.
+//
+// Props :
+//   morceaux : le ou les morceaux à ajouter (un morceau, ou tout un disque)
+//   libelle  : texte du bouton (sinon, juste « + » avec un libellé accessible)
+//   titre    : nom de ce qu'on ajoute, pour le lecteur d'écran (« Ajouter Teardrop à… »)
+//
+// Le menu liste mes playlists (✓ si le morceau y est déjà) et permet
+// d'en créer une nouvelle directement. Il se ferme avec Échap ou en
+// cliquant ailleurs. S'il n'y a pas assez de place en dessous (bas de
+// l'écran, ou lecteur ouvert), il s'ouvre vers le haut.
+// =============================================================
+import { useEffect, useId, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { usePlaylists } from '../context/PlaylistsContext'
+
+export default function MenuPlaylist({ morceaux, libelle, titre }) {
+  const { t } = useTranslation()
+  const { playlists, creer, ajouterMorceaux } = usePlaylists()
+  const [ouvert, setOuvert] = useState(false)
+  const [nouvelle, setNouvelle] = useState(null) // null = formulaire fermé, sinon le nom saisi
+  const [message, setMessage] = useState(null)
+  const [versLeHaut, setVersLeHaut] = useState(false)
+  const racine = useRef(null)
+  const idMenu = useId()
+
+  // Fermeture avec Échap ou clic à l'extérieur du menu.
+  useEffect(() => {
+    if (!ouvert) return
+    const clic = (e) => racine.current && !racine.current.contains(e.target) && fermer()
+    const touche = (e) => e.key === 'Escape' && fermer()
+    document.addEventListener('pointerdown', clic)
+    document.addEventListener('keydown', touche)
+    return () => {
+      document.removeEventListener('pointerdown', clic)
+      document.removeEventListener('keydown', touche)
+    }
+  }, [ouvert])
+
+  // À l'ouverture : place disponible sous le bouton, en retirant la hauteur
+  // du lecteur s'il est affiché (il est fixé en bas de l'écran).
+  function ouvrir() {
+    const bouton = racine.current.getBoundingClientRect()
+    const lecteur = document.querySelector('.lecteur')?.getBoundingClientRect()
+    const basVisible = lecteur ? lecteur.top : window.innerHeight
+    setVersLeHaut(basVisible - bouton.bottom < 300 && bouton.top > 300)
+    setOuvert(true)
+  }
+
+  function fermer() {
+    setOuvert(false)
+    setNouvelle(null)
+    setMessage(null)
+  }
+
+  // Message de confirmation, puis fermeture automatique.
+  function confirmer(texte) {
+    setMessage(texte)
+    setTimeout(fermer, 1400)
+  }
+
+  async function ajouterA(playlist) {
+    const { ajoutes } = await ajouterMorceaux(playlist.id, morceaux)
+    confirmer(ajoutes === 0 ? t('playlists.menu.dejaDedans', { nom: playlist.nom }) : t('playlists.menu.ajoute', { count: ajoutes, nom: playlist.nom }))
+  }
+
+  async function creerEtAjouter(e) {
+    e.preventDefault()
+    try {
+      const playlist = await creer(nouvelle, morceaux)
+      confirmer(t('playlists.menu.creee', { nom: playlist.nom }))
+    } catch (err) {
+      setMessage(t(err.message))
+    }
+  }
+
+  // ✓ si TOUS les morceaux sont déjà dans la playlist
+  const contientTout = (p) => morceaux.every((m) => p.morceaux.some((x) => x.id === m.id))
+
+  return (
+    <div ref={racine} className="menu-playlist">
+      <button
+        type="button"
+        className={libelle ? 'btn btn--petit' : 'menu-playlist__plus'}
+        aria-expanded={ouvert}
+        aria-controls={idMenu}
+        aria-label={libelle ? undefined : t('playlists.menu.ajouterTitre', { titre })}
+        title={libelle ? undefined : t('playlists.menu.titre')}
+        onClick={() => (ouvert ? fermer() : ouvrir())}
+      >
+        {libelle ?? '+'}
+      </button>
+
+      {ouvert && (
+        <div id={idMenu} className={`menu-playlist__panneau ${versLeHaut ? 'menu-playlist__panneau--haut' : ''}`}>
+          <p className="menu-playlist__titre">{t('playlists.menu.titre')}</p>
+
+          {message ? (
+            <p className="menu-playlist__message" role="status">
+              {message}
+            </p>
+          ) : (
+            <>
+              <ul className="menu-playlist__liste">
+                {playlists.map((p) => (
+                  <li key={p.id}>
+                    <button type="button" className="menu-playlist__choix" onClick={() => ajouterA(p)}>
+                      <span>{p.nom}</span>
+                      <span className="menu-playlist__info">{contientTout(p) ? '✓' : p.morceaux.length}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+
+              {nouvelle === null ? (
+                <button type="button" className="menu-playlist__choix menu-playlist__choix--nouvelle" onClick={() => setNouvelle('')}>
+                  ＋ {t('playlists.nouvelle')}
+                </button>
+              ) : (
+                <form className="menu-playlist__form" onSubmit={creerEtAjouter}>
+                  <input
+                    // eslint-disable-next-line jsx-a11y/no-autofocus
+                    autoFocus
+                    type="text"
+                    maxLength={60}
+                    placeholder={t('playlists.nomPlaceholder')}
+                    aria-label={t('playlists.nom')}
+                    value={nouvelle}
+                    onChange={(e) => setNouvelle(e.target.value)}
+                  />
+                  <button type="submit" className="btn btn--petit btn--plein" disabled={!nouvelle.trim()}>
+                    {t('playlists.creer')}
+                  </button>
+                </form>
+              )}
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
