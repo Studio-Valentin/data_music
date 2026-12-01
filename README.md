@@ -5,8 +5,11 @@ Réalisée avec **Vite + React**, animations **GSAP**, bilingue **FR / EN**.
 
 - Concept et état de l'art : [02_Concept_Etat_de_l_art.md](02_Concept_Etat_de_l_art.md)
 - Règles techniques : [01_Configuration_Technique.md](01_Configuration_Technique.md)
+- Mise en ligne et serveur : [03_Mise_en_ligne_Serveur.md](03_Mise_en_ligne_Serveur.md)
 
 ## Démarrer
+
+Il faut Node.js **22.12 ou plus récent**.
 
 ```bash
 npm install     # installe les dépendances (une seule fois)
@@ -18,6 +21,16 @@ Grâce à l'option `--host`, le terminal affiche deux adresses :
 - `Network` → à ouvrir sur un téléphone connecté au **même Wi-Fi**
 
 Autres commandes : `npm run build` (version finale dans `dist/`), `npm run preview` (tester cette version), `npm run lint` (vérification du code).
+
+## Mise en ligne
+
+Le site est prévu sur `datamusic.edwrd.fr` (VPS OVH, géré avec Coolify). L'installation sur le serveur reste à faire.
+
+1. Travailler sur une **branche**, puis la pousser sur GitHub.
+2. Ouvrir une **Pull Request** vers `main` : GitHub vérifie le code, l'image Docker et le conteneur.
+3. **Fusionner** quand la vérification est verte : Coolify met le site à jour.
+
+Détails, règles à respecter sur le serveur et dépannage : [03_Mise_en_ligne_Serveur.md](03_Mise_en_ligne_Serveur.md).
 
 ## Mode démonstration
 
@@ -117,9 +130,13 @@ src/
 │                            image.js (recadrage de la photo), partage.js (partager un lien),
 │                            morceaux.js (piste → morceau), youtube.js (lien → identifiant, chargement du lecteur), texte.js
 └── styles/                  index.css (variables) · layout.css · composants.css
+
+Dockerfile · .dockerignore   Fabriquer l'image du site (Coolify)
+deploiement/                 nginx.conf (serveur web) · tester-conteneur.sh
+.github/workflows/           verification.yml : vérification automatique sur GitHub
 ```
 
-**Brancher les vraies API plus tard** (Supabase, Discogs) : il suffit de réécrire les fichiers de `src/services/`. Chacun explique en en-tête par quoi remplacer chaque fonction ; les pages et composants n'ont pas à changer.
+**Brancher le vrai serveur plus tard** (API Node.js, MySQL 8.4, Discogs) : l'essentiel consiste à réécrire les fichiers de `src/services/`. Quelques écrans changeront aussi (session au démarrage, auteur d'une playlist) : voir la section 8 de [03_Mise_en_ligne_Serveur.md](03_Mise_en_ligne_Serveur.md). Les commentaires de ces fichiers citent encore Supabase, la solution envisagée au départ : ils seront mis à jour à ce moment-là.
 
 ## Règles du projet
 

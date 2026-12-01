@@ -31,6 +31,7 @@
 | **Lecteur intégré (embed)** | Lecteur vidéo d'un autre service (ici YouTube) affiché directement dans notre page. |
 | **BPM** | *Beats per minute* : le tempo d'un morceau (ex. 124 BPM en house). Donnée essentielle pour un DJ. |
 | **Tonalité / notation Camelot** | La tonalité musicale d'un morceau (ex. La mineur). La **roue Camelot** la note `8A`, `9B`… pour trouver d'un coup d'œil les morceaux qui s'enchaînent harmonieusement. |
+| **VPS / Coolify** | Le **VPS** est le serveur loué chez OVH ; **Coolify** est son tableau de bord, qui met le site en ligne depuis GitHub. |
 | **XML** | Format de fichier texte structuré par balises. Le logiciel DJ **rekordbox** l'utilise pour exporter sa bibliothèque. |
 
 ---
@@ -507,15 +508,16 @@ Discogs ne fournit ni BPM ni tonalité. Plusieurs pistes existent, d'inégale qu
 
 | Service | Points forts | Points faibles |
 |---|---|---|
-| **Supabase Auth** ⭐ | Intégré à la base de données Supabase, gratuit pour un prototype, OAuth inclus | Moins de composants d'interface prêts à l'emploi |
+| **API Node.js + MySQL 8.4** ⭐ | Tourne sur le VPS disponible, léger, aucune dépendance à un service extérieur | Connexion, sessions et e-mails à développer nous-mêmes |
+| Supabase Auth | Intégré à la base de données Supabase, OAuth inclus | Auto-hébergé, il demande au moins 4 Go de RAM et une dizaine de conteneurs : trop lourd pour un serveur partagé |
 | Firebase Auth | Très répandu, bien documenté | Base NoSQL moins adaptée aux relations (abonnements, playlists) |
 | Clerk | Composants d'interface prêts | Service séparé de la base de données |
 | Auth0 | Très complet | Surdimensionné pour un prototype |
 
-**Recommandation : Supabase**, pour tout le volet social :
+**Choix : une API Node.js et une base MySQL 8.4 LTS dédiée**, sur le VPS OVH géré avec Coolify (voir [03_Mise_en_ligne_Serveur.md](03_Mise_en_ligne_Serveur.md)). Supabase, envisagé au départ, n'est plus retenu. Pour le volet social :
 - **Unicité du username** : une contrainte dans la base, insensible aux majuscules. La vérification « en direct » est un confort ; c'est la base qui tranche.
-- **Public / privé** : les **règles d'accès de la base** (Row Level Security) garantissent qu'une playlist privée n'est jamais envoyée à quelqu'un d'autre, même en cas d'erreur dans l'interface.
-- **Photos de profil** : **Supabase Storage** (stockage de fichiers), avec redimensionnement.
+- **Public / privé** : les règles sont appliquées **dans l'API**, qui n'envoie jamais une playlist privée à quelqu'un d'autre, même en cas d'erreur dans l'interface. MySQL n'ayant pas de règles d'accès par ligne (Row Level Security), ces règles sont regroupées en un seul endroit et **testées automatiquement**.
+- **Photos de profil** : fichiers sur un **volume** du serveur (dossier conservé entre deux versions du site), sauvegardé, avec redimensionnement.
 - **Partage** : la **Web Share API** ouvre la fenêtre de partage native du téléphone ; sur ordinateur, copie du lien. Des **balises Open Graph** donnent un bel aperçu (photo, nom) quand le lien est collé dans une messagerie.
 
 **Côté React :** une **route protégée** entoure toutes les pages sauf l'accueil et la connexion (et, si validé, les pages publiques partagées).
@@ -531,9 +533,9 @@ Discogs ne fournit ni BPM ni tonalité. Plusieurs pistes existent, d'inégale qu
 | Traductions | **react-i18next** (en place) | Français / anglais |
 | Navigation | **React Router** (en place) | Adresses des pages |
 | Chargement des données | **TanStack Query** | Appels aux API, cache, états « chargement » et « erreur » |
-| Backend | **Supabase** (Auth + base Postgres + Storage + Edge Functions) | Comptes, listes, playlists, abonnements, photos, appels à Discogs / YouTube / Deezer |
+| Backend | **API Node.js** + base **MySQL 8.4 LTS** dédiée | Comptes, listes, playlists, abonnements, photos, appels à Discogs / YouTube / Deezer |
 | Écoute | **YouTube IFrame Player API** | Lecteur intégré |
-| Hébergement | **Vercel** ou **Netlify** | Mise en ligne gratuite du site |
+| Hébergement | **VPS OVH + Coolify** (Docker) | Mise en ligne automatique depuis GitHub, sur `datamusic.edwrd.fr` |
 
 **Pourquoi un backend est-il obligatoire ?**
 - Les **clés d'API** (Discogs, YouTube, GetSongBPM) ne doivent jamais être visibles dans le code du navigateur.
@@ -581,10 +583,14 @@ Discogs ne fournit ni BPM ni tonalité. Plusieurs pistes existent, d'inégale qu
 | Qualité du matching vinyle | Mauvais disques proposés | Score de confiance + validation par l'utilisateur |
 | Usurpation de username | Confusion, abus | Noms réservés, changements limités, signalement |
 | Contenus inappropriés (photos, noms) | Image de la plateforme | Signalement, modération |
-| Fuite d'une playlist ou d'un profil privé | Atteinte à la vie privée | Règles d'accès dans la base (Row Level Security), testées |
+| Fuite d'une playlist ou d'un profil privé | Atteinte à la vie privée | Règles d'accès dans l'API, regroupées et testées |
 | Harcèlement | Mauvaise expérience | Blocage, profils privés, demandes d'abonnement |
 | Conditions d'utilisation des API | Retrait de l'accès | Attributions (Discogs, GetSongBPM), lecteur YouTube visible, pas de scraping |
 | Données personnelles (RGPD) | Obligations légales | Données minimales, suppression et export du compte, chemins de fichiers non conservés |
+| Serveur appartenant à un tiers | Arrêt ou changement indépendant de nous | Tout le projet est dans Git, sauvegardes hors du VPS, rôles formalisés avant d'accueillir de vrais comptes |
+| Gêne des autres services du serveur | Panne chez le propriétaire | Conteneurs séparés, limites CPU / RAM, aucun port publié, base dédiée, liste d'interdits (voir 03) |
+| Droits trop larges dans Coolify | Accès aux autres projets du serveur | Droits limités au projet ; rôle Admin en dernier recours, avec double authentification |
+| Perte de la base | Comptes et playlists perdus | Sauvegardes planifiées et restauration testée |
 
 ---
 
@@ -596,6 +602,7 @@ Discogs ne fournit ni BPM ni tonalité. Plusieurs pistes existent, d'inégale qu
 | **2** | Comptes, collection, wantlist, notes, filtres | ✅ Fait (démo) |
 | **3** | Suppression de Sales et des prix ; étape username ; profil enrichi (photo, public / privé, partage) | ✅ Fait (démo) |
 | **4** | Playlists créées dans Data Music + lecteur YouTube intégré | ✅ Fait (démo) |
+| **4 bis** | **Mise en ligne et serveur** ([03_Mise_en_ligne_Serveur.md](03_Mise_en_ligne_Serveur.md)). Passe 1 : démo en ligne, protégée par mot de passe. Passe 2 : API Node.js, MySQL 8.4, vrais comptes, appels à Discogs et YouTube | Passe 1 : fichiers prêts, installation à faire. Passe 2 : à faire, **avant l'étape 6** |
 | **5** | Imports de playlist YouTube et rekordbox XML ; BPM et tonalité (rekordbox, puis Deezer / GetSongBPM) ; filtres BPM | À faire |
 | **6** | Social : recherche d'utilisateurs, profil public, abonnements, suivre / copier une playlist | À faire |
 | **7** | Import Discogs vers la collection et la wantlist | À faire |
@@ -624,7 +631,5 @@ Discogs ne fournit ni BPM ni tonalité. Plusieurs pistes existent, d'inégale qu
 - [Fin de Spotify Audio Features (retour d'expérience)](https://dev.to/birrings/spotifys-audiofeatures-api-died-in-2024-heres-what-i-built-to-replace-it-3dn3)
 
 **Social, partage et authentification**
-- [Supabase Auth](https://supabase.com/docs/guides/auth)
-- [Supabase Storage](https://supabase.com/docs/guides/storage)
-- [Supabase Row Level Security](https://supabase.com/docs/guides/database/postgres/row-level-security)
+- [Supabase auto-hébergé — configuration minimale](https://supabase.com/docs/guides/self-hosting/docker) (solution non retenue)
 - [Web Share API (MDN)](https://developer.mozilla.org/fr/docs/Web/API/Navigator/share)

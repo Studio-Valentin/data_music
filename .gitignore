@@ -22,3 +22,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Secrets locaux : jamais dans Git (les vrais sont dans Coolify)
+.env
+.env.*
+!.env.example

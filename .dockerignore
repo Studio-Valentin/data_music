@@ -1,0 +1,12 @@
+# Ce qui n'est pas envoyé à Docker pour construire l'image
+.git
+.github
+node_modules
+dist
+*.md
+*.log
+*.local
+.env
+.env.*
+.vscode
+.DS_Store
