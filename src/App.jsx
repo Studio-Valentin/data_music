@@ -19,6 +19,7 @@ import Bienvenue from './pages/Bienvenue.jsx'
 import Playlists from './pages/Playlists.jsx'
 import Playlist from './pages/Playlist.jsx'
 import Importer from './pages/Importer.jsx'
+import ProfilPublic from './pages/ProfilPublic.jsx'
 import Lecteur from './components/Lecteur.jsx'
 import MessageGlobal from './components/MessageGlobal.jsx'
 
@@ -38,6 +39,9 @@ export default function App() {
           {/* Une playlist publique peut être vue par lien, même sans compte :
               la page vérifie elle-même qui a le droit de la voir. */}
           <Route path="/playlist/:id" element={<Playlist />} />
+          {/* Profil d'un membre : ouvert aux visiteurs (lien partagé), la page
+              n'affiche son contenu qu'à ceux qui ont le droit de le voir. */}
+          <Route path="/u/:username" element={<ProfilPublic />} />
 
           {/* Tout le reste est réservé aux membres : <RouteProtegee> renvoie
               les visiteurs vers /connexion. ":id" est une partie variable de

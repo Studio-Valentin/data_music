@@ -28,6 +28,8 @@ import useGlisserDeposer from '../hooks/useGlisserDeposer'
 import { correspond, extraireOptions, filtresActifs, trier } from '../utils/filtres'
 import { versFiltrable } from '../utils/filtrerMorceaux'
 import BadgeBpm from '../components/BadgeBpm'
+import MenuPlaylist from '../components/MenuPlaylist'
+import { nePlusSuivrePlaylist, suivrePlaylist } from '../services/social'
 import useApparition from '../animations/useApparition'
 import { partagerLien } from '../utils/partage'
 import { signalerErreur } from '../utils/signaler'
@@ -69,6 +71,8 @@ export default function Playlist() {
   const playlist = mienne ?? autre
   const estProprietaire = Boolean(mienne)
 
+  // Suivie ou non : la réponse du serveur, ou mon dernier clic sur cette playlist
+  const [suiviLocal, setSuiviLocal] = useState(null) // { id, suivie }
   const [renommage, setRenommage] = useState(null) // null = pas en cours, sinon le nom saisi
   const [message, setMessage] = useState(null) // { type, texte }
   const [annonce, setAnnonce] = useState('') // lu par les lecteurs d'écran après un déplacement
@@ -134,6 +138,18 @@ export default function Playlist() {
 
   const auteur = estProprietaire ? utilisateur : playlist.auteur
   const signaler = (type, cle, options) => setMessage({ type, texte: t(cle, options) })
+
+  // ---------- Suivre la playlist d'un autre ----------
+  const suivie = suiviLocal?.id === playlist.id ? suiviLocal.suivie : Boolean(playlist.suivie)
+  async function basculerSuivi() {
+    try {
+      const { suivie: nouvel } = await (suivie ? nePlusSuivrePlaylist(playlist.id) : suivrePlaylist(playlist.id))
+      setSuiviLocal({ id: playlist.id, suivie: nouvel })
+      signaler('succes', nouvel ? 'social.suivieMessage' : 'social.plusSuivieMessage')
+    } catch (err) {
+      signaler('erreur', err.message)
+    }
+  }
 
   // ---------- Actions du propriétaire ----------
   async function renommer(e) {
@@ -205,7 +221,11 @@ export default function Playlist() {
           )}
 
           <p className="page__intro">
-            {auteur?.username && <>@{auteur.username} · </>}
+            {auteur?.username && (
+              <>
+                <Link to={`/u/${auteur.username}`}>@{auteur.username}</Link> ·{' '}
+              </>
+            )}
             {t('playlists.nbMorceaux', { count: playlist.morceaux.length })}
           </p>
 
@@ -217,6 +237,15 @@ export default function Playlist() {
             <button type="button" className="btn" onClick={partager}>
               {t('profil.partage.bouton')}
             </button>
+            {/* Playlist d'un autre membre : la suivre, ou copier ses morceaux chez moi */}
+            {!estProprietaire && utilisateur && (
+              <>
+                <button type="button" className="btn" aria-pressed={suivie} onClick={basculerSuivi}>
+                  {suivie ? t('social.suivie') : t('social.suivre')}
+                </button>
+                {playlist.morceaux.length > 0 && <MenuPlaylist morceaux={playlist.morceaux} libelle={t('social.copierDans')} />}
+              </>
+            )}
             {estProprietaire && (
               <>
                 <button type="button" className="btn" onClick={() => setRenommage(playlist.nom)}>

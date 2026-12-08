@@ -8,6 +8,7 @@ import { estDoublon } from '../base.js'
 import { hacher, verifier } from '../motsDePasse.js'
 import { creerCompteur, memeTexte } from '../securite.js'
 import { peutVoirProfil } from '../regles/visibilite.js'
+import { statutAbonnement } from './social.js'
 import { NOM_PHOTO, TYPES } from '../photos.js'
 import { lirePlaylists } from './playlists.js'
 import { lireListes } from './listes.js'
@@ -136,7 +137,11 @@ export default async function comptes(app, { config, base, securite, photos }) {
   // ---------- Profil ----------
   app.patch('/profil', membre, async (requete) => {
     const estPublic = v.booleen(requete.body?.estPublic)
-    await base('utilisateurs').where({ id: requete.utilisateur.id }).update({ est_public: estPublic })
+    await base.transaction(async (t) => {
+      await t('utilisateurs').where({ id: requete.utilisateur.id }).update({ est_public: estPublic })
+      // Profil devenu public : les demandes en attente sont acceptées.
+      if (estPublic) await t('abonnements').where({ suivi_id: requete.utilisateur.id, statut: 'en_attente' }).update({ statut: 'accepte' })
+    })
     return { utilisateur: await relire(requete.utilisateur.id) }
   })
 
@@ -173,7 +178,9 @@ export default async function comptes(app, { config, base, securite, photos }) {
     const { nom } = requete.params
     if (!NOM_PHOTO.test(nom)) throw introuvable()
     const auteur = await base('utilisateurs').where({ photo: nom }).first('id', 'est_public')
-    if (!auteur || !peutVoirProfil(auteur, requete.utilisateur?.id ?? null)) throw introuvable()
+    const lecteurId = requete.utilisateur?.id ?? null
+    const abonne = auteur ? (await statutAbonnement(base, lecteurId, auteur.id)) === 'accepte' : false
+    if (!auteur || !peutVoirProfil(auteur, lecteurId, abonne)) throw introuvable()
     const octets = await photos.lire(nom)
     if (!octets) throw introuvable()
     return reponse
@@ -207,6 +214,9 @@ export default async function comptes(app, { config, base, securite, photos }) {
       compte: await relire(id),
       listes: await lireListes(base, id),
       playlists: await lirePlaylists(base, { proprietaire_id: id }),
+      abonnements: await base('abonnements as a').join('utilisateurs as u', 'u.id', 'a.suivi_id').where('a.abonne_id', id).select('u.username', 'a.statut', 'a.cree_le'),
+      abonnes: await base('abonnements as a').join('utilisateurs as u', 'u.id', 'a.abonne_id').where('a.suivi_id', id).select('u.username', 'a.statut', 'a.cree_le'),
+      playlistsSuivies: await base('playlists_suivies').where({ utilisateur_id: id }).select('playlist_id', 'suivie_le'),
       videosProposees: await base('videos_proposees').where({ utilisateur_id: id }).select('morceau_id', 'video_id', 'proposee_le'),
     }
   })

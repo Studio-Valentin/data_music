@@ -27,7 +27,8 @@
     "types": {
       "disque": "Record",
       "artiste": "Artist",
-      "label": "Label"
+      "label": "Label",
+      "membre": "User"
     }
   },
   "filtres": {
@@ -220,7 +221,7 @@
       "public": "Public",
       "prive": "Private",
       "explicationPublic": "Other members can see your profile, your public playlists, your collection and your wantlist.",
-      "explicationPrive": "Your profile shows up in search marked “Private”, but its content is only visible to you (and, later, to the followers you accept).",
+      "explicationPrive": "Your profile appears in search marked “Private”, but its content is visible only to you and the followers you accept.",
       "devenuPublic": "Your profile is now public.",
       "devenuPrive": "Your profile is now private."
     },
@@ -411,6 +412,62 @@
       "vide": "This file contains no playlist with tracks.",
       "poids": "File too large: 100 MB maximum.",
       "lecture": "This file cannot be read."
+    }
+  },
+  "social": {
+    "utilisateur": "User",
+    "prive": "Private",
+    "abonnes_one": "{{count}} follower",
+    "abonnes_other": "{{count}} followers",
+    "abonnements_one": "{{count}} following",
+    "abonnements_other": "{{count}} following",
+    "sAbonner": "Follow",
+    "demander": "Request to follow",
+    "demandeEnvoyee": "Request sent",
+    "annulerDemande": "Click to cancel the request",
+    "seDesabonner": "Unfollow",
+    "profilPrive": "This profile is private 🔒",
+    "profilPriveTexte": "Follow to see their playlists, collection and wantlist. Your request must be accepted.",
+    "profilPriveAttente": "Your request has been sent: you will see this profile once it is accepted.",
+    "moi": "This is your profile, as others see it.",
+    "modifierProfil": "Edit my profile",
+    "onglets": {
+      "playlists": "Playlists",
+      "collection": "Collection",
+      "wantlist": "Wantlist"
+    },
+    "vides": {
+      "playlists": "No public playlist.",
+      "collection": "Empty collection.",
+      "wantlist": "Empty wantlist."
+    },
+    "listeVide": "Nobody yet.",
+    "demandes": {
+      "titre": "Follow requests",
+      "vide": "No pending request.",
+      "accepter": "Accept",
+      "refuser": "Decline"
+    },
+    "reseau": {
+      "titre": "Followers and following",
+      "voir": "See my public profile"
+    },
+    "suivre": "Follow playlist",
+    "suivie": "Following ✓",
+    "nePlusSuivre": "Unfollow",
+    "copierDans": "Copy tracks to…",
+    "suivieMessage": "It now appears in your playlists, and will follow its author’s changes.",
+    "plusSuivieMessage": "You no longer follow this playlist.",
+    "suivies": {
+      "titre": "Followed playlists",
+      "indisponible": "Unavailable",
+      "indisponibleTexte": "its author made it private."
+    },
+    "erreurs": {
+      "introuvable": "This member does not exist.",
+      "soiMeme": "You cannot follow yourself.",
+      "prive": "This profile is private.",
+      "demande": "This request no longer exists."
     }
   }
 }

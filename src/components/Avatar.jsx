@@ -16,7 +16,7 @@ export default function Avatar({ utilisateur, taille = 'moyenne' }) {
   }
   const nom = utilisateur.username ?? utilisateur.email
   return (
-    <span className={classe} style={{ background: degradeDepuis(utilisateur.id) }} aria-hidden="true">
+    <span className={classe} style={{ background: degradeDepuis(utilisateur.id ?? utilisateur.username) }} aria-hidden="true">
       {nom[0].toUpperCase()}
     </span>
   )

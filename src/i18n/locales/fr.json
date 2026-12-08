@@ -27,7 +27,8 @@
     "types": {
       "disque": "Disque",
       "artiste": "Artiste",
-      "label": "Label"
+      "label": "Label",
+      "membre": "Utilisateur"
     }
   },
   "filtres": {
@@ -220,7 +221,7 @@
       "public": "Public",
       "prive": "Privé",
       "explicationPublic": "Les autres membres peuvent voir votre profil, vos playlists publiques, votre collection et votre wantlist.",
-      "explicationPrive": "Votre profil apparaît dans la recherche avec la mention « Privé », mais son contenu n'est visible que par vous (et, plus tard, par les abonnés que vous aurez acceptés).",
+      "explicationPrive": "Votre profil apparaît dans la recherche avec la mention « Privé », mais son contenu n'est visible que par vous et par les abonnés que vous acceptez.",
       "devenuPublic": "Votre profil est maintenant public.",
       "devenuPrive": "Votre profil est maintenant privé."
     },
@@ -411,6 +412,62 @@
       "vide": "Ce fichier ne contient aucune playlist avec des morceaux.",
       "poids": "Fichier trop lourd : 100 Mo maximum.",
       "lecture": "Impossible de lire ce fichier."
+    }
+  },
+  "social": {
+    "utilisateur": "Utilisateur",
+    "prive": "Privé",
+    "abonnes_one": "{{count}} abonné",
+    "abonnes_other": "{{count}} abonnés",
+    "abonnements_one": "{{count}} abonnement",
+    "abonnements_other": "{{count}} abonnements",
+    "sAbonner": "S'abonner",
+    "demander": "Demander à s'abonner",
+    "demandeEnvoyee": "Demande envoyée",
+    "annulerDemande": "Cliquer pour annuler la demande",
+    "seDesabonner": "Se désabonner",
+    "profilPrive": "Ce profil est privé 🔒",
+    "profilPriveTexte": "Abonnez-vous pour voir ses playlists, sa collection et sa wantlist. Votre demande devra être acceptée.",
+    "profilPriveAttente": "Votre demande est envoyée : vous verrez ce profil dès qu’elle sera acceptée.",
+    "moi": "C'est votre profil, tel que les autres le voient.",
+    "modifierProfil": "Modifier mon profil",
+    "onglets": {
+      "playlists": "Playlists",
+      "collection": "Collection",
+      "wantlist": "Wantlist"
+    },
+    "vides": {
+      "playlists": "Aucune playlist publique.",
+      "collection": "Collection vide.",
+      "wantlist": "Wantlist vide."
+    },
+    "listeVide": "Personne pour l'instant.",
+    "demandes": {
+      "titre": "Demandes d'abonnement",
+      "vide": "Aucune demande en attente.",
+      "accepter": "Accepter",
+      "refuser": "Refuser"
+    },
+    "reseau": {
+      "titre": "Abonnés et abonnements",
+      "voir": "Voir mon profil public"
+    },
+    "suivre": "Suivre la playlist",
+    "suivie": "Playlist suivie ✓",
+    "nePlusSuivre": "Ne plus suivre",
+    "copierDans": "Copier les morceaux dans…",
+    "suivieMessage": "Elle apparaît maintenant dans vos playlists, et suivra les changements de son auteur.",
+    "plusSuivieMessage": "Vous ne suivez plus cette playlist.",
+    "suivies": {
+      "titre": "Playlists suivies",
+      "indisponible": "Indisponible",
+      "indisponibleTexte": "son auteur l'a rendue privée."
+    },
+    "erreurs": {
+      "introuvable": "Ce membre n'existe pas.",
+      "soiMeme": "Impossible de s'abonner à soi-même.",
+      "prive": "Ce profil est privé.",
+      "demande": "Cette demande n'existe plus."
     }
   }
 }
