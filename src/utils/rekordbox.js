@@ -59,7 +59,10 @@ function lireMorceau(element) {
   }
 }
 
-// Renvoie l'arborescence : [{ type: 'dossier', nom, enfants } | { type: 'playlist', id, nom, morceaux, ignores }]
+// Renvoie { arbre, sansMorceaux } :
+//   arbre        : [{ type: 'dossier', nom, enfants } | { type: 'playlist', id, nom, morceaux, ignores }]
+//   sansMorceaux : playlists écartées parce qu'AUCUN de leurs morceaux n'est dans la
+//                  collection du fichier (export incomplet, morceaux de streaming…)
 export function lireRekordbox(texte) {
   // Un export rekordbox n'a pas de DOCTYPE : c'est une technique connue pour
   // faire exploser la mémoire d'un lecteur XML.
@@ -78,6 +81,7 @@ export function lireRekordbox(texte) {
   }
 
   let numero = 0
+  let sansMorceaux = 0
   function lireNoeud(noeud) {
     const nom = couper(noeud.getAttribute('Name'), 200)
     if (noeud.getAttribute('Type') === '0') {
@@ -93,7 +97,10 @@ export function lireRekordbox(texte) {
       if (!morceau || morceaux.has(morceau.id) || morceaux.size >= MORCEAUX_MAX) ignores += 1
       else morceaux.set(morceau.id, morceau)
     }
-    if (morceaux.size === 0) return null
+    if (morceaux.size === 0) {
+      if (ignores > 0) sansMorceaux += 1
+      return null
+    }
     return { type: 'playlist', id: `p${numero++}`, nom: nom.slice(0, 60).trim() || 'rekordbox', morceaux: [...morceaux.values()], ignores }
   }
 
@@ -104,8 +111,8 @@ export function lireRekordbox(texte) {
     if (!noeud) return []
     return noeud.type === 'dossier' ? noeud.enfants : [noeud]
   })
-  if (arbre.length === 0) throw new Error('importer.erreurs.vide')
-  return arbre
+  if (arbre.length === 0) throw new Error(sansMorceaux > 0 ? 'importer.erreurs.collectionAbsente' : 'importer.erreurs.vide')
+  return { arbre, sansMorceaux }
 }
 
 export async function lireFichierRekordbox(fichier) {

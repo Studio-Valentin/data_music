@@ -410,7 +410,10 @@
       "format": "This file is not a rekordbox XML export.",
       "vide": "This file contains no playlist with tracks.",
       "poids": "File too large: 100 MB maximum.",
-      "lecture": "This file cannot be read."
-    }
+      "lecture": "This file cannot be read.",
+      "collectionAbsente": "This file's playlists point to tracks missing from its collection. In rekordbox, use File › Export Collection in xml format."
+    },
+    "sansMorceaux_one": "{{count}} playlist is not shown: its tracks are not in this file's collection. In rekordbox, use File › Export Collection in xml format to export everything.",
+    "sansMorceaux_other": "{{count}} playlists are not shown: their tracks are not in this file's collection. In rekordbox, use File › Export Collection in xml format to export everything."
   }
 }
