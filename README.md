@@ -60,13 +60,14 @@ Pour repartir de zéro : vider le stockage du site dans les outils de développe
 | Accueil (`/`) et connexion (`/connexion`) | ✅ | ✅ |
 | Fiches disque / artiste / label | ❌ → redirigé vers la connexion | ✅ |
 | `/collection`, `/wantlist`, `/playlists`, `/profil` | ❌ → redirigé vers la connexion | ✅ |
+| `/u/:username` (profil d'un membre) | ✅ si le profil est public (lecture seule) | ✅ si le profil est public, si c'est le mien, ou si je suis un abonné accepté ; sinon « Ce profil est privé 🔒 » et « Demander à s'abonner » |
 | `/playlist/:id` | ✅ seulement si la playlist **et** le profil de son auteur sont publics (lecture seule) | ✅ les siennes, et les publiques des autres |
 | `/bienvenue` (choix du username) | ❌ | ✅ une seule fois, après l'inscription : obligatoire avant toute autre page |
 | En-tête | bouton **Connexion** | liens **Collection · Wantlist · Playlists** + bouton **Mon profil** (avec la photo) |
 
 La protection est dans [src/App.jsx](src/App.jsx) (toutes les routes sous `<RouteProtegee />`) ; le menu est dans [src/components/Header.jsx](src/components/Header.jsx).
 
-## Fonctionnalités disponibles (étapes 1 à 5A de la feuille de route)
+## Fonctionnalités disponibles (étapes 1 à 6 de la feuille de route)
 
 | Fonction | Où |
 |---|---|
@@ -76,6 +77,7 @@ La protection est dans [src/App.jsx](src/App.jsx) (toutes les routes sous `<Rout
 | Playlists : créer, renommer, ajouter / retirer / réordonner des morceaux (glisser-déposer à la souris, au doigt avec la poignée ⠿, ou au clavier), filtrer pour écouter une sélection sur mesure, public / privé, partager, supprimer | `/playlists`, `/playlist/:id` |
 | Mini-lecteur YouTube intégré (la vidéo est un carré de 200 × 200 px, le minimum autorisé par YouTube) : continue pendant la navigation, file d'attente, « Proposer une vidéo » si aucune n'est trouvée | En bas de l'écran, centré |
 | Import rekordbox (XML lu dans le navigateur) : arborescence, aperçu, vinyles retrouvés ; BPM et tonalité (Camelot) affichés, filtrés, triés et modifiables | `/playlists/importer`, `/playlist/:id` |
+| Social : recherche de membres (membres connectés), profils `/u/username`, abonnements (demande à accepter si le profil est privé), abonnés et abonnements, playlists suivies (« Indisponible » si l'auteur la repasse en privé), copie des morceaux d'une autre playlist | Barre de recherche, `/u/:username`, `/profil`, `/playlists` |
 | Fiches artiste et label avec discographie | `/artiste/:id`, `/label/:id` |
 | Connexion, inscription, mot de passe oublié, connexion via Google/Apple/Microsoft | `/connexion` |
 | Choix du username après l'inscription (vérifié en direct), ou « Passer » → `username01`, `username02`… | `/bienvenue` |
@@ -86,7 +88,7 @@ La page Sales et les prix ont été **retirés** (abandonnés dans le nouveau br
 
 **Écoute en mode démo :** 16 disques sur 31 ont des vidéos YouTube (champ `videos`, comme dans l'API Discogs, identifiants vérifiés). Pour les autres morceaux, le lecteur affiche « Pas d'écoute disponible » et propose de coller un lien YouTube. La recherche automatique sur YouTube (dernier recours) demandera un serveur et une clé d'API : elle est prévue mais désactivée.
 
-À venir (voir la feuille de route du [document de concept](02_Concept_Etat_de_l_art.md#8-feuille-de-route)) : import de playlists YouTube et BPM en ligne (étape 5B), volet social et profils publics `/u/:username` (étape 6), import Discogs (étape 7).
+À venir (voir la feuille de route du [document de concept](02_Concept_Etat_de_l_art.md#8-feuille-de-route)) : import de playlists YouTube et BPM en ligne (étape 5B), import Discogs (étape 7).
 
 ## Organisation des fichiers
 
@@ -131,10 +133,11 @@ src/
 ├── pages/                   Une page = une route
 │   ├── Recherche.jsx · FicheDisque.jsx · FicheArtiste.jsx · FicheLabel.jsx
 │   ├── Connexion.jsx · Bienvenue.jsx (username) · MaListe.jsx (collection / wantlist) · Profil.jsx
-│   └── Playlists.jsx (mes playlists) · Playlist.jsx (une playlist) · Importer.jsx (rekordbox)
+│   ├── Playlists.jsx (mes playlists) · Playlist.jsx (une playlist) · Importer.jsx (rekordbox)
+│   └── ProfilPublic.jsx (profil d'un membre, /u/:username)
 ├── services/                ⚡ Seul endroit qui sait d'où viennent les données
 │   ├── mode.js              Démo ou API ?
-│   ├── auth.js · listes.js · playlists.js · ecoute.js   Aiguillages vers l'un ou l'autre
+│   ├── auth.js · listes.js · playlists.js · ecoute.js · social.js   Aiguillages vers l'un ou l'autre
 │   ├── demo/                Version démo : tout est dans le navigateur
 │   ├── api/                 Version serveur (client.js = les appels à /api)
 │   ├── catalogue.js         Disques, artistes, labels

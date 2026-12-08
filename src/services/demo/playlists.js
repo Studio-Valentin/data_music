@@ -23,10 +23,14 @@ import { lire, ecrire, attendre } from '../../utils/stockage'
 import { morceauDepuisPiste } from '../../utils/morceaux'
 import catalogue from '../../data/demo/releases.json'
 import { profilPublicDe } from './comptes'
+import { estSuivie, statutAbonnement } from './social'
 
 const CLE = 'playlists'
 const NOM_MAX = 60
 
+export function toutesLesPlaylists() {
+  return toutes()
+}
 function toutes() {
   return lire(CLE, [])
 }
@@ -70,15 +74,17 @@ export async function getMesPlaylists(userId) {
 // Une playlist, si la personne a le droit de la voir :
 // - son propriétaire, toujours ;
 // - n'importe qui (même sans compte) si la playlist ET le profil de son
-//   propriétaire sont publics (lien partagé, lecture seule).
+//   propriétaire sont publics (lien partagé, lecture seule) ;
+// - un abonné accepté, si la playlist est publique et le profil privé.
 // Renvoie aussi "auteur" : son username et sa photo (jamais son e-mail).
 export async function getPlaylist(playlistId, userId) {
   await attendre(120)
   const playlist = toutes().find((p) => p.id === playlistId)
   if (!playlist) return null
   const auteur = profilPublicDe(playlist.proprietaireId)
-  const visible = playlist.proprietaireId === userId || (playlist.estPublique && auteur?.estPublic)
-  return visible ? { ...playlist, auteur } : null
+  const abonne = statutAbonnement(userId, playlist.proprietaireId) === 'accepte'
+  const visible = playlist.proprietaireId === userId || (playlist.estPublique && (auteur?.estPublic || abonne))
+  return visible ? { ...playlist, auteur, suivie: estSuivie(userId, playlistId) } : null
 }
 
 // ---------- Création, modification, suppression ----------
@@ -205,4 +211,34 @@ export function initialiserPlaylistsDemo(userId, { forcer = false } = {}) {
     ]),
   ])
   ecrire('playlistsDemoPretes', true)
+}
+
+// Playlists des deux membres fictifs (voir demo/social.js).
+export function ajouterPlaylistsMembresDemo() {
+  const morceau = (disqueId, position) => {
+    const disque = catalogue.find((d) => d.id === disqueId)
+    return morceauDepuisPiste(disque, disque.tracklist.find((p) => p.position === position))
+  }
+  const date = maintenant()
+  const exemple = (id, proprietaireId, nom, estPublique, morceaux) => ({
+    id,
+    proprietaireId,
+    nom,
+    estPublique,
+    origine: 'creee',
+    creeLe: date,
+    modifieLe: date,
+    morceaux: morceaux.map((m) => ({ ...m, ajouteLe: date })),
+  })
+  enregistrer([
+    ...toutes().filter((p) => !p.proprietaireId.startsWith('membre-')),
+    exemple('pl-lou-trip-hop', 'membre-lou', 'Trip-hop du soir', true, [
+      morceau('massive-attack-mezzanine', 'A3'),
+      morceau('portishead-dummy', 'B5'),
+      morceau('dj-shadow-endtroducing', 'D1'),
+    ]),
+    exemple('pl-lou-house', 'membre-lou', 'House 97', true, [morceau('daft-punk-homework', 'B3')]),
+    exemple('pl-max-jazz', 'membre-max', 'Jazz modal', true, [morceau('miles-davis-kind-of-blue', 'A1'), morceau('marvin-gaye-whats-going-on', 'A1')]),
+    exemple('pl-max-secret', 'membre-max', 'Brouillon', false, [morceau('fela-kuti-zombie', 'A')]),
+  ])
 }

@@ -12,6 +12,7 @@ import comptes from './routes/comptes.js'
 import listes from './routes/listes.js'
 import playlists from './routes/playlists.js'
 import videos from './routes/videos.js'
+import social from './routes/social.js'
 
 export async function creerApp({ config, base, journal = true }) {
   const app = Fastify({
@@ -81,7 +82,7 @@ export async function creerApp({ config, base, journal = true }) {
   })
 
   const outils = { config, base, securite, photos }
-  for (const routes of [comptes, listes, playlists, videos]) {
+  for (const routes of [comptes, listes, playlists, videos, social]) {
     await app.register(routes, { prefix: config.prefixe, ...outils })
   }
 

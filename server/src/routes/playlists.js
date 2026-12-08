@@ -8,6 +8,7 @@ import { randomUUID } from 'node:crypto'
 import * as v from '../validation.js'
 import { introuvable, requeteInvalide } from '../erreurs.js'
 import { peutModifierPlaylist, peutVoirPlaylist, peutVoirProfil } from '../regles/visibilite.js'
+import { statutAbonnement } from './social.js'
 
 const MAX_PLAYLISTS = 500
 const MAX_MORCEAUX = 2000
@@ -92,10 +93,12 @@ export default async function playlists(app, { config, base, securite }) {
     const id = v.uuid(requete.params.id)
     const ligne = id && (await base('playlists').where({ id }).first())
     const auteur = ligne && (await base('utilisateurs').where({ id: ligne.proprietaire_id }).first('id', 'username', 'photo', 'est_public'))
-    if (!ligne || !peutVoirPlaylist(ligne, auteur, lecteurId)) throw absente()
-    const photo = auteur.photo && peutVoirProfil(auteur, lecteurId) ? `${config.prefixe}/photos/${auteur.photo}` : null
+    const abonne = ligne ? (await statutAbonnement(base, lecteurId, ligne.proprietaire_id)) === 'accepte' : false
+    if (!ligne || !peutVoirPlaylist(ligne, auteur, lecteurId, abonne)) throw absente()
+    const photo = auteur.photo && peutVoirProfil(auteur, lecteurId, abonne) ? `${config.prefixe}/photos/${auteur.photo}` : null
+    const suivie = Boolean(lecteurId && (await base('playlists_suivies').where({ utilisateur_id: lecteurId, playlist_id: id }).first('playlist_id')))
     // De l'auteur, on ne montre que le username et la photo (jamais l'e-mail).
-    return { ...(await lire(id)), auteur: { username: auteur.username, photo } }
+    return { ...(await lire(id)), auteur: { username: auteur.username, photo }, suivie }
   })
 
   // ---------- Création, modification, suppression ----------

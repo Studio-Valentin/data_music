@@ -9,6 +9,7 @@ import { lire, ecrire, supprimer, attendre } from '../../utils/stockage'
 import { initialiserListesDemo, supprimerListes } from './listes'
 import { initialiserPlaylistsDemo, supprimerPlaylists } from './playlists'
 import { CLE_COMPTES, lireComptes } from './comptes'
+import { accepterDemandesEnAttente, initialiserSocialDemo, supprimerSocial } from './social'
 import { COMPTE_DEMO, normaliserUsername, verifierRegles } from '../usernames'
 
 const CLE_SESSION = 'session'
@@ -104,7 +105,9 @@ export async function modifierProfil(changements) {
   const autorises = {}
   if ('photo' in changements) autorises.photo = changements.photo
   if ('estPublic' in changements) autorises.estPublic = Boolean(changements.estPublic)
-  return modifierCompteCourant(autorises)
+  const compte = modifierCompteCourant(autorises)
+  if (autorises.estPublic) accepterDemandesEnAttente(compte.id)
+  return compte
 }
 
 // Version "publique" d'un compte : sans l'empreinte du mot de passe.
@@ -128,6 +131,7 @@ function initialiserDemo() {
         ecrire(CLE_COMPTES, comptes)
       }
       initialiserPlaylistsDemo(existant.id) // ajoutées une seule fois
+      initialiserSocialDemo(existant.id)
       return
     }
     const compte = {
@@ -143,6 +147,7 @@ function initialiserDemo() {
     ecrire(CLE_COMPTES, [...comptes, compte])
     initialiserListesDemo(compte.id)
     initialiserPlaylistsDemo(compte.id, { forcer: true })
+    initialiserSocialDemo(compte.id)
   })()
   return demoPrete
 }
@@ -243,5 +248,6 @@ export async function supprimerCompte() {
   ecrire(CLE_COMPTES, lireComptes().filter((c) => c.id !== idSession))
   supprimerListes(idSession)
   supprimerPlaylists(idSession)
+  supprimerSocial(idSession)
   supprimer(CLE_SESSION)
 }

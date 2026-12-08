@@ -14,6 +14,10 @@ import { useLecteur } from '../context/LecteurContext'
 import useApparition from '../animations/useApparition'
 import CouverturePlaylist from '../components/CouverturePlaylist'
 import Chargement from '../components/Chargement'
+import { useAuth } from '../context/AuthContext'
+import { getPlaylistsSuivies, nePlusSuivrePlaylist } from '../services/social'
+import useChargement from '../hooks/useChargement'
+import { signalerErreur } from '../utils/signaler'
 
 export default function Playlists() {
   const { t } = useTranslation()
@@ -22,7 +26,18 @@ export default function Playlists() {
   const lecteur = useLecteur()
   const [nom, setNom] = useState(null) // null = formulaire fermé
   const [erreur, setErreur] = useState('')
-  const conteneur = useApparition([chargement, playlists.length])
+  const { utilisateur } = useAuth()
+  const [version, setVersion] = useState(0)
+  const { donnees: suivies } = useChargement(() => getPlaylistsSuivies(), [utilisateur?.id, version])
+  const conteneur = useApparition([chargement, playlists.length, Boolean(suivies)])
+  async function arreter(id) {
+    try {
+      await nePlusSuivrePlaylist(id)
+    } catch (e) {
+      signalerErreur(e.message)
+    }
+    setVersion((v) => v + 1)
+  }
 
   async function creerPlaylist(e) {
     e.preventDefault()
@@ -104,6 +119,52 @@ export default function Playlists() {
             </li>
           ))}
         </ul>
+      )}
+
+      {/* Playlists d'autres membres que je suis (lecture seule, synchronisées) */}
+      {suivies?.length > 0 && (
+        <>
+          <h2 data-anim className="playlists__suivies">
+            {t('social.suivies.titre')} <span className="badge">{suivies.length}</span>
+          </h2>
+          <ul className="grille-playlists">
+            {suivies.map((p) => (
+              <li key={p.id} data-anim className="carte-playlist">
+                {p.disponible ? (
+                  <>
+                    <div className="carte-playlist__visuel">
+                      <CouverturePlaylist playlist={p} />
+                      {p.morceaux.length > 0 && (
+                        <button type="button" className="carte-playlist__jouer" onClick={() => lecteur.lire(p.morceaux)} aria-label={t('lecteur.ecouterTitre', { titre: p.nom })}>
+                          ▶
+                        </button>
+                      )}
+                    </div>
+                    <Link to={`/playlist/${p.id}`} className="carte-playlist__nom">
+                      {p.nom}
+                    </Link>
+                    <p className="carte__meta">
+                      <Link to={`/u/${p.auteur.username}`}>@{p.auteur.username}</Link> · {t('playlists.nbMorceaux', { count: p.morceaux.length })}
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <span className="couverture couverture--moyenne carte-playlist__indisponible" aria-hidden="true">
+                      🔒
+                    </span>
+                    <p className="carte-playlist__nom">{t('social.suivies.indisponible')}</p>
+                    <p className="carte__meta">
+                      @{p.auteur.username} · {t('social.suivies.indisponibleTexte')}
+                    </p>
+                    <button type="button" className="btn btn--petit" onClick={() => arreter(p.id)}>
+                      {t('social.nePlusSuivre')}
+                    </button>
+                  </>
+                )}
+              </li>
+            ))}
+          </ul>
+        </>
       )}
     </section>
   )

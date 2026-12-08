@@ -18,15 +18,19 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { gsap, useGSAP } from '../animations/gsapSetup'
 import Vignette from './Vignette.jsx'
 import { suggestions as chercherSuggestions } from '../services/catalogue'
+import { chercherMembres } from '../services/social'
+import { useAuth } from '../context/AuthContext'
 
 // Adresse de la fiche correspondant à chaque type de suggestion.
-const CHEMINS = { disque: '/disque/', artiste: '/artiste/', label: '/label/' }
+const CHEMINS = { disque: '/disque/', artiste: '/artiste/', label: '/label/', membre: '/u/' }
+const MEMBRES_MAX = 3 // membres proposés en plus des disques, artistes et labels
 
 export default function BarreRecherche() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const idListe = useId()
+  const { estConnecte } = useAuth()
 
   const [texte, setTexte] = useState(params.get('q') ?? '')
   const [resultats, setResultats] = useState([])
@@ -51,9 +55,11 @@ export default function BarreRecherche() {
     if (!assezLong) return
     let annule = false
     const minuteur = setTimeout(async () => {
-      const r = await chercherSuggestions(texte)
+      // Les membres : seulement pour les membres connectés (pas d'annuaire public)
+      const [r, membres] = await Promise.all([chercherSuggestions(texte), estConnecte ? chercherMembres(texte).catch(() => []) : []])
+      const versSuggestion = (m) => ({ type: 'membre', id: m.username, libelle: m.username, estPublic: m.estPublic, photo: m.photo })
       if (!annule) {
-        setResultats(r)
+        setResultats([...r, ...membres.slice(0, MEMBRES_MAX).map(versSuggestion)])
         setActif(-1)
       }
     }, 200)
@@ -61,7 +67,7 @@ export default function BarreRecherche() {
       annule = true
       clearTimeout(minuteur)
     }
-  }, [texte, assezLong])
+  }, [texte, assezLong, estConnecte])
 
   const visible = ouvert && assezLong && resultats.length > 0
 
@@ -160,10 +166,23 @@ export default function BarreRecherche() {
               // onMouseDown (et non onClick) : se déclenche avant le "blur" du champ
               onMouseDown={() => allerA(s)}
             >
-              {/* Pochette et label : visuel carré. Artiste : visuel rond. */}
-              <Vignette id={s.id} texte={s.libelle} forme={s.type === 'artiste' ? 'rond' : 'carre'} />
-              <span className="suggestion__textes">
-                {s.type === 'disque' ? (
+              {/* Pochette et label : visuel carré. Artiste et membre : visuel rond. */}
+              {s.photo ? (
+                <img className="vignette vignette--rond" src={s.photo} alt="" />
+              ) : (
+                <Vignette id={s.id} texte={s.libelle} forme={s.type === 'artiste' || s.type === 'membre' ? 'rond' : 'carre'} />
+              )}
+              <span className={`suggestion__textes ${s.type === 'membre' && !s.estPublic ? 'suggestion__textes--prive' : ''}`}>
+                {s.type === 'membre' ? (
+                  <>
+                    {/* La mention « Privé » est du texte : les lecteurs d'écran l'annoncent */}
+                    <span className="suggestion__sous-titre">
+                      {t('recherche.types.membre')}
+                      {!s.estPublic && ` · ${t('social.prive')} 🔒`}
+                    </span>
+                    <span className="suggestion__titre">@{s.libelle}</span>
+                  </>
+                ) : s.type === 'disque' ? (
                   <>
                     <span className="suggestion__titre">{s.libelle}</span>
                     <span className="suggestion__sous-titre">{s.artiste}</span>
