@@ -410,7 +410,10 @@
       "format": "Ce fichier n'est pas un export XML de rekordbox.",
       "vide": "Ce fichier ne contient aucune playlist avec des morceaux.",
       "poids": "Fichier trop lourd : 100 Mo maximum.",
-      "lecture": "Impossible de lire ce fichier."
-    }
+      "lecture": "Impossible de lire ce fichier.",
+      "collectionAbsente": "Les playlists de ce fichier renvoient à des morceaux absents de sa collection. Dans rekordbox, utilisez Fichier › Exporter la collection au format XML."
+    },
+    "sansMorceaux_one": "{{count}} playlist n'apparaît pas : ses morceaux ne sont pas dans la collection de ce fichier. Dans rekordbox, utilisez Fichier › Exporter la collection au format XML pour tout exporter.",
+    "sansMorceaux_other": "{{count}} playlists n'apparaissent pas : leurs morceaux ne sont pas dans la collection de ce fichier. Dans rekordbox, utilisez Fichier › Exporter la collection au format XML pour tout exporter."
   }
 }

@@ -51,6 +51,7 @@ export default function Importer() {
   const { creer } = usePlaylists()
   const [etape, setEtape] = useState('fichier')
   const [arbre, setArbre] = useState([])
+  const [sansMorceaux, setSansMorceaux] = useState(0) // playlists écartées (morceaux absents du fichier)
   const [choisies, setChoisies] = useState(new Set()) // identifiants des playlists cochées
   const [apercu, setApercu] = useState([]) // [{ …playlist, lignes: [{ morceau, vinyle, garder, relier }] }]
   const [erreur, setErreur] = useState('')
@@ -65,8 +66,9 @@ export default function Importer() {
     setErreur('')
     setEnCours(true)
     try {
-      const lu = await lireFichierRekordbox(fichier)
+      const { arbre: lu, sansMorceaux: ecartees } = await lireFichierRekordbox(fichier)
       setArbre(lu)
+      setSansMorceaux(ecartees)
       const toutes = playlistsDe(lu)
       setChoisies(new Set(toutes.length === 1 ? [toutes[0].id] : []))
       setEtape('choix')
@@ -200,6 +202,11 @@ export default function Importer() {
 
       {etape === 'choix' && (
         <>
+          {sansMorceaux > 0 && (
+            <p data-anim className="message" role="status">
+              {t('importer.sansMorceaux', { count: sansMorceaux })}
+            </p>
+          )}
           <ul className="import-arbre" data-anim>
             {arbre.map((n, i) => (
               <Branche key={i} noeud={n} choisies={choisies} basculer={basculer} />
