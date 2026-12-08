@@ -35,3 +35,7 @@ ACCES_COLLABORATEUR.md
 
 # Outils locaux (base MySQL de développement, voir server/)
 .local/
+
+# Exports rekordbox personnels (ils contiennent les chemins des fichiers audio)
+/*.xml
+*rekordbox*.xml
