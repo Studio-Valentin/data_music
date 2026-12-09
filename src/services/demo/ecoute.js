@@ -42,7 +42,7 @@ export async function trouverVideo(morceau) {
   const enCache = lireCache()[morceau.id]
   if (enCache) return { ...enCache, depuisCache: true }
   if (morceau.videoId) return memoriser(morceau.id, morceau.videoId, 'import')
-  const discogs = chercherDansDiscogs(morceau)
+  const discogs = await chercherDansDiscogs(morceau)
   if (discogs) return memoriser(morceau.id, discogs, 'discogs')
   const recherche = await rechercherSurYouTube(morceau)
   if (recherche) return memoriser(morceau.id, recherche, 'recherche')

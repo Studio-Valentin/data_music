@@ -69,6 +69,8 @@ export function ListesProvider({ children }) {
     retirer: (liste, id) => executer(() => listes.retirer(userId, liste, id)),
     noter: (id, note) => executer(() => listes.noter(userId, id, note)),
     deplacerVersCollection: (id) => executer(() => listes.deplacerVersCollection(userId, id)),
+    // Après un import Discogs (fait par le serveur) : relire les listes
+    recharger: () => executer(() => listes.getListes(userId)),
   }
 
   return <ListesContext.Provider value={valeur}>{children}</ListesContext.Provider>

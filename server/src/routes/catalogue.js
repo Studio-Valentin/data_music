@@ -1,0 +1,166 @@
+// =============================================================
+// catalogue.js — Le catalogue Discogs, et l'import d'une collection Discogs.
+//
+// Lecture (ouverte à tous, même aux visiteurs) :
+//   GET /catalogue/etat                  → { discogs: true | false }
+//   GET /catalogue/recherche?q=          → disques (vinyles)
+//   GET /catalogue/suggestions?q=        → artistes, labels, disques
+//   GET /catalogue/disques/:id           → fiche complète
+//   GET /catalogue/resumes?ids=1,2,3     → résumés (collections, playlists)
+//   GET /catalogue/artistes/:id (+ /disques), /catalogue/labels/:id (+ /disques)
+//
+// Import (membres) : la collection et / ou la wantlist PUBLIQUES d'un compte
+// Discogs. Une grosse collection demande plusieurs dizaines de pages à
+// Discogs : l'import tourne en arrière-plan, et le site suit son avancement.
+//   POST /discogs/import   { utilisateur: 'pseudo-discogs', listes: ['collection', 'wantlist'] }
+//   GET  /discogs/import   → { etat: 'en_cours' | 'fini' | 'erreur', … }
+// =============================================================
+import { ErreurApi, introuvable, requeteInvalide } from '../erreurs.js'
+import { lireListes } from './listes.js'
+
+const MAX_PAR_LISTE = 20000 // comme pour un ajout à la main (voir listes.js)
+const PAGES_MAX = 50 // 50 pages de 100 : 5 000 disques par liste et par import
+const LISTES = ['collection', 'wantlist']
+
+const idDiscogs = (valeur) => {
+  if (typeof valeur !== 'string' || !/^\d{1,12}$/.test(valeur)) throw introuvable()
+  return valeur
+}
+const recherche = (valeur) => {
+  const q = String(valeur ?? '').trim().replace(/\s+/g, ' ')
+  if (q.length > 100) throw requeteInvalide()
+  return q
+}
+
+export default async function catalogue(app, { base, catalogue: cat, securite }) {
+  // Les fiches publiques peuvent rester un peu en cache dans le navigateur
+  const publique = (reponse, secondes = 300) => reponse.header('cache-control', `public, max-age=${secondes}`)
+  const verifierActif = () => {
+    if (!cat.actif) throw new ErreurApi(503, 'catalogue.erreurs.indisponible')
+  }
+
+  app.get('/catalogue/etat', async () => ({ discogs: cat.actif }))
+
+  app.get('/catalogue/recherche', async (requete, reponse) => {
+    verifierActif()
+    const q = recherche(requete.query.q)
+    if (q.length < 2) return []
+    publique(reponse)
+    return cat.recherche(q)
+  })
+
+  app.get('/catalogue/suggestions', async (requete, reponse) => {
+    verifierActif()
+    const q = recherche(requete.query.q)
+    if (q.length < 2) return []
+    publique(reponse)
+    return cat.suggestions(q)
+  })
+
+  app.get('/catalogue/disques/:id', async (requete, reponse) => {
+    verifierActif()
+    const disque = await cat.disque(idDiscogs(requete.params.id))
+    if (!disque) throw introuvable('disque.introuvable')
+    publique(reponse)
+    return disque
+  })
+
+  app.get('/catalogue/resumes', async (requete) => {
+    verifierActif()
+    const ids = [...new Set(String(requete.query.ids ?? '').split(',').filter(Boolean))]
+    if (ids.length > 500 || ids.some((id) => !/^\d{1,12}$/.test(id))) throw requeteInvalide()
+    return ids.length ? cat.resumes(ids) : []
+  })
+
+  for (const [type, chemin] of [['artiste', 'artistes'], ['label', 'labels']]) {
+    app.get(`/catalogue/${chemin}/:id`, async (requete, reponse) => {
+      verifierActif()
+      const fiche = await cat.entite(type, idDiscogs(requete.params.id))
+      if (!fiche) throw introuvable(`${type}.introuvable`)
+      publique(reponse)
+      return fiche
+    })
+    app.get(`/catalogue/${chemin}/:id/disques`, async (requete, reponse) => {
+      verifierActif()
+      const disques = await cat.discographie(type, idDiscogs(requete.params.id))
+      if (!disques) throw introuvable(`${type}.introuvable`)
+      publique(reponse)
+      return disques
+    })
+  }
+
+  // ---------- Import d'une collection Discogs ----------
+  // Un import à la fois par membre ; l'état est gardé en mémoire (il n'a
+  // d'intérêt que pendant quelques minutes).
+  const imports = new Map() // utilisateurId → état
+
+  async function importer(utilisateurId, pseudo, listes, etat) {
+    for (const liste of listes) {
+      const chemin = liste === 'collection' ? `/users/${pseudo}/collection/folders/0/releases` : `/users/${pseudo}/wants`
+      const bilan = { trouves: 0, ajoutes: 0 }
+      etat.bilan[liste] = bilan
+      for (let page = 1; page <= PAGES_MAX; page++) {
+        const r = await cat.client.obtenir(chemin, { page, per_page: 100 }, { attenteMax: Infinity })
+        if (!r) throw new ErreurApi(404, 'discogs.erreurs.utilisateur')
+        const elements = (liste === 'collection' ? r.releases : r.wants) ?? []
+        const resumes = elements.filter((e) => e.basic_information?.id).map((e) => ({ resume: cat.versResume(e.basic_information), note: e.rating }))
+        await cat.memoriserResumes(resumes.map((x) => x.resume))
+        bilan.trouves += resumes.length
+        bilan.ajoutes += await ajouterAuxListes(utilisateurId, liste, resumes)
+        etat.pages++
+        if (page >= (r.pagination?.pages ?? 1)) break
+      }
+    }
+  }
+
+  // Ajoute sans doublon ; garde une note déjà donnée dans Moodio.
+  async function ajouterAuxListes(utilisateur_id, liste, resumes) {
+    if (!resumes.length) return 0
+    return base.transaction(async (t) => {
+      const { total } = await t('listes_disques').where({ utilisateur_id, liste }).count({ total: '*' }).first()
+      const presents = new Set(
+        (await t('listes_disques').where({ utilisateur_id, liste }).whereIn('disque_id', resumes.map((x) => x.resume.id)).select('disque_id')).map((l) => l.disque_id),
+      )
+      const nouveaux = resumes.filter((x) => !presents.has(x.resume.id)).slice(0, Math.max(0, MAX_PAR_LISTE - total))
+      const maintenant = new Date()
+      const lignes = [...new Map(nouveaux.map((x) => [x.resume.id, x])).values()].map((x) => ({
+        utilisateur_id,
+        liste,
+        disque_id: x.resume.id,
+        note: liste === 'collection' && x.note >= 1 && x.note <= 5 ? x.note : null,
+        ajoute_le: maintenant,
+      }))
+      if (lignes.length) await t('listes_disques').insert(lignes).onConflict().ignore()
+      return lignes.length
+    })
+  }
+
+  app.post('/discogs/import', { preHandler: securite.exigerMembre }, async (requete, reponse) => {
+    verifierActif()
+    const id = requete.utilisateur.id
+    // Pseudo Discogs : lettres, chiffres, point, tiret, tiret bas
+    const pseudo = String(requete.body?.utilisateur ?? '').trim()
+    if (!/^[A-Za-z0-9._-]{1,64}$/.test(pseudo)) throw requeteInvalide('discogs.erreurs.pseudo')
+    const listes = requete.body?.listes
+    if (!Array.isArray(listes) || !listes.length || listes.some((l) => !LISTES.includes(l))) throw requeteInvalide()
+    if (imports.get(id)?.etat === 'en_cours') throw new ErreurApi(409, 'discogs.erreurs.enCours')
+
+    const etat = { etat: 'en_cours', pseudo, pages: 0, bilan: {}, debut: Date.now() }
+    imports.set(id, etat)
+    importer(id, pseudo, [...new Set(listes)], etat)
+      .then(() => Object.assign(etat, { etat: 'fini' }))
+      .catch((e) => {
+        Object.assign(etat, { etat: 'erreur', erreur: e instanceof ErreurApi ? e.code : 'erreurs.serveur' })
+        if (!(e instanceof ErreurApi)) requete.log.error({ genre: e.code ?? e.name }, 'import Discogs')
+      })
+    reponse.code(202)
+    return etat
+  })
+
+  app.get('/discogs/import', { preHandler: securite.exigerMembre }, async (requete) => {
+    const etat = imports.get(requete.utilisateur.id)
+    if (!etat) return { etat: 'aucun' }
+    // Fini : on joint les listes à jour, pour que le site les affiche tout de suite
+    return etat.etat === 'fini' ? { ...etat, listes: await lireListes(base, requete.utilisateur.id) } : etat
+  })
+}

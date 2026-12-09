@@ -39,8 +39,8 @@ export default function FicheEntite({ type, id, chargerEntite, chargerDisques })
   if (chargement) return <Chargement />
   if (!entite) return <p className="etat-vide">{t(`${type}.introuvable`)}</p>
 
-  // La description existe en français et en anglais dans les données de démo.
-  const description = entite.profile[i18n.language] ?? entite.profile.fr
+  // Démo : description en français et en anglais. Discogs : un seul texte, en anglais.
+  const description = typeof entite.profile === 'string' ? entite.profile : (entite.profile?.[i18n.language] ?? entite.profile?.fr)
 
   return (
     <section ref={conteneur} className="page">
@@ -49,9 +49,18 @@ export default function FicheEntite({ type, id, chargerEntite, chargerDisques })
           {t(`${type}.type`)}
         </span>
         <h1 data-anim>{entite.name}</h1>
-        <p data-anim className="page__intro">
-          {description}
-        </p>
+        {description && (
+          <p data-anim className="page__intro entite__description">
+            {description}
+          </p>
+        )}
+        {entite.discogs && (
+          <p data-anim className="note-bas">
+            <a href={entite.discogs} target="_blank" rel="noreferrer">
+              {t('catalogue.voirSurDiscogs')} ↗
+            </a>
+          </p>
+        )}
       </header>
 
       <h2 data-anim>

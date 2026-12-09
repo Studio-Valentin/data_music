@@ -238,7 +238,8 @@
   "pied": {
     "demo": "Prototype — catalogue et comptes sont des données de démonstration.",
     "discogs": "Avec l'API Discogs, la mention « Data provided by Discogs » sera affichée ici.",
-    "api": "Prototype — le catalogue est une sélection de démonstration."
+    "api": "Prototype — le catalogue est une sélection de démonstration.",
+    "discogsNote": "Le catalogue et les pochettes viennent de Discogs, la base de données musicale collaborative."
   },
   "username": {
     "libelle": "Nom d'utilisateur",
@@ -486,6 +487,35 @@
       "soiMeme": "Impossible de s'abonner à soi-même.",
       "prive": "Ce profil est privé.",
       "demande": "Cette demande n'existe plus."
+    }
+  },
+  "catalogue": {
+    "voirSurDiscogs": "Voir sur Discogs",
+    "erreurs": {
+      "indisponible": "Le catalogue Discogs ne répond pas pour le moment. Réessayez dans un instant.",
+      "occupe": "Beaucoup de recherches en ce moment : réessayez dans une minute."
+    }
+  },
+  "discogs": {
+    "indisponible": "L'import Discogs n'est pas disponible pour le moment.",
+    "pseudo": "Votre nom d'utilisateur Discogs",
+    "quoi": "Listes à importer",
+    "public": "Seules les listes PUBLIQUES peuvent être lues (sur Discogs : Paramètres › Confidentialité). Les disques déjà présents ne sont pas ajoutés deux fois ; vos notes Discogs sont reprises.",
+    "importer": "Importer",
+    "enCours_one": "Import en cours… ({{count}} page lue)",
+    "enCours_other": "Import en cours… ({{count}} pages lues)",
+    "bilan": {
+      "collection_one": "Collection : {{count}} disque ajouté (sur {{trouves}} dans Discogs).",
+      "collection_other": "Collection : {{count}} disques ajoutés (sur {{trouves}} dans Discogs).",
+      "wantlist_one": "Wantlist : {{count}} disque ajouté (sur {{trouves}} dans Discogs).",
+      "wantlist_other": "Wantlist : {{count}} disques ajoutés (sur {{trouves}} dans Discogs)."
+    },
+    "erreurs": {
+      "pseudo": "Ce nom d'utilisateur Discogs n'est pas valide.",
+      "utilisateur": "Aucun compte Discogs ne porte ce nom.",
+      "prive": "Cette liste est privée sur Discogs. Rendez-la publique (Paramètres › Confidentialité), puis réessayez.",
+      "enCours": "Un import est déjà en cours.",
+      "demo": "L'import Discogs n'existe pas en mode démo."
     }
   }
 }

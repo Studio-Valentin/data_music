@@ -79,5 +79,32 @@ export function lireConfig(env = process.env) {
       connexionParCompte: nombre(env, 'LIMITE_CONNEXION_COMPTE', 8),
       fenetreMs: nombre(env, 'LIMITE_FENETRE_SECONDES', 900) * 1000, // 15 minutes
     },
+    discogs: lireDiscogs(env),
+  }
+}
+
+// Catalogue Discogs : FACULTATIF. Sans identifiants, le site garde le catalogue de démo.
+// Deux façons de s'identifier auprès de Discogs :
+//   - la clé et le secret de l'application Moodio (DISCOGS_CONSUMER_KEY + _SECRET),
+//     qui vont ensemble : un seul des deux est une erreur de saisie ;
+//   - ou un jeton personnel (DISCOGS_TOKEN).
+// DISCOGS_ENABLED=false coupe Discogs sans effacer les identifiants.
+function lireDiscogs(env) {
+  const cle = (env.DISCOGS_CONSUMER_KEY || '').trim()
+  const secret = (env.DISCOGS_CONSUMER_SECRET || '').trim()
+  const jeton = (env.DISCOGS_TOKEN || '').trim()
+  if (Boolean(cle) !== Boolean(secret)) throw new Error('DISCOGS_CONSUMER_KEY et DISCOGS_CONSUMER_SECRET vont ensemble')
+  const coupe = String(env.DISCOGS_ENABLED ?? '').trim().toLowerCase() === 'false'
+  return {
+    actif: Boolean(cle || jeton) && !coupe,
+    cle,
+    secret,
+    jeton,
+    // Adresse de l'API (les tests la remplacent par un faux Discogs local)
+    adresse: (env.DISCOGS_API_URL || 'https://api.discogs.com').replace(/\/$/, ''),
+    // Discogs demande un nom d'application, avec une adresse de contact
+    agent: (env.DISCOGS_USER_AGENT || '').trim() || `Moodio/1.0 +${env.PUBLIC_URL}`,
+    // Discogs : 60 demandes par minute avec une clé. On garde une marge.
+    parMinute: nombre(env, 'DISCOGS_PAR_MINUTE', 55),
   }
 }

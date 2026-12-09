@@ -20,7 +20,7 @@ export async function trouverVideo(morceau) {
     if (mienne?.videoId) return { videoId: mienne.videoId, source: 'utilisateur' }
   }
   if (morceau.videoId) return { videoId: morceau.videoId, source: 'import' }
-  const discogs = chercherDansDiscogs(morceau)
+  const discogs = await chercherDansDiscogs(morceau)
   return discogs ? { videoId: discogs, source: 'discogs' } : null
 }
 

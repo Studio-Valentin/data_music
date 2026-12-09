@@ -239,6 +239,8 @@ Sur la **Collection** comme sur la **Wantlist**, un bouton **« Importer depuis 
 3. La sélection est ajoutée à **la liste d'où l'import a été lancé**.
 4. Les doublons sont ignorés automatiquement.
 
+> **Réalisé (étape 7) :** je donne mon **nom d'utilisateur** Discogs et je coche Collection et / ou Wantlist. Tout est importé, sans doublon, avec mes notes Discogs (sauf si le disque a déjà une note dans Moodio). Pas d'écran de prévisualisation : une collection compte souvent des centaines de disques, et on retire facilement un disque ensuite. Seules les listes **publiques** sont lisibles (sinon, connexion OAuth Discogs : plus tard).
+
 ---
 
 ## 3. Parcours utilisateur et arborescence
@@ -607,7 +609,7 @@ Discogs ne fournit ni BPM ni tonalité. Plusieurs pistes existent, d'inégale qu
 | **4 bis** | **Mise en ligne et serveur** ([03_Mise_en_ligne_Serveur.md](03_Mise_en_ligne_Serveur.md)). Passe 1 : démo en ligne. Passe 2A : API Node.js, MySQL 8.4, vrais comptes sur invitation. Passe 2B : e-mails, Discogs, YouTube, Google | Passe 1 : ✅ en ligne sur `moodio.edwrd.fr`. Passe 2A : ✅ en ligne. Passe 2B : en attente des clés |
 | **5** | **5A** : import rekordbox XML, BPM et tonalité, filtres et tris, correction à la main, vinyles retrouvés. **5B** : import de playlist YouTube (clé d'API), BPM par Deezer / GetSongBPM | 5A : ✅ fait. 5B : à faire |
 | **6** | Social : recherche d'utilisateurs, profil public, abonnements, suivre / copier une playlist | ✅ Fait (démo et API) |
-| **7** | Import Discogs vers la collection et la wantlist | À faire |
+| **7** | Catalogue Discogs (recherche, fiches, pochettes) et import Discogs vers la collection et la wantlist | ✅ Fait (API) : listes publiques, par nom d'utilisateur Discogs, sans écran de prévisualisation. Listes privées (OAuth) : plus tard |
 | **8** | Propositions de la section 6, selon les priorités | Smart playlist : ✅ fait (démo et API). Le reste : à faire |
 
 ---
