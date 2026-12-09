@@ -292,7 +292,10 @@
       "chargement": "Le lecteur YouTube ne peut pas être chargé.",
       "lienInvalide": "Ce lien n'est pas un lien de vidéo YouTube.",
       "connexion": "Connectez-vous pour proposer une vidéo."
-    }
+    },
+    "aleatoire": "Lecture aléatoire",
+    "aleatoireActif": "Lecture aléatoire : activée",
+    "aleatoireCourt": "Aléatoire"
   },
   "playlists": {
     "titre": "Mes playlists",
@@ -323,6 +326,10 @@
       "nomLong": "Nom trop long : 60 caractères maximum.",
       "introuvable": "Cette playlist est introuvable.",
       "stockage": "Le stockage du navigateur est plein."
+    },
+    "collaboratives": {
+      "titre": "Playlists collaboratives",
+      "intro": "Des membres vous ont invité à compléter leur playlist : vous pouvez y ajouter, retirer et réordonner des morceaux."
     }
   },
   "playlist": {
@@ -375,6 +382,28 @@
         "parfait": "parfait",
         "bon": "bon",
         "difficile": "difficile"
+      }
+    },
+    "abonnes_one": "{{count}} abonné",
+    "abonnes_other": "{{count}} abonnés",
+    "collaborateurs": {
+      "type": "Collaborative",
+      "titre": "Collaborateurs",
+      "aucun": "aucun pour l'instant",
+      "inviter": "Inviter",
+      "choisir": "Parmi vos abonnés",
+      "explication": "Un collaborateur peut ajouter, retirer et réordonner les morceaux. Le nom, la visibilité et l'option smart restent à vous.",
+      "aucunAbonne": "Aucun abonné à inviter. Seuls vos abonnés peuvent devenir collaborateurs.",
+      "invite": "@{{username}} peut maintenant compléter cette playlist.",
+      "retirer": "Retirer @{{username}} des collaborateurs",
+      "retire": "@{{username}} ne collabore plus à cette playlist.",
+      "confirmerRetrait": "Retirer @{{username}} des collaborateurs ? Ses morceaux restent dans la playlist.",
+      "quitter": "Quitter cette playlist",
+      "confirmerDepart": "Quitter la playlist « {{nom}} » ? Vos morceaux y restent.",
+      "ajoutePar": "ajouté par @{{username}}",
+      "erreurs": {
+        "pasAbonne": "Seuls vos abonnés peuvent être invités.",
+        "auteur": "L'auteur ne peut pas quitter sa propre playlist."
       }
     }
   },

@@ -5,8 +5,17 @@
 // navigue d'une page à l'autre. N'importe quel composant peut :
 //   const lecteur = useLecteur()
 //   lecteur.lire(morceaux, 2)        → joue la liste à partir du 3e morceau
+//   lecteur.lire(morceaux)           → joue la liste depuis le début (ou mélangée)
 //   lecteur.ajouterALaFile(morceaux) → les ajoute après les autres
 //   lecteur.estEnCours(morceau.id)   → true si c'est le morceau joué
+//   lecteur.basculerAleatoire()      → lecture aléatoire (on / off)
+//
+// Lecture aléatoire : on garde toujours DEUX ordres.
+//   - l'ordre « d'origine », celui demandé (la playlist, le disque…) ;
+//   - la file réellement jouée, mélangée si l'aléatoire est activé.
+// Activer l'aléatoire mélange les morceaux, en gardant le morceau en cours
+// en tête ; le désactiver remet l'ordre d'origine, sans couper le morceau.
+// Le choix est mémorisé dans le navigateur.
 //
 // Le son vient du lecteur YouTube intégré (IFrame Player API), piloté
 // ici en JavaScript. La vidéo de chaque morceau est trouvée par
@@ -24,6 +33,7 @@ import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import { chargerApiYouTube } from '../utils/youtube'
 import { trouverVideo, proposerVideo, oublierVideo } from '../services/ecoute'
 import { lire as lireStockage, ecrire as ecrireStockage } from '../utils/stockage'
+import { melanger } from '../utils/melanger'
 
 const LecteurContext = createContext(null)
 
@@ -33,6 +43,12 @@ const YT_LECTURE = 1
 const YT_PAUSE = 2
 const YT_TAMPON = 3
 
+// Un même morceau peut figurer deux fois dans une file : chaque entrée
+// reçoit donc un numéro unique (« cleFile »), pour retrouver sa place
+// quand on passe d'un ordre à l'autre.
+let compteurFile = 0
+const marquer = (morceaux) => morceaux.map((m) => ({ ...m, cleFile: ++compteurFile }))
+
 export function LecteurProvider({ children }) {
   const [file, setFile] = useState([]) // la file d'attente (liste de morceaux)
   const [index, setIndex] = useState(0) // position du morceau en cours dans la file
@@ -40,6 +56,7 @@ export function LecteurProvider({ children }) {
   const [cause, setCause] = useState(null) // 'aucuneVideo' | 'videoIllisible' (si indisponible)
   const [temps, setTemps] = useState({ actuel: 0, duree: 0 })
   const [volume, setVolumeState] = useState(() => lireStockage('volume', 80))
+  const [aleatoire, setAleatoire] = useState(() => lireStockage('aleatoire', false) === true)
 
   // Les "ref" gardent des valeurs SANS ré-afficher le composant. Elles sont
   // indispensables ici car le lecteur YouTube nous appelle plus tard
@@ -51,6 +68,8 @@ export function LecteurProvider({ children }) {
   const indexRef = useRef(0)
   const jeton = useRef(0) // numéro de la dernière demande (ignore les réponses périmées)
   const volumeRef = useRef(volume)
+  const origineRef = useRef([]) // la file dans l'ordre demandé (pour quitter l'aléatoire)
+  const aleatoireRef = useRef(aleatoire)
 
   // Le composant <Lecteur> nous donne sa zone vidéo dès qu'il est affiché.
   function attacherConteneur(element) {
@@ -156,6 +175,27 @@ export function LecteurProvider({ children }) {
     return () => clearInterval(minuteur)
   }, [etat])
 
+  // Range la file. En aléatoire : si on a cliqué un morceau précis, il passe
+  // en premier et les autres sont mélangés ; « Écouter » (sans départ) mélange
+  // tout. Sinon : l'ordre demandé.
+  function lancer(morceaux, depart) {
+    const entrees = marquer(morceaux)
+    origineRef.current = entrees
+    if (!aleatoireRef.current) return charger(entrees, depart ?? 0)
+    if (depart === undefined) return charger(melanger(entrees), 0)
+    const premier = entrees[depart]
+    if (!premier) return
+    return charger([premier, ...melanger(entrees.filter((_, j) => j !== depart))], 0)
+  }
+
+  // Change l'ordre de la file SANS relancer le morceau en cours.
+  function reordonner(nouvelle, nouvelIndex) {
+    fileRef.current = nouvelle
+    indexRef.current = nouvelIndex
+    setFile(nouvelle)
+    setIndex(nouvelIndex)
+  }
+
   // ---------- Actions disponibles pour les composants ----------
   const morceauCourant = file[index] ?? null
 
@@ -167,24 +207,46 @@ export function LecteurProvider({ children }) {
     cause,
     temps,
     volume,
+    aleatoire,
     attacherConteneur,
     estEnCours: (morceauId) => morceauCourant?.id === morceauId,
 
-    lire: (morceaux, depart = 0) => charger(morceaux, depart),
+    lire: (morceaux, depart) => lancer(morceaux, depart),
     choisir: (i) => charger(fileRef.current, i),
     ajouterALaFile: (morceaux) => {
-      if (fileRef.current.length === 0) return charger(morceaux, 0)
-      const nouvelle = [...fileRef.current, ...morceaux]
-      fileRef.current = nouvelle
-      setFile(nouvelle)
+      if (fileRef.current.length === 0) return lancer(morceaux)
+      const entrees = marquer(morceaux)
+      origineRef.current = [...origineRef.current, ...entrees]
+      // En aléatoire, les nouveaux morceaux se mêlent à ceux qui restent à jouer
+      const nouvelle = aleatoireRef.current
+        ? [...fileRef.current.slice(0, indexRef.current + 1), ...melanger([...fileRef.current.slice(indexRef.current + 1), ...entrees])]
+        : [...fileRef.current, ...entrees]
+      reordonner(nouvelle, indexRef.current)
     },
     retirerDeLaFile: (i) => {
       if (i === indexRef.current) return // on ne retire pas le morceau en cours
-      const nouvelle = fileRef.current.filter((_, j) => j !== i)
-      if (i < indexRef.current) indexRef.current -= 1
-      fileRef.current = nouvelle
-      setFile(nouvelle)
-      setIndex(indexRef.current)
+      const retire = fileRef.current[i]
+      origineRef.current = origineRef.current.filter((m) => m.cleFile !== retire?.cleFile)
+      reordonner(
+        fileRef.current.filter((_, j) => j !== i),
+        i < indexRef.current ? indexRef.current - 1 : indexRef.current,
+      )
+    },
+    basculerAleatoire: () => {
+      const active = !aleatoireRef.current
+      aleatoireRef.current = active
+      setAleatoire(active)
+      ecrireStockage('aleatoire', active)
+      const courant = fileRef.current[indexRef.current]
+      if (!courant) return // rien en cours : le choix servira à la prochaine écoute
+      if (active) {
+        // Le morceau en cours reste en tête ; tous les autres sont mélangés
+        reordonner([courant, ...melanger(fileRef.current.filter((_, j) => j !== indexRef.current))], 0)
+      } else {
+        // Retour à l'ordre d'origine, à la place du morceau en cours
+        const position = origineRef.current.findIndex((m) => m.cleFile === courant.cleFile)
+        reordonner(origineRef.current, Math.max(0, position))
+      }
     },
     basculer: () => {
       const yt = lecteurYT.current
@@ -222,6 +284,7 @@ export function LecteurProvider({ children }) {
       lecteurYT.current = null
       conteneur.current = null
       fileRef.current = []
+      origineRef.current = []
       indexRef.current = 0
       setFile([])
       setIndex(0)

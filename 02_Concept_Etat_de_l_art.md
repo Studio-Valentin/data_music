@@ -559,9 +559,9 @@ Discogs ne fournit ni BPM ni tonalité. Plusieurs pistes existent, d'inégale qu
 | | **Notifications** | Nouvel abonné, playlist suivie mise à jour. |
 | **Playlists** | **Couverture automatique** (mosaïque des 4 premières pochettes) ou image personnalisée | Rend la page Playlists et la recherche visuelles. |
 | | **Description** de playlist | Contexte (« warm-up deep house »). |
-| | **Playlists collaboratives** | Plusieurs membres ajoutent des morceaux. |
-| | **Compteur d'abonnés** sur une playlist | Valorise les meilleures sélections. |
-| | **Lecture aléatoire**, **export vers YouTube** | Usages attendus d'un lecteur. |
+| | **Playlists collaboratives** | Plusieurs membres ajoutent des morceaux. ✅ Fait : l'auteur invite certains de ses abonnés, qui ajoutent, retirent et réordonnent les morceaux (« ajouté par @… ») ; le nom, la visibilité et l'option smart restent à l'auteur. Un collaborateur peut quitter la playlist. |
+| | **Compteur d'abonnés** sur une playlist | Valorise les meilleures sélections. ✅ Fait (page de la playlist, cartes). |
+| | **Lecture aléatoire**, **export vers YouTube** | Usages attendus d'un lecteur. Lecture aléatoire : ✅ faite (bouton 🔀 dans le lecteur et sur chaque playlist, mémorisé ; désactivée, la file reprend l'ordre d'origine sans couper le morceau). Export vers YouTube : à faire. |
 | **DJ** | **Morceaux compatibles** (BPM ± 3 %, tonalités voisines sur la roue Camelot) | Aide à construire un set : un vrai plus par rapport à Discogs. ✅ Fait sous la forme d'une **Smart playlist** activable : ordre calculé à l'affichage, l'ordre d'origine (import) revient quand on la désactive. |
 | **Username** | Changement limité (ex. 1 fois tous les 30 jours) | Évite l'usurpation et les liens cassés. |
 | | **Redirection** de l'ancien lien `/u/ancien-nom` | Les liens déjà partagés continuent de marcher. |
@@ -610,7 +610,7 @@ Discogs ne fournit ni BPM ni tonalité. Plusieurs pistes existent, d'inégale qu
 | **5** | **5A** : import rekordbox XML, BPM et tonalité, filtres et tris, correction à la main, vinyles retrouvés. **5B** : import de playlist YouTube (clé d'API), BPM par Deezer / GetSongBPM | 5A : ✅ fait. 5B : à faire |
 | **6** | Social : recherche d'utilisateurs, profil public, abonnements, suivre / copier une playlist | ✅ Fait (démo et API) |
 | **7** | Catalogue Discogs (recherche, fiches, pochettes) et import Discogs vers la collection et la wantlist | ✅ Fait (API) : listes publiques, par nom d'utilisateur Discogs, sans écran de prévisualisation. Listes privées (OAuth) : plus tard |
-| **8** | Propositions de la section 6, selon les priorités | Smart playlist : ✅ fait (démo et API). Le reste : à faire |
+| **8** | Propositions de la section 6, selon les priorités | Smart playlist, lecture aléatoire, compteur d'abonnés, playlists collaboratives : ✅ faits (démo et API). Le reste : à faire |
 
 ---
 

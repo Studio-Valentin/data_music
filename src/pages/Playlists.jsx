@@ -4,8 +4,42 @@
 // - Bouton « Nouvelle playlist » : on la nomme, puis on arrive dessus
 // - Bouton « Importer » (YouTube, rekordbox) : prévu à l'étape 5
 // - Une carte par playlist : couverture, nom, nombre de morceaux,
-//   public / privé, et ▶ pour l'écouter directement
+//   public / privé, nombre d'abonnés, et ▶ pour l'écouter directement
+// - Ensuite : les playlists collaboratives (d'autres membres m'y ont invité),
+//   puis celles que je suis
 // =============================================================
+
+// Une carte de playlist ; "auteur" : affiché pour la playlist d'un autre membre
+function CartePlaylist({ playlist: p, auteur }) {
+  const { t } = useTranslation()
+  const lecteur = useLecteur()
+  return (
+    <li data-anim className="carte-playlist">
+      <div className="carte-playlist__visuel">
+        <CouverturePlaylist playlist={p} />
+        {p.morceaux.length > 0 && (
+          <button type="button" className="carte-playlist__jouer" onClick={() => lecteur.lire(p.morceaux)} aria-label={t('lecteur.ecouterTitre', { titre: p.nom })}>
+            ▶
+          </button>
+        )}
+      </div>
+      <Link to={`/playlist/${p.id}`} className="carte-playlist__nom">
+        {p.nom}
+      </Link>
+      <p className="carte__meta">
+        {auteur && (
+          <>
+            <Link to={`/u/${auteur}`}>@{auteur}</Link> ·{' '}
+          </>
+        )}
+        {p.origine === 'rekordbox' && <span className="badge">rekordbox</span>} {t('playlists.nbMorceaux', { count: p.morceaux.length })}
+        {!auteur && ` · ${p.estPublique ? t('playlists.publique') : `🔒 ${t('playlists.privee')}`}`}
+        {p.collaborateurs?.length > 0 && ` · ${t('playlist.collaborateurs.type')}`}
+        {p.abonnes > 0 && ` · ${t('playlist.abonnes', { count: p.abonnes })}`}
+      </p>
+    </li>
+  )
+}
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -22,14 +56,16 @@ import { signalerErreur } from '../utils/signaler'
 export default function Playlists() {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const { playlists, chargement, creer } = usePlaylists()
-  const lecteur = useLecteur()
+  const { playlists: toutes, chargement, creer } = usePlaylists()
+  // Les miennes d'un côté ; celles où d'autres membres m'ont invité de l'autre
+  const playlists = toutes.filter((p) => !p.collaborative)
+  const collaboratives = toutes.filter((p) => p.collaborative)
   const [nom, setNom] = useState(null) // null = formulaire fermé
   const [erreur, setErreur] = useState('')
   const { utilisateur } = useAuth()
   const [version, setVersion] = useState(0)
   const { donnees: suivies } = useChargement(() => getPlaylistsSuivies(), [utilisateur?.id, version])
-  const conteneur = useApparition([chargement, playlists.length, Boolean(suivies)])
+  const conteneur = useApparition([chargement, toutes.length, Boolean(suivies)])
   async function arreter(id) {
     try {
       await nePlusSuivrePlaylist(id)
@@ -101,24 +137,26 @@ export default function Playlists() {
       ) : (
         <ul className="grille-playlists">
           {playlists.map((p) => (
-            <li key={p.id} data-anim className="carte-playlist">
-              <div className="carte-playlist__visuel">
-                <CouverturePlaylist playlist={p} />
-                {p.morceaux.length > 0 && (
-                  <button type="button" className="carte-playlist__jouer" onClick={() => lecteur.lire(p.morceaux)} aria-label={t('lecteur.ecouterTitre', { titre: p.nom })}>
-                    ▶
-                  </button>
-                )}
-              </div>
-              <Link to={`/playlist/${p.id}`} className="carte-playlist__nom">
-                {p.nom}
-              </Link>
-              <p className="carte__meta">
-                {p.origine === 'rekordbox' && <span className="badge">rekordbox</span>} {t('playlists.nbMorceaux', { count: p.morceaux.length })} · {p.estPublique ? t('playlists.publique') : `🔒 ${t('playlists.privee')}`}
-              </p>
-            </li>
+            <CartePlaylist key={p.id} playlist={p} />
           ))}
         </ul>
+      )}
+
+      {/* Playlists d'autres membres auxquelles je collabore (je peux y ajouter des morceaux) */}
+      {collaboratives.length > 0 && (
+        <>
+          <h2 data-anim className="playlists__suivies">
+            {t('playlists.collaboratives.titre')} <span className="badge">{collaboratives.length}</span>
+          </h2>
+          <p data-anim className="note-bas">
+            {t('playlists.collaboratives.intro')}
+          </p>
+          <ul className="grille-playlists">
+            {collaboratives.map((p) => (
+              <CartePlaylist key={p.id} playlist={p} auteur={p.auteur?.username} />
+            ))}
+          </ul>
+        </>
       )}
 
       {/* Playlists d'autres membres que je suis (lecture seule, synchronisées) */}
@@ -128,41 +166,24 @@ export default function Playlists() {
             {t('social.suivies.titre')} <span className="badge">{suivies.length}</span>
           </h2>
           <ul className="grille-playlists">
-            {suivies.map((p) => (
-              <li key={p.id} data-anim className="carte-playlist">
-                {p.disponible ? (
-                  <>
-                    <div className="carte-playlist__visuel">
-                      <CouverturePlaylist playlist={p} />
-                      {p.morceaux.length > 0 && (
-                        <button type="button" className="carte-playlist__jouer" onClick={() => lecteur.lire(p.morceaux)} aria-label={t('lecteur.ecouterTitre', { titre: p.nom })}>
-                          ▶
-                        </button>
-                      )}
-                    </div>
-                    <Link to={`/playlist/${p.id}`} className="carte-playlist__nom">
-                      {p.nom}
-                    </Link>
-                    <p className="carte__meta">
-                      <Link to={`/u/${p.auteur.username}`}>@{p.auteur.username}</Link> · {t('playlists.nbMorceaux', { count: p.morceaux.length })}
-                    </p>
-                  </>
-                ) : (
-                  <>
-                    <span className="couverture couverture--moyenne carte-playlist__indisponible" aria-hidden="true">
-                      🔒
-                    </span>
-                    <p className="carte-playlist__nom">{t('social.suivies.indisponible')}</p>
-                    <p className="carte__meta">
-                      @{p.auteur.username} · {t('social.suivies.indisponibleTexte')}
-                    </p>
-                    <button type="button" className="btn btn--petit" onClick={() => arreter(p.id)}>
-                      {t('social.nePlusSuivre')}
-                    </button>
-                  </>
-                )}
-              </li>
-            ))}
+            {suivies.map((p) =>
+              p.disponible ? (
+                <CartePlaylist key={p.id} playlist={p} auteur={p.auteur.username} />
+              ) : (
+                <li key={p.id} data-anim className="carte-playlist">
+                  <span className="couverture couverture--moyenne carte-playlist__indisponible" aria-hidden="true">
+                    🔒
+                  </span>
+                  <p className="carte-playlist__nom">{t('social.suivies.indisponible')}</p>
+                  <p className="carte__meta">
+                    @{p.auteur.username} · {t('social.suivies.indisponibleTexte')}
+                  </p>
+                  <button type="button" className="btn btn--petit" onClick={() => arreter(p.id)}>
+                    {t('social.nePlusSuivre')}
+                  </button>
+                </li>
+              ),
+            )}
           </ul>
         </>
       )}

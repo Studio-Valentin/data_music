@@ -67,7 +67,7 @@ Pour repartir de zéro : vider le stockage du site dans les outils de développe
 
 La protection est dans [src/App.jsx](src/App.jsx) (toutes les routes sous `<RouteProtegee />`) ; le menu est dans [src/components/Header.jsx](src/components/Header.jsx).
 
-## Fonctionnalités disponibles (étapes 1 à 6 de la feuille de route)
+## Fonctionnalités disponibles (étapes 1 à 8 de la feuille de route)
 
 | Fonction | Où |
 |---|---|
@@ -75,10 +75,11 @@ La protection est dans [src/App.jsx](src/App.jsx) (toutes les routes sous `<Rout
 | Filtres **cumulatifs** (cases à cocher : genre, style, format, artiste, label, pays, période) avec nombre de résultats, styles rangés par genre (classification Discogs), et tri, gardés dans l'URL | Accueil, Collection, Wantlist, fiches artiste/label, playlists |
 | Fiche disque : infos, tracklist, ▶ écouter (un morceau ou tout le disque), + ajouter à une playlist | `/disque/:id` |
 | Playlists : créer, renommer, ajouter / retirer / réordonner des morceaux (glisser-déposer à la souris, au doigt avec la poignée ⠿, ou au clavier), filtrer pour écouter une sélection sur mesure, public / privé, partager, supprimer | `/playlists`, `/playlist/:id` |
-| Mini-lecteur YouTube intégré (la vidéo est un carré de 200 × 200 px, le minimum autorisé par YouTube) : continue pendant la navigation, file d'attente, « Proposer une vidéo » si aucune n'est trouvée | En bas de l'écran, centré |
+| Mini-lecteur YouTube intégré (la vidéo est un carré de 200 × 200 px, le minimum autorisé par YouTube) : continue pendant la navigation, file d'attente, **lecture aléatoire** 🔀 (mémorisée ; désactivée, la file reprend l'ordre d'origine), « Proposer une vidéo » si aucune n'est trouvée | En bas de l'écran, centré |
 | Import rekordbox (XML lu dans le navigateur) : arborescence, aperçu, vinyles retrouvés ; BPM et tonalité (Camelot) affichés, filtrés, triés et modifiables | `/playlists/importer`, `/playlist/:id` |
 | **Smart playlist** (option de l'auteur) : les morceaux s'affichent et se jouent dans un ordre qui s'enchaîne bien (tonalités voisines sur la roue Camelot, BPM proches), avec une pastille « parfait / bon / difficile » par transition. Désactivée, l'ordre d'origine (celui de l'import) revient tel quel | `/playlist/:id` |
-| Social : recherche de membres (membres connectés), profils `/u/username`, abonnements (demande à accepter si le profil est privé), abonnés et abonnements, playlists suivies (« Indisponible » si l'auteur la repasse en privé), copie des morceaux d'une autre playlist | Barre de recherche, `/u/:username`, `/profil`, `/playlists` |
+| Social : recherche de membres (membres connectés), profils `/u/username`, abonnements (demande à accepter si le profil est privé), abonnés et abonnements, playlists suivies (« Indisponible » si l'auteur la repasse en privé) avec leur **compteur d'abonnés**, copie des morceaux d'une autre playlist | Barre de recherche, `/u/:username`, `/profil`, `/playlists` |
+| **Playlists collaboratives** : l'auteur invite certains de ses abonnés, qui ajoutent, retirent et réordonnent les morceaux (« ajouté par @… ») ; le nom, la visibilité et l'option smart restent à l'auteur ; un collaborateur peut quitter la playlist | `/playlist/:id`, `/playlists` |
 | Fiches artiste et label avec discographie | `/artiste/:id`, `/label/:id` |
 | Connexion, inscription, mot de passe oublié, connexion via Google/Apple/Microsoft | `/connexion` |
 | Choix du username après l'inscription (vérifié en direct), ou « Passer » → `username01`, `username02`… | `/bienvenue` |

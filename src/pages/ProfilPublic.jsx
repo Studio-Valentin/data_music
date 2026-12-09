@@ -45,7 +45,10 @@ function Playlists({ playlists }) {
           <Link to={`/playlist/${p.id}`} className="carte-playlist__nom">
             {p.nom}
           </Link>
-          <p className="carte__meta">{t('playlists.nbMorceaux', { count: p.morceaux.length })}</p>
+          <p className="carte__meta">
+            {t('playlists.nbMorceaux', { count: p.morceaux.length })}
+            {p.abonnes > 0 && ` · ${t('playlist.abonnes', { count: p.abonnes })}`}
+          </p>
         </li>
       ))}
     </ul>
