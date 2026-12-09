@@ -10,6 +10,7 @@
 //   {
 //     id, proprietaireId, nom,
 //     estPublique: false,          ← privée par défaut
+//     smart: false,                ← ordre « smart » à l'affichage (utils/enchainement.js)
 //     origine: 'creee',            ← plus tard aussi 'youtube' | 'rekordbox'
 //     creeLe, modifieLe,
 //     morceaux: [{ …morceau (voir utils/morceaux.js), ajouteLe }]
@@ -117,6 +118,12 @@ export async function definirVisibilite(userId, playlistId, estPublique) {
   return modifier(userId, playlistId, (p) => ({ ...p, estPublique: Boolean(estPublique) }))
 }
 
+// Smart playlist : on enregistre seulement le choix ; l'ordre des morceaux ne bouge pas.
+export async function definirSmart(userId, playlistId, smart) {
+  await attendre(100)
+  return modifier(userId, playlistId, (p) => ({ ...p, smart: Boolean(smart) }))
+}
+
 export async function supprimerPlaylist(userId, playlistId) {
   await attendre(100)
   enregistrer(toutes().filter((p) => !(p.id === playlistId && p.proprietaireId === userId)))
@@ -183,6 +190,7 @@ export function initialiserPlaylistsDemo(userId, { forcer = false } = {}) {
     const disque = catalogue.find((d) => d.id === disqueId)
     return morceauDepuisPiste(disque, disque.tracklist.find((p) => p.position === position))
   }
+  const avecTempo = (m, bpm, tonalite) => ({ ...m, bpm, tonalite, sourceBpm: 'rekordbox' })
   const date = maintenant()
   const exemple = (id, nom, estPublique, morceaux) => ({
     id,
@@ -203,6 +211,22 @@ export function initialiserPlaylistsDemo(userId, { forcer = false } = {}) {
       morceau('dj-shadow-endtroducing', 'D1'), // Midnight In A Perfect World
       morceau('portishead-dummy', 'A2'), // Sour Times (sans vidéo : pour tester « Proposer une vidéo »)
     ]),
+    // Pour essayer la « Smart playlist » : une playlist importée de rekordbox,
+    // avec BPM et tonalités. Valeurs d'EXEMPLE (pas des mesures), dans un
+    // ordre volontairement désordonné.
+    {
+      ...exemple('pl-demo-warmup', 'Warm-up house (exemple rekordbox)', false, [
+        avecTempo(morceau('daft-punk-homework', 'A4'), 111, '10A'), // Da Funk
+        avecTempo(morceau('mr-fingers-washing-machine', 'B'), 120, '4A'), // Can You Feel It
+        avecTempo(morceau('daft-punk-discovery', 'A3'), 125, '11A'), // Digital Love
+        avecTempo(morceau('phuture-acid-tracks', 'A'), 121, '5A'), // Acid Tracks
+        avecTempo(morceau('daft-punk-discovery', 'A1'), 123, '10B'), // One More Time
+        avecTempo(morceau('daft-punk-homework', 'A3'), 126, '12A'), // Revolution 909
+        avecTempo(morceau('kraftwerk-tee', 'A4'), 119, '4B'), // Trans Europa Express
+        morceau('daft-punk-homework', 'B3'), // sans BPM : reste à la fin
+      ]),
+      origine: 'rekordbox',
+    },
     exemple('pl-demo-classiques', 'Classiques du dimanche', false, [
       morceau('miles-davis-kind-of-blue', 'A1'), // So What
       morceau('marvin-gaye-whats-going-on', 'A1'), // What's Going On

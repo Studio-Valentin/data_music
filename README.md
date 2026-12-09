@@ -77,6 +77,7 @@ La protection est dans [src/App.jsx](src/App.jsx) (toutes les routes sous `<Rout
 | Playlists : créer, renommer, ajouter / retirer / réordonner des morceaux (glisser-déposer à la souris, au doigt avec la poignée ⠿, ou au clavier), filtrer pour écouter une sélection sur mesure, public / privé, partager, supprimer | `/playlists`, `/playlist/:id` |
 | Mini-lecteur YouTube intégré (la vidéo est un carré de 200 × 200 px, le minimum autorisé par YouTube) : continue pendant la navigation, file d'attente, « Proposer une vidéo » si aucune n'est trouvée | En bas de l'écran, centré |
 | Import rekordbox (XML lu dans le navigateur) : arborescence, aperçu, vinyles retrouvés ; BPM et tonalité (Camelot) affichés, filtrés, triés et modifiables | `/playlists/importer`, `/playlist/:id` |
+| **Smart playlist** (option de l'auteur) : les morceaux s'affichent et se jouent dans un ordre qui s'enchaîne bien (tonalités voisines sur la roue Camelot, BPM proches), avec une pastille « parfait / bon / difficile » par transition. Désactivée, l'ordre d'origine (celui de l'import) revient tel quel | `/playlist/:id` |
 | Social : recherche de membres (membres connectés), profils `/u/username`, abonnements (demande à accepter si le profil est privé), abonnés et abonnements, playlists suivies (« Indisponible » si l'auteur la repasse en privé), copie des morceaux d'une autre playlist | Barre de recherche, `/u/:username`, `/profil`, `/playlists` |
 | Fiches artiste et label avec discographie | `/artiste/:id`, `/label/:id` |
 | Connexion, inscription, mot de passe oublié, connexion via Google/Apple/Microsoft | `/connexion` |
@@ -143,6 +144,7 @@ src/
 │   ├── catalogue.js         Disques, artistes, labels
 │   └── usernames.js · videosDiscogs.js   Règles communes aux deux versions
 ├── utils/                   rekordbox.js (lire l'export), vinyle.js (retrouver un disque), tonalite.js (Camelot),
+│                            enchainement.js (ordre « smart playlist »),
 │                            filtrerMorceaux.js, filtres.js, stockage.js, visuel.js (couleurs générées),
 │                            image.js (recadrage de la photo), partage.js (partager un lien),
 │                            morceaux.js (piste → morceau), youtube.js (lien → identifiant, chargement du lecteur), texte.js

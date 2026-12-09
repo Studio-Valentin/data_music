@@ -686,3 +686,17 @@ label.btn:has(input:focus-visible) { outline: 2px solid var(--color-accent); out
 .profil-public__prive { padding: var(--space-l); background: var(--color-surface); border-radius: var(--radius); text-align: center; }
 .playlists__suivies { margin-top: var(--space-xl); }
 .carte-playlist__indisponible { display: grid; place-items: center; background: var(--color-surface); font-size: 2rem; }
+
+/* ---------- Smart playlist ---------- */
+.playlist__smart { display: grid; gap: 0.25rem; justify-items: start; }
+.playlist__smart .note-bas { margin: 0; max-width: 38rem; }
+/* Pastille « enchaînement avec le morceau précédent » : une couleur + un mot (jamais la couleur seule) */
+.enchainement { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.75rem; color: var(--color-muted); white-space: nowrap; }
+.enchainement::before { content: ''; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: currentColor; }
+.enchainement--parfait { color: var(--color-success); }
+.enchainement--bon { color: var(--color-star); }
+.enchainement--difficile { color: var(--color-danger); }
+@media (max-width: 479px) {
+  /* Sur téléphone, la place manque : on garde la pastille, sans le mot */
+  .enchainement > [aria-hidden='true'] { display: none; }
+}

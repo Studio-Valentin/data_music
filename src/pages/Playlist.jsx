@@ -13,8 +13,12 @@
 // donnent une playlist « sur mesure » qu'on écoute directement
 // (▶ Écouter la sélection). Les filtres sont dans l'URL : le lien partagé
 // garde la sélection.
+// SMART PLAYLIST (option de l'auteur) : les morceaux s'affichent, et se
+// jouent, dans un ordre calculé pour bien s'enchaîner (utils/enchainement.js).
+// L'ordre enregistré n'est pas touché : désactivée, la playlist reprend son
+// ordre d'origine (celui de l'import, ou celui choisi à la main).
 // =============================================================
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../context/AuthContext'
@@ -27,6 +31,7 @@ import useFiltresUrl from '../hooks/useFiltresUrl'
 import useGlisserDeposer from '../hooks/useGlisserDeposer'
 import { correspond, extraireOptions, filtresActifs, trier } from '../utils/filtres'
 import { versFiltrable } from '../utils/filtrerMorceaux'
+import { ordreSmart, qualiteEnchainement } from '../utils/enchainement'
 import BadgeBpm from '../components/BadgeBpm'
 import MenuPlaylist from '../components/MenuPlaylist'
 import { nePlusSuivrePlaylist, suivrePlaylist } from '../services/social'
@@ -84,13 +89,16 @@ export default function Playlist() {
 
   // ---------- Filtres ----------
   const { filtres, modifier, reinitialiser } = useFiltresUrl()
-  const tous = playlist?.morceaux ?? []
+  const tous = useMemo(() => playlist?.morceaux ?? [], [playlist?.morceaux])
+  const smart = Boolean(playlist?.smart)
+  // L'ordre « de base » : celui enregistré, ou l'ordre smart calculé à partir de lui.
+  const ordreDeBase = useMemo(() => (smart ? ordreSmart(tous) : tous), [smart, tous])
   // Les filtres portent sur les disques : on charge la fiche du disque de chaque morceau.
   const idsDisques = [...new Set(tous.map((m) => m.disqueId).filter(Boolean))]
   const { donnees: disques } = useChargement(() => getDisques(idsDisques), [idsDisques.join(',')])
   const disqueDe = new Map((disques ?? []).map((d) => [d.id, d]))
 
-  const morceaux = provisoire?.pour === tous ? provisoire.morceaux : tous
+  const morceaux = provisoire?.pour === tous ? provisoire.morceaux : ordreDeBase
   const filtre = filtresActifs(filtres)
   const tri = filtres.tri || 'ordre'
   // Ce que les filtres savent de chaque morceau (son disque, ou les données importées)
@@ -100,12 +108,16 @@ export default function Playlist() {
   // Un élément par morceau : les nombres du panneau comptent des morceaux.
   const options = extraireOptions(filtrables, filtres)
   const avecBpm = morceaux.some((m) => m.bpm)
+  const avecDonnees = morceaux.some((m) => m.bpm || m.tonalite) // de quoi calculer un ordre smart
+  // Les pastilles d'enchaînement n'ont de sens que sur la playlist complète, dans l'ordre smart.
+  const montrerEnchainements = smart && !filtre && tri === 'ordre'
   const [tranches, setTranches] = useState(1)
   const visibles = affiches.slice(0, tranches * TRANCHE)
 
   // On ne réordonne que la playlist complète, dans son ordre : avec un filtre
   // ou un tri, la place d'un morceau à l'écran n'est pas sa place réelle.
-  const reordonnable = estProprietaire && !filtre && tri === 'ordre'
+  // Idem en smart : l'ordre affiché est calculé, ce n'est pas l'ordre enregistré.
+  const reordonnable = estProprietaire && !filtre && tri === 'ordre' && !smart
 
   const deplacer = (de, vers) => {
     const nouvelOrdre = [...morceaux]
@@ -170,6 +182,15 @@ export default function Playlist() {
       return signaler('erreur', err.message)
     }
     signaler('succes', estPublique ? 'playlist.devenuePublique' : 'playlist.devenuePrivee')
+  }
+  async function basculerSmart() {
+    const actif = !smart
+    try {
+      await mesPlaylists.definirSmart(playlist.id, actif)
+    } catch (err) {
+      return signaler('erreur', err.message)
+    }
+    signaler('succes', actif ? 'playlist.smart.activee' : 'playlist.smart.desactivee')
   }
   async function supprimer() {
     if (!window.confirm(t('playlist.confirmerSuppression', { nom: playlist.nom }))) return
@@ -268,6 +289,22 @@ export default function Playlist() {
           )}
           {estProprietaire && playlist.estPublique && !utilisateur.estPublic && <p className="note-bas">{t('playlist.profilPrive')}</p>}
 
+          {/* Smart playlist : proposée dès qu'un morceau a un BPM ou une tonalité */}
+          {estProprietaire && (avecDonnees || smart) && (
+            <div className="playlist__smart">
+              <button type="button" role="switch" aria-checked={smart} aria-describedby="smart-explication" className="interrupteur" onClick={basculerSmart}>
+                <span className="interrupteur__piste" aria-hidden="true">
+                  <span className="interrupteur__bouton" />
+                </span>
+                {t('playlist.smart.libelle')}
+              </button>
+              <p id="smart-explication" className="note-bas">
+                {t('playlist.smart.explication')}
+              </p>
+            </div>
+          )}
+          {!estProprietaire && smart && <p className="note-bas">{t('playlist.smart.noteAutre')}</p>}
+
           {message && (
             <p className={`message message--${message.type}`} role={message.type === 'erreur' ? 'alert' : 'status'}>
               {message.texte}
@@ -288,8 +325,15 @@ export default function Playlist() {
               {filtre ? t('playlist.selection', { count: affiches.length, total: morceaux.length }) : t('playlists.nbMorceaux', { count: morceaux.length })}
             </p>
 
+            {/* Smart : l'ordre est calculé ; on réordonne à la main après l'avoir désactivée */}
+            {estProprietaire && smart && !filtre && tri === 'ordre' && (
+              <p className="note-bas playlist__note">
+                {t('playlist.smart.note')} {morceaux.some((m) => !(m.bpm || m.tonalite)) && t('playlist.smart.sansDonnees')}
+              </p>
+            )}
+
             {/* Réordonner n'a de sens que sur la playlist complète, dans son ordre */}
-            {estProprietaire && !reordonnable && (
+            {estProprietaire && !reordonnable && (filtre || tri !== 'ordre') && (
               <p className="note-bas playlist__note">
                 {t('playlist.reordonnerImpossible')}{' '}
                 <button type="button" className="btn btn--lien" onClick={() => reinitialiser({ tri: '' })}>
@@ -306,6 +350,7 @@ export default function Playlist() {
                   const enCours = lecteur.estEnCours(m.id)
                   const joue = enCours && lecteur.etat === 'lecture'
                   const saisi = glisse?.de === i
+                  const qualite = montrerEnchainements && i > 0 ? qualiteEnchainement(visibles[i - 1], m) : null
                   return (
                     <li
                       key={m.id}
@@ -353,6 +398,12 @@ export default function Playlist() {
                           )}
                         </span>
                       </span>
+                      {qualite && (
+                        <span className={`enchainement enchainement--${qualite}`} title={t('playlist.smart.enchainement', { qualite: t(`playlist.smart.qualites.${qualite}`) })}>
+                          <span className="visuellement-cache">{t('playlist.smart.enchainement', { qualite: t(`playlist.smart.qualites.${qualite}`) })}</span>
+                          <span aria-hidden="true">{t(`playlist.smart.qualites.${qualite}`)}</span>
+                        </span>
+                      )}
                       <BadgeBpm morceau={m} onModifier={estProprietaire ? (v) => mesPlaylists.modifierBpm(playlist.id, m.id, v) : undefined} />
                       {estProprietaire && (
                         <button type="button" className="playlist__retirer" onClick={() => mesPlaylists.retirerMorceau(playlist.id, m.id).catch((err) => signalerErreur(err.message))} aria-label={t('playlist.retirer', { titre: m.titre })}>

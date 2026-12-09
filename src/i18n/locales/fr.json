@@ -360,7 +360,22 @@
       }
     },
     "afficherPlus_one": "Afficher {{count}} morceau de plus",
-    "afficherPlus_other": "Afficher {{count}} morceaux de plus"
+    "afficherPlus_other": "Afficher {{count}} morceaux de plus",
+    "smart": {
+      "libelle": "Smart playlist",
+      "explication": "Les morceaux sont classés pour bien s'enchaîner : tonalités voisines sur la roue Camelot, BPM proches. Désactivée, la playlist reprend son ordre d'origine (celui de l'import).",
+      "activee": "Smart playlist activée : les morceaux sont classés pour bien s'enchaîner.",
+      "desactivee": "Smart playlist désactivée : l'ordre d'origine est revenu.",
+      "note": "Smart playlist activée : l'ordre est calculé. Désactivez-la pour réordonner à la main.",
+      "noteAutre": "Smart playlist : les morceaux sont classés pour bien s'enchaîner.",
+      "sansDonnees": "Les morceaux sans BPM ni tonalité restent à la fin.",
+      "enchainement": "Enchaînement avec le morceau précédent : {{qualite}}",
+      "qualites": {
+        "parfait": "parfait",
+        "bon": "bon",
+        "difficile": "difficile"
+      }
+    }
   },
   "erreurs": {
     "injoignable": "Le serveur ne répond pas. Vérifiez votre connexion, puis réessayez.",

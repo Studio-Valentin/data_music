@@ -45,6 +45,7 @@ export async function lirePlaylists(base, condition) {
     proprietaireId: p.proprietaire_id,
     nom: p.nom,
     estPublique: Boolean(p.est_publique),
+    smart: Boolean(p.smart), // ordre « smart » demandé par l'auteur (calculé à l'affichage)
     origine: p.origine,
     creeLe: p.creee_le,
     modifieLe: p.modifiee_le,
@@ -121,10 +122,11 @@ export default async function playlists(app, { config, base, securite }) {
   })
 
   app.patch('/playlists/:id', membre, async (requete) => {
-    const { nom, estPublique } = requete.body ?? {}
+    const { nom, estPublique, smart } = requete.body ?? {}
     const changements = {}
     if (nom !== undefined) changements.nom = v.nomPlaylist(nom)
     if (estPublique !== undefined) changements.est_publique = v.booleen(estPublique)
+    if (smart !== undefined) changements.smart = v.booleen(smart)
     if (!Object.keys(changements).length) throw requeteInvalide()
     return lire(await modifier(requete, (t, id) => t('playlists').where({ id }).update(changements)))
   })

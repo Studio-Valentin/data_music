@@ -52,6 +52,19 @@ test('playlists : créer, renommer, doublons, réordonner, retirer, supprimer', 
   assert.equal((await n.appel('GET', u)).statut, 404)
 })
 
+test('smart playlist : on enregistre le choix, jamais l’ordre', async () => {
+  const p = (await n.appel('POST', '/playlists', { nom: 'Smart', morceaux: [1, 2, 3].map(morceau) })).corps
+  const u = '/playlists/' + p.id
+  const ordre = (x) => x.morceaux.map((m) => m.titre.slice(-1)).join('')
+  assert.equal(p.smart, false) // désactivée par défaut
+  const active = (await n.appel('PATCH', u, { smart: true })).corps
+  assert.deepEqual([active.smart, ordre(active)], [true, '123']) // l'ordre d'origine est intact
+  assert.equal((await n.appel('GET', '/playlists')).corps.find((x) => x.id === p.id).smart, true)
+  assert.equal((await n.appel('PATCH', u, { smart: 'oui' })).statut, 400)
+  const desactivee = (await n.appel('PATCH', u, { smart: false })).corps
+  assert.deepEqual([desactivee.smart, ordre(desactivee)], [false, '123'])
+})
+
 test('playlists : modifications simultanées sans perte', async () => {
   const p = (await n.appel('POST', '/playlists', { nom: 'Course' })).corps
   const u = `/playlists/${p.id}/morceaux`
