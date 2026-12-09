@@ -360,7 +360,22 @@
       }
     },
     "afficherPlus_one": "Show {{count}} more track",
-    "afficherPlus_other": "Show {{count}} more tracks"
+    "afficherPlus_other": "Show {{count}} more tracks",
+    "smart": {
+      "libelle": "Smart playlist",
+      "explication": "Tracks are ordered to blend well: neighbouring keys on the Camelot wheel, close BPMs. When off, the playlist goes back to its original order (the import order).",
+      "activee": "Smart playlist on: tracks are ordered to blend well.",
+      "desactivee": "Smart playlist off: the original order is back.",
+      "note": "Smart playlist is on: the order is computed. Turn it off to reorder by hand.",
+      "noteAutre": "Smart playlist: tracks are ordered to blend well.",
+      "sansDonnees": "Tracks without BPM or key stay at the end.",
+      "enchainement": "Transition from the previous track: {{qualite}}",
+      "qualites": {
+        "parfait": "smooth",
+        "bon": "good",
+        "difficile": "rough"
+      }
+    }
   },
   "erreurs": {
     "injoignable": "The server is not responding. Check your connection, then try again.",

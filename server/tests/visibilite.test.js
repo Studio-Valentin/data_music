@@ -55,6 +55,7 @@ test('un autre membre ne peut rien modifier, même une playlist publique', async
   for (const [methode, chemin, corps] of [
     ['PATCH', '', { nom: 'Piratée' }],
     ['PATCH', '', { estPublique: false }],
+    ['PATCH', '', { smart: true }],
     ['POST', '/morceaux', { morceaux: [morceau(9)] }],
     ['DELETE', '/morceaux?morceau=' + encodeURIComponent('disque-1:A1')],
     ['PUT', '/ordre', { de: 0, vers: 1 }],

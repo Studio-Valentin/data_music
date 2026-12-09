@@ -560,7 +560,7 @@ Discogs ne fournit ni BPM ni tonalité. Plusieurs pistes existent, d'inégale qu
 | | **Playlists collaboratives** | Plusieurs membres ajoutent des morceaux. |
 | | **Compteur d'abonnés** sur une playlist | Valorise les meilleures sélections. |
 | | **Lecture aléatoire**, **export vers YouTube** | Usages attendus d'un lecteur. |
-| **DJ** | **Morceaux compatibles** (BPM ± 3 %, tonalités voisines sur la roue Camelot) | Aide à construire un set : un vrai plus par rapport à Discogs. |
+| **DJ** | **Morceaux compatibles** (BPM ± 3 %, tonalités voisines sur la roue Camelot) | Aide à construire un set : un vrai plus par rapport à Discogs. ✅ Fait sous la forme d'une **Smart playlist** activable : ordre calculé à l'affichage, l'ordre d'origine (import) revient quand on la désactive. |
 | **Username** | Changement limité (ex. 1 fois tous les 30 jours) | Évite l'usurpation et les liens cassés. |
 | | **Redirection** de l'ancien lien `/u/ancien-nom` | Les liens déjà partagés continuent de marcher. |
 | | Ancien username **non réutilisable** pendant un délai | Évite qu'un autre ne prenne l'identité. |
@@ -608,7 +608,7 @@ Discogs ne fournit ni BPM ni tonalité. Plusieurs pistes existent, d'inégale qu
 | **5** | **5A** : import rekordbox XML, BPM et tonalité, filtres et tris, correction à la main, vinyles retrouvés. **5B** : import de playlist YouTube (clé d'API), BPM par Deezer / GetSongBPM | 5A : ✅ fait. 5B : à faire |
 | **6** | Social : recherche d'utilisateurs, profil public, abonnements, suivre / copier une playlist | ✅ Fait (démo et API) |
 | **7** | Import Discogs vers la collection et la wantlist | À faire |
-| **8** | Propositions de la section 6, selon les priorités | À faire |
+| **8** | Propositions de la section 6, selon les priorités | Smart playlist : ✅ fait (démo et API). Le reste : à faire |
 
 ---
 
