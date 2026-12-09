@@ -1,7 +1,11 @@
 // =============================================================
-// Pochette.jsx — Pochette graphique générée automatiquement.
+// Pochette.jsx — La pochette d'un disque.
 //
-// En mode démo, on n'affiche pas les vraies pochettes (droits d'auteur).
+// Disque Discogs : sa vraie pochette, affichée DEPUIS Discogs (on ne la
+// copie jamais chez nous). Si elle ne se charge pas, on revient à la
+// pochette générée ci-dessous.
+//
+// Disque de démo : on n'affiche pas les vraies pochettes (droits d'auteur).
 // On fabrique une pochette unique pour chaque disque :
 //   - deux couleurs calculées à partir de son identifiant (toujours les mêmes) ;
 //   - les initiales du titre.
@@ -12,12 +16,14 @@
 //   taille : 'petite' | 'grande'
 //   anime  : active l'effet de survol (true par défaut)
 // =============================================================
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { gsap, useGSAP } from '../animations/gsapSetup'
 import { degradeDepuis, initialesDe } from '../utils/visuel'
 
 export default function Pochette({ disque, taille = 'petite', anime = true }) {
   const racine = useRef(null)
+  const image = disque.image || disque.thumb
+  const [imageCassee, setImageCassee] = useState(null) // l'adresse d'une image qui n'a pas pu se charger
 
   // Couleurs et initiales dérivées de l'id et du titre (voir utils/visuel.js).
   const fond = degradeDepuis(disque.id)
@@ -48,7 +54,11 @@ export default function Pochette({ disque, taille = 'petite', anime = true }) {
       {/* Le vinyle est placé DERRIÈRE la pochette (voir le CSS) */}
       <div className="pochette__vinyle" />
       <div className="pochette__face" style={{ background: fond }}>
-        <span className="pochette__initiales">{initiales}</span>
+        {image && imageCassee !== image ? (
+          <img className="pochette__image" src={image} alt="" loading="lazy" decoding="async" onError={() => setImageCassee(image)} />
+        ) : (
+          <span className="pochette__initiales">{initiales}</span>
+        )}
       </div>
     </div>
   )

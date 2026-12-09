@@ -36,14 +36,15 @@ export default function FicheDisque() {
   if (!disque) return <p className="etat-vide">{t('disque.introuvable')}</p>
 
   // Tableau "étiquette → valeur" pour la liste d'informations.
+  // Une information inconnue (fréquent chez Discogs) n'est pas affichée.
   const infos = [
     ['format', disque.format],
     ['pays', disque.country],
     ['annee', disque.year],
     ['genre', disque.genres.join(', ')],
     ['style', disque.styles.join(', ')],
-    ['reference', disque.labels.map((l) => l.catno).join(', ')],
-  ]
+    ['reference', disque.labels.map((l) => l.catno).filter(Boolean).join(', ')],
+  ].filter(([, valeur]) => valeur)
 
   return (
     <article ref={conteneur} className="page fiche">
@@ -56,20 +57,27 @@ export default function FicheDisque() {
           <h1 data-anim>{disque.title}</h1>
           <p data-anim className="fiche__artiste">
             {/* Chaque artiste est un lien vers sa fiche */}
-            {disque.artists.map((a) => (
-              <Link key={a.id} to={`/artiste/${a.id}`}>
-                {a.name}
-              </Link>
-            ))}
+            {disque.artists.map((a, i) =>
+              a.id ? (
+                <Link key={a.id + i} to={`/artiste/${a.id}`}>
+                  {a.name}
+                </Link>
+              ) : (
+                <span key={a.name + i}>{a.name}</span>
+              ),
+            )}
           </p>
-          <p data-anim>
-            {t('disque.label')} :{' '}
-            {disque.labels.map((l) => (
-              <Link key={l.id} to={`/label/${l.id}`}>
-                {l.name}
-              </Link>
-            ))}
-          </p>
+          {disque.labels.length > 0 && (
+            <p data-anim>
+              {t('disque.label')} :{' '}
+              {disque.labels.map((l, i) => (
+                <span key={l.name + i}>
+                  {i > 0 && ', '}
+                  {l.id ? <Link to={`/label/${l.id}`}>{l.name}</Link> : l.name}
+                </span>
+              ))}
+            </p>
+          )}
 
           {/* <dl> = liste de définitions : idéale pour des paires étiquette / valeur */}
           <dl data-anim className="fiche__details">
@@ -84,6 +92,15 @@ export default function FicheDisque() {
           <div data-anim>
             <BoutonsListe idDisque={disque.id} />
           </div>
+
+          {/* Fiche Discogs : la source des informations, et ses éditions et prix */}
+          {disque.discogs && (
+            <p data-anim className="note-bas">
+              <a href={disque.discogs} target="_blank" rel="noreferrer">
+                {t('catalogue.voirSurDiscogs')} ↗
+              </a>
+            </p>
+          )}
 
           {/* Écoute et playlists : tout le disque d'un coup */}
           <div data-anim className="fiche__ecoute">

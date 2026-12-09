@@ -13,8 +13,11 @@ import listes from './routes/listes.js'
 import playlists from './routes/playlists.js'
 import videos from './routes/videos.js'
 import social from './routes/social.js'
+import catalogue from './routes/catalogue.js'
+import { creerClientDiscogs } from './discogs/client.js'
+import { creerCatalogue } from './discogs/catalogue.js'
 
-export async function creerApp({ config, base, journal = true }) {
+export async function creerApp({ config, base, journal = true, envoyerDiscogs }) {
   const app = Fastify({
     trustProxy: config.proxys || false,
     bodyLimit: 1024 * 1024, // 1 Mo
@@ -81,14 +84,19 @@ export async function creerApp({ config, base, journal = true }) {
     return aJour ? { etat: 'ok' } : reponse.code(503).send({ etat: 'migrations en attente' })
   })
 
-  const outils = { config, base, securite, photos }
-  for (const routes of [comptes, listes, playlists, videos, social]) {
+  // Catalogue Discogs (inactif sans clé : le site garde alors le catalogue de démo)
+  const clientDiscogs = creerClientDiscogs(config.discogs, envoyerDiscogs ? { envoyer: envoyerDiscogs } : {})
+  const catalogueDiscogs = creerCatalogue({ base, client: clientDiscogs })
+
+  const outils = { config, base, securite, photos, catalogue: catalogueDiscogs }
+  for (const routes of [comptes, listes, playlists, videos, social, catalogue]) {
     await app.register(routes, { prefix: config.prefixe, ...outils })
   }
 
   // Ménage : sessions expirées, une fois par heure.
   const menage = setInterval(() => {
     base('sessions').where('expire_le', '<', new Date()).del().catch((e) => app.log.error({ genre: e.code ?? e.name }, 'ménage des sessions'))
+    catalogueDiscogs.menage().catch((e) => app.log.error({ genre: e.code ?? e.name }, 'ménage du catalogue'))
   }, 3600 * 1000)
   menage.unref()
   app.addHook('onClose', async () => clearInterval(menage))

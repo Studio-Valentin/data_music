@@ -6,7 +6,8 @@
 // - Filtres et tri, comme sur la page de recherche
 // - Collection : notation par étoiles
 // - Wantlist : bouton "Je l'ai acheté" qui déplace le disque vers la collection
-// - Bouton "Importer depuis Discogs" : prévu à l'étape 7 de la feuille de route
+// - « Importer depuis Discogs » : la collection et / ou la wantlist publiques
+//   d'un compte Discogs (voir components/ImportDiscogs.jsx)
 // =============================================================
 import { useTranslation } from 'react-i18next'
 import { useListes } from '../context/ListesContext'
@@ -19,6 +20,7 @@ import PanneauFiltres from '../components/PanneauFiltres'
 import GrilleDisques from '../components/GrilleDisques'
 import NoteEtoiles from '../components/NoteEtoiles'
 import Chargement from '../components/Chargement'
+import ImportDiscogs from '../components/ImportDiscogs'
 
 export default function MaListe({ liste }) {
   const { t } = useTranslation()
@@ -68,10 +70,7 @@ export default function MaListe({ liste }) {
             {t(`profil.intro.${liste}`)}
           </p>
         </div>
-        {/* Import Discogs : prévu à l'étape 7 de la feuille de route */}
-        <button data-anim type="button" className="btn" disabled title={t('profil.import.bientot')}>
-          {t('profil.import.bouton')} <span className="badge">{t('commun.bientot')}</span>
-        </button>
+        <ImportDiscogs liste={liste} />
       </header>
 
       <div className="mise-en-page-filtres">

@@ -89,7 +89,9 @@ La page Sales et les prix ont été **retirés** (abandonnés dans le nouveau br
 
 **Écoute en mode démo :** 16 disques sur 31 ont des vidéos YouTube (champ `videos`, comme dans l'API Discogs, identifiants vérifiés). Pour les autres morceaux, le lecteur affiche « Pas d'écoute disponible » et propose de coller un lien YouTube. La recherche automatique sur YouTube (dernier recours) demandera un serveur et une clé d'API : elle est prévue mais désactivée.
 
-À venir (voir la feuille de route du [document de concept](02_Concept_Etat_de_l_art.md#8-feuille-de-route)) : import de playlists YouTube et BPM en ligne (étape 5B), import Discogs (étape 7).
+**Catalogue Discogs (mode API) :** quand le serveur a des identifiants Discogs, la recherche, les fiches disque, artiste et label et les pochettes viennent de Discogs (mention « Data provided by Discogs » en bas de page). « Importer depuis Discogs » (Collection, Wantlist) reprend les listes **publiques** d'un compte Discogs, avec les notes. Les disques de démo restent lisibles. Sans identifiants, le catalogue reste celui de la démo.
+
+À venir (voir la feuille de route du [document de concept](02_Concept_Etat_de_l_art.md#8-feuille-de-route)) : import de playlists YouTube et BPM en ligne (étape 5B).
 
 ## Organisation des fichiers
 
@@ -143,6 +145,7 @@ src/
 │   ├── api/                 Version serveur (client.js = les appels à /api)
 │   ├── catalogue.js         Disques, artistes, labels
 │   └── usernames.js · videosDiscogs.js   Règles communes aux deux versions
+│                            (catalogue.js : démo, ou Discogs par le serveur ; voir api/catalogue.js)
 ├── utils/                   rekordbox.js (lire l'export), vinyle.js (retrouver un disque), tonalite.js (Camelot),
 │                            enchainement.js (ordre « smart playlist »),
 │                            filtrerMorceaux.js, filtres.js, stockage.js, visuel.js (couleurs générées),

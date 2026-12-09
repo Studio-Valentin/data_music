@@ -17,7 +17,8 @@ export default function CarteDisque({ disque, children, avecBoutons = true }) {
           <h3 className="carte__titre">{disque.title}</h3>
           <p className="carte__artiste">{disque.artists.map((a) => a.name).join(', ')}</p>
           <p className="carte__meta">
-            {disque.labels[0].name} · {disque.year} · {disque.format}
+            {/* Un disque Discogs n'a pas toujours de label ni d'année connus */}
+            {[disque.labels[0]?.name, disque.year, disque.format].filter(Boolean).join(' · ')}
           </p>
         </div>
       </Link>

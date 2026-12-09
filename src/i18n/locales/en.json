@@ -238,7 +238,8 @@
   "pied": {
     "demo": "Prototype — catalogue and accounts are demo data.",
     "discogs": "With the Discogs API, the “Data provided by Discogs” notice will appear here.",
-    "api": "Prototype — the catalogue is a demo selection."
+    "api": "Prototype — the catalogue is a demo selection.",
+    "discogsNote": "The catalogue and covers come from Discogs, the collaborative music database."
   },
   "username": {
     "libelle": "Username",
@@ -486,6 +487,35 @@
       "soiMeme": "You cannot follow yourself.",
       "prive": "This profile is private.",
       "demande": "This request no longer exists."
+    }
+  },
+  "catalogue": {
+    "voirSurDiscogs": "View on Discogs",
+    "erreurs": {
+      "indisponible": "The Discogs catalogue is not responding right now. Please try again shortly.",
+      "occupe": "Lots of searches right now: please try again in a minute."
+    }
+  },
+  "discogs": {
+    "indisponible": "Discogs import is not available right now.",
+    "pseudo": "Your Discogs username",
+    "quoi": "Lists to import",
+    "public": "Only PUBLIC lists can be read (on Discogs: Settings › Privacy). Records already there are not added twice; your Discogs ratings are kept.",
+    "importer": "Import",
+    "enCours_one": "Importing… ({{count}} page read)",
+    "enCours_other": "Importing… ({{count}} pages read)",
+    "bilan": {
+      "collection_one": "Collection: {{count}} record added (out of {{trouves}} on Discogs).",
+      "collection_other": "Collection: {{count}} records added (out of {{trouves}} on Discogs).",
+      "wantlist_one": "Wantlist: {{count}} record added (out of {{trouves}} on Discogs).",
+      "wantlist_other": "Wantlist: {{count}} records added (out of {{trouves}} on Discogs)."
+    },
+    "erreurs": {
+      "pseudo": "This Discogs username is not valid.",
+      "utilisateur": "No Discogs account has this name.",
+      "prive": "This list is private on Discogs. Make it public (Settings › Privacy), then try again.",
+      "enCours": "An import is already running.",
+      "demo": "Discogs import does not exist in demo mode."
     }
   }
 }

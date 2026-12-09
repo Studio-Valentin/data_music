@@ -106,7 +106,7 @@ export function trier(disques, critere, extra = {}) {
     anneeDesc: (a, b) => b.year - a.year,
     anneeAsc: (a, b) => a.year - b.year,
     titre: (a, b) => a.title.localeCompare(b.title),
-    artiste: (a, b) => a.artists[0].name.localeCompare(b.artists[0].name),
+    artiste: (a, b) => (a.artists[0]?.name ?? '').localeCompare(b.artists[0]?.name ?? ''),
     ...extra,
   }
   const comparer = comparateurs[critere]
