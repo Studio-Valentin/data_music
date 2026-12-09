@@ -30,6 +30,8 @@
 .btn--danger { color: var(--color-danger); border-color: var(--color-danger); }
 .btn--actif { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-text); }
 .btn--fournisseur { width: 100%; }
+/* Bouton « interrupteur » enfoncé (aléatoire, suivie…) : cerclé et teinté de l'accent */
+.btn[aria-pressed='true'] { border-color: var(--color-accent); background: color-mix(in srgb, var(--color-accent) 15%, transparent); }
 
 .badge {
   display: inline-block;
@@ -588,6 +590,8 @@ label.btn:has(input:focus-visible) { outline: 2px solid var(--color-accent); out
 .lecteur__bouton:disabled { opacity: 0.35; cursor: default; }
 .lecteur__bouton--principal { background: var(--color-accent); color: var(--color-accent-text); }
 .lecteur__bouton--principal:hover:not(:disabled) { background: var(--color-accent); filter: brightness(1.1); }
+/* Interrupteur actif (lecture aléatoire) : cerclé de la couleur d'accent */
+.lecteur__bouton--actif { box-shadow: inset 0 0 0 2px var(--color-accent); background: color-mix(in srgb, var(--color-accent) 18%, transparent); }
 .lecteur__volume { display: flex; align-items: center; gap: 4px; margin-left: var(--space-s); font-size: 0.85rem; }
 .lecteur__volume input { width: 70px; accent-color: var(--color-accent); }
 @media (pointer: coarse) { .lecteur__volume { display: none; } }
@@ -716,3 +720,25 @@ label.btn:has(input:focus-visible) { outline: 2px solid var(--color-accent); out
 @media (max-width: 640px) { .import-discogs { justify-items: stretch; } }
 /* Description d'un artiste ou d'un label venue de Discogs : souvent longue */
 .entite__description { white-space: pre-line; max-width: 60rem; }
+
+/* ---------- Playlists collaboratives ---------- */
+.collaborateurs { display: grid; gap: var(--space-xs); margin-top: var(--space-s); }
+.collaborateurs__titre { margin: 0; font-weight: 600; font-size: 0.95rem; }
+.collaborateurs__liste { display: flex; flex-wrap: wrap; gap: var(--space-xs); list-style: none; margin: 0; padding: 0; }
+.collaborateurs__membre {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 4px 2px 10px;
+  border: 1px solid var(--color-border); border-radius: 999px;
+  font-size: 0.9rem;
+}
+.collaborateurs__retirer {
+  width: 28px; height: 28px; display: grid; place-items: center;
+  font: inherit; font-size: 0.8rem; color: var(--color-muted);
+  background: none; border: none; border-radius: 50%; cursor: pointer;
+}
+.collaborateurs__retirer:hover { background: var(--color-surface); color: var(--color-danger); }
+.collaborateurs__invitation { display: grid; gap: var(--space-xs); max-width: 360px; }
+.collaborateurs__boutons { display: flex; gap: var(--space-s); align-items: center; }
+.collaborateurs > .btn { justify-self: start; }
+.playlist__ajoute-par { opacity: 0.8; }
+.menu-playlist__auteur { opacity: 0.7; font-size: 0.85em; }

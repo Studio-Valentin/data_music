@@ -71,8 +71,26 @@ function ProposerVideo({ morceau }) {
 
 export default function Lecteur() {
   const { t } = useTranslation()
-  const { file, index, morceauCourant, etat, cause, temps, volume, attacherConteneur, fermer, chercher, precedent, basculer, suivant, changerVolume, choisir, retirerDeLaFile } =
-    useLecteur()
+  const {
+    file,
+    index,
+    morceauCourant,
+    etat,
+    cause,
+    temps,
+    volume,
+    aleatoire,
+    attacherConteneur,
+    fermer,
+    chercher,
+    precedent,
+    basculer,
+    suivant,
+    changerVolume,
+    choisir,
+    retirerDeLaFile,
+    basculerAleatoire,
+  } = useLecteur()
   const [fileOuverte, setFileOuverte] = useState(false)
   const racine = useRef(null)
 
@@ -178,6 +196,18 @@ export default function Lecteur() {
             ⏭
           </button>
 
+          {/* Lecture aléatoire : bouton « interrupteur » (aria-pressed dit s'il est actif) */}
+          <button
+            type="button"
+            className={aleatoire ? 'lecteur__bouton lecteur__bouton--actif' : 'lecteur__bouton'}
+            onClick={basculerAleatoire}
+            aria-pressed={aleatoire}
+            aria-label={t('lecteur.aleatoire')}
+            title={t(aleatoire ? 'lecteur.aleatoireActif' : 'lecteur.aleatoire')}
+          >
+            🔀
+          </button>
+
           {/* Volume : masqué sur mobile (iOS ne permet pas de le régler depuis une page web) */}
           <label className="lecteur__volume">
             <span aria-hidden="true">🔊</span>
@@ -201,7 +231,7 @@ export default function Lecteur() {
       {fileOuverte && (
         <ol className="lecteur__file">
           {file.map((m, i) => (
-            <li key={m.id + i} className={i === index ? 'lecteur__file-ligne lecteur__file-ligne--active' : 'lecteur__file-ligne'} aria-current={i === index ? 'true' : undefined}>
+            <li key={m.cleFile ?? m.id + i} className={i === index ? 'lecteur__file-ligne lecteur__file-ligne--active' : 'lecteur__file-ligne'} aria-current={i === index ? 'true' : undefined}>
               <button type="button" className="lecteur__file-choix" onClick={() => choisir(i)}>
                 <span className="lecteur__file-num">{i + 1}</span>
                 <span>

@@ -3,15 +3,22 @@
 //
 // Une playlist qu'on n'a pas le droit de voir répond "introuvable" (404),
 // exactement comme si elle n'existait pas : on ne révèle rien.
+//
+// Playlists COLLABORATIVES : l'auteur invite certains de ses abonnés, qui
+// peuvent alors ajouter, retirer et réordonner les morceaux.
+//   PUT    /playlists/:id/collaborateurs/:username  inviter (l'auteur)
+//   DELETE /playlists/:id/collaborateurs/:username  retirer (l'auteur), ou
+//                                                   quitter (le collaborateur lui-même)
 // =============================================================
 import { randomUUID } from 'node:crypto'
 import * as v from '../validation.js'
 import { introuvable, requeteInvalide } from '../erreurs.js'
-import { peutModifierPlaylist, peutVoirPlaylist, peutVoirProfil } from '../regles/visibilite.js'
+import { peutInviterCollaborateur, peutModifierMorceaux, peutModifierPlaylist, peutVoirPlaylist, peutVoirProfil } from '../regles/visibilite.js'
 import { statutAbonnement } from './social.js'
 
 const MAX_PLAYLISTS = 500
 const MAX_MORCEAUX = 2000
+const MAX_COLLABORATEURS = 20
 const absente = () => introuvable('playlists.erreurs.introuvable')
 
 // Le format attendu par le site (voir src/utils/morceaux.js)
@@ -30,16 +37,39 @@ const versMorceau = (m) => ({
   genre: m.genre,
   label: m.label,
   ajouteLe: m.ajoute_le,
+  ajoutePar: m.ajoute_par_nom ?? null, // username de qui l'a ajouté (playlists collaboratives)
 })
+
+// Est-ce que "utilisateurId" collabore à cette playlist ?
+export async function estCollaborateur(base, playlistId, utilisateurId) {
+  if (!utilisateurId) return false
+  return Boolean(await base('playlist_collaborateurs').where({ playlist_id: playlistId, utilisateur_id: utilisateurId }).first('playlist_id'))
+}
 
 export async function lirePlaylists(base, condition) {
   const playlists = await base('playlists').where(condition).orderBy([{ column: 'modifiee_le', order: 'desc' }, 'id'])
   if (!playlists.length) return []
-  const lignes = await base('playlist_morceaux')
-    .whereIn('playlist_id', playlists.map((p) => p.id))
-    .orderBy(['playlist_id', 'rang'])
+  const ids = playlists.map((p) => p.id)
+  // Les morceaux, avec le username de qui les a ajoutés
+  const lignes = await base('playlist_morceaux as m')
+    .leftJoin('utilisateurs as u', 'u.id', 'm.ajoute_par')
+    .whereIn('m.playlist_id', ids)
+    .orderBy([{ column: 'm.playlist_id' }, { column: 'm.rang' }])
+    .select('m.*', 'u.username as ajoute_par_nom')
   const parPlaylist = new Map(playlists.map((p) => [p.id, []]))
   for (const l of lignes) parPlaylist.get(l.playlist_id)?.push(versMorceau(l))
+  // Nombre d'abonnés de chaque playlist (membres qui la suivent), en une requête
+  const abonnes = new Map(
+    (await base('playlists_suivies').whereIn('playlist_id', ids).groupBy('playlist_id').select('playlist_id').count({ n: '*' })).map((l) => [l.playlist_id, Number(l.n)]),
+  )
+  // Collaborateurs : seulement leur username (jamais l'e-mail)
+  const collaborateurs = new Map(playlists.map((p) => [p.id, []]))
+  const liens = await base('playlist_collaborateurs as c')
+    .join('utilisateurs as u', 'u.id', 'c.utilisateur_id')
+    .whereIn('c.playlist_id', ids)
+    .orderBy([{ column: 'c.ajoute_le' }, { column: 'u.username' }])
+    .select('c.playlist_id', 'u.username')
+  for (const l of liens) collaborateurs.get(l.playlist_id)?.push({ username: l.username })
   return playlists.map((p) => ({
     id: p.id,
     proprietaireId: p.proprietaire_id,
@@ -50,6 +80,8 @@ export async function lirePlaylists(base, condition) {
     creeLe: p.creee_le,
     modifieLe: p.modifiee_le,
     morceaux: parPlaylist.get(p.id),
+    abonnes: abonnes.get(p.id) ?? 0,
+    collaborateurs: collaborateurs.get(p.id),
   }))
 }
 
@@ -58,12 +90,17 @@ export default async function playlists(app, { config, base, securite }) {
   const lire = async (id) => (await lirePlaylists(base, { id }))[0]
 
   // Modifie UNE playlist. La ligne est verrouillée pendant l'opération :
-  // deux modifications simultanées passent l'une après l'autre.
-  async function modifier(requete, action) {
+  // deux modifications simultanées (l'auteur et un collaborateur…) passent
+  // l'une après l'autre.
+  // niveau 'proprietaire' : nom, visibilité, smart ; 'morceaux' : aussi les collaborateurs.
+  async function modifier(requete, action, niveau = 'proprietaire') {
     const id = v.uuid(requete.params.id)
+    const moi = requete.utilisateur.id
     await base.transaction(async (t) => {
       const p = id && (await t('playlists').where({ id }).forUpdate().first())
-      if (!p || !peutModifierPlaylist(p, requete.utilisateur.id)) throw absente()
+      const autorise =
+        p && (niveau === 'morceaux' ? peutModifierMorceaux(p, moi, await estCollaborateur(t, id, moi)) : peutModifierPlaylist(p, moi))
+      if (!autorise) throw absente()
       await action(t, id)
       await t('playlists').where({ id }).update({ modifiee_le: new Date() })
     })
@@ -71,7 +108,8 @@ export default async function playlists(app, { config, base, securite }) {
   }
 
   // Ajoute à la fin, sans doublon. Renvoie le nombre de morceaux ajoutés.
-  async function ajouterALaFin(t, playlist_id, morceaux) {
+  // "ajoute_par" : le membre qui ajoute (affiché dans une playlist collaborative).
+  async function ajouterALaFin(t, playlist_id, morceaux, ajoute_par) {
     const presents = await t('playlist_morceaux').where({ playlist_id }).select('morceau_id', 'rang')
     const connus = new Set(presents.map((m) => m.morceau_id))
     let rang = presents.reduce((max, m) => Math.max(max, m.rang + 1), 0)
@@ -79,7 +117,7 @@ export default async function playlists(app, { config, base, securite }) {
     for (const m of morceaux) {
       if (connus.has(m.morceau_id)) continue
       connus.add(m.morceau_id)
-      lignes.push({ ...m, playlist_id, rang: rang++, ajoute_le: new Date() })
+      lignes.push({ ...m, playlist_id, rang: rang++, ajoute_le: new Date(), ajoute_par })
     }
     if (connus.size > MAX_MORCEAUX) throw requeteInvalide('erreurs.limite')
     if (lignes.length) await t.batchInsert('playlist_morceaux', lignes, 200)
@@ -87,7 +125,16 @@ export default async function playlists(app, { config, base, securite }) {
   }
 
   // ---------- Lecture ----------
-  app.get('/playlists', membre, (requete) => lirePlaylists(base, { proprietaire_id: requete.utilisateur.id }))
+  // Mes playlists ET celles auxquelles je collabore (avec leur auteur).
+  app.get('/playlists', membre, async (requete) => {
+    const moi = requete.utilisateur.id
+    const liste = await lirePlaylists(base, (q) =>
+      q.where('proprietaire_id', moi).orWhereIn('id', base('playlist_collaborateurs').where('utilisateur_id', moi).select('playlist_id')),
+    )
+    const autres = [...new Set(liste.filter((p) => p.proprietaireId !== moi).map((p) => p.proprietaireId))]
+    const noms = new Map((autres.length ? await base('utilisateurs').whereIn('id', autres).select('id', 'username') : []).map((u) => [u.id, u.username]))
+    return liste.map((p) => (p.proprietaireId === moi ? p : { ...p, auteur: { username: noms.get(p.proprietaireId) }, collaborative: true }))
+  })
 
   app.get('/playlists/:id', async (requete) => {
     const lecteurId = requete.utilisateur?.id ?? null
@@ -95,11 +142,12 @@ export default async function playlists(app, { config, base, securite }) {
     const ligne = id && (await base('playlists').where({ id }).first())
     const auteur = ligne && (await base('utilisateurs').where({ id: ligne.proprietaire_id }).first('id', 'username', 'photo', 'est_public'))
     const abonne = ligne ? (await statutAbonnement(base, lecteurId, ligne.proprietaire_id)) === 'accepte' : false
-    if (!ligne || !peutVoirPlaylist(ligne, auteur, lecteurId, abonne)) throw absente()
+    const collaborateur = ligne ? await estCollaborateur(base, id, lecteurId) : false
+    if (!ligne || !peutVoirPlaylist(ligne, auteur, lecteurId, abonne, collaborateur)) throw absente()
     const photo = auteur.photo && peutVoirProfil(auteur, lecteurId, abonne) ? `${config.prefixe}/photos/${auteur.photo}` : null
     const suivie = Boolean(lecteurId && (await base('playlists_suivies').where({ utilisateur_id: lecteurId, playlist_id: id }).first('playlist_id')))
     // De l'auteur, on ne montre que le username et la photo (jamais l'e-mail).
-    return { ...(await lire(id)), auteur: { username: auteur.username, photo }, suivie }
+    return { ...(await lire(id)), auteur: { username: auteur.username, photo }, suivie, collaborative: collaborateur }
   })
 
   // ---------- Création, modification, suppression ----------
@@ -115,7 +163,7 @@ export default async function playlists(app, { config, base, securite }) {
       const { total } = await t('playlists').where({ proprietaire_id }).count({ total: '*' }).first()
       if (total >= MAX_PLAYLISTS) throw requeteInvalide('erreurs.limite')
       await t('playlists').insert({ id, proprietaire_id, nom, origine, creee_le: maintenant, modifiee_le: maintenant }) // privée par défaut
-      await ajouterALaFin(t, id, morceaux)
+      await ajouterALaFin(t, id, morceaux, proprietaire_id)
     })
     reponse.code(201)
     return lire(id)
@@ -142,15 +190,19 @@ export default async function playlists(app, { config, base, securite }) {
   app.post('/playlists/:id/morceaux', membre, async (requete) => {
     const morceaux = v.morceaux(requete.body?.morceaux, MAX_MORCEAUX)
     let ajoutes = 0
-    const id = await modifier(requete, async (t, playlistId) => {
-      ajoutes = await ajouterALaFin(t, playlistId, morceaux)
-    })
+    const id = await modifier(
+      requete,
+      async (t, playlistId) => {
+        ajoutes = await ajouterALaFin(t, playlistId, morceaux, requete.utilisateur.id)
+      },
+      'morceaux',
+    )
     return { playlist: await lire(id), ajoutes, doublons: morceaux.length - ajoutes }
   })
 
   app.delete('/playlists/:id/morceaux', membre, async (requete) => {
     const morceau_id = v.morceauId(requete.query.morceau)
-    return lire(await modifier(requete, (t, playlist_id) => t('playlist_morceaux').where({ playlist_id, morceau_id }).del()))
+    return lire(await modifier(requete, (t, playlist_id) => t('playlist_morceaux').where({ playlist_id, morceau_id }).del(), 'morceaux'))
   })
 
   // Corriger à la main le BPM et la tonalité d'un morceau.
@@ -163,7 +215,7 @@ export default async function playlists(app, { config, base, securite }) {
       const present = await t('playlist_morceaux').where({ playlist_id, morceau_id }).first('rang')
       if (!present) throw introuvable()
       await t('playlist_morceaux').where({ playlist_id, morceau_id }).update({ bpm, tonalite, source_bpm })
-    })
+    }, 'morceaux')
     return lire(id)
   })
 
@@ -178,7 +230,45 @@ export default async function playlists(app, { config, base, securite }) {
       for (const [rang, l] of lignes.entries()) {
         if (l.rang !== rang) await t('playlist_morceaux').where({ playlist_id, morceau_id: l.morceau_id }).update({ rang })
       }
+    }, 'morceaux')
+    return lire(id)
+  })
+
+  // ---------- Collaborateurs ----------
+  async function membreNomme(texte) {
+    const nom = String(texte ?? '').trim().toLowerCase().replace(/^@/, '')
+    const u = /^[a-z0-9_.]{3,20}$/.test(nom) && (await base('utilisateurs').where({ username: nom }).first('id', 'username'))
+    if (!u) throw introuvable('social.erreurs.introuvable')
+    return u
+  }
+
+  // Inviter un de MES abonnés acceptés à modifier les morceaux.
+  app.put('/playlists/:id/collaborateurs/:username', membre, async (requete) => {
+    const moi = requete.utilisateur.id
+    const invite = await membreNomme(requete.params.username)
+    const id = await modifier(requete, async (t, playlist_id) => {
+      const abonne = (await statutAbonnement(t, invite.id, moi)) === 'accepte'
+      if (!peutInviterCollaborateur(moi, invite, abonne)) throw requeteInvalide('playlist.collaborateurs.erreurs.pasAbonne')
+      const { n } = await t('playlist_collaborateurs').where({ playlist_id }).count({ n: '*' }).first()
+      if (n >= MAX_COLLABORATEURS) throw requeteInvalide('erreurs.limite')
+      await t('playlist_collaborateurs').insert({ playlist_id, utilisateur_id: invite.id, ajoute_le: new Date() }).onConflict().ignore()
     })
+    return lire(id)
+  })
+
+  // Retirer un collaborateur (l'auteur), ou quitter la playlist (le collaborateur).
+  app.delete('/playlists/:id/collaborateurs/:username', membre, async (requete, reponse) => {
+    const moi = requete.utilisateur.id
+    const id = v.uuid(requete.params.id)
+    const cible = await membreNomme(requete.params.username)
+    const p = id && (await base('playlists').where({ id }).first('id', 'proprietaire_id'))
+    const proprietaire = p && peutModifierPlaylist(p, moi)
+    const moiMeme = p && cible.id === moi && (await estCollaborateur(base, id, moi))
+    if (!proprietaire && !moiMeme) throw absente()
+    if (cible.id === p.proprietaire_id) throw requeteInvalide('playlist.collaborateurs.erreurs.auteur')
+    await base('playlist_collaborateurs').where({ playlist_id: id, utilisateur_id: cible.id }).del()
+    // Celui qui quitte n'a plus accès (si elle est privée) : on ne lui renvoie rien
+    if (moiMeme) return reponse.code(204).send()
     return lire(id)
   })
 }

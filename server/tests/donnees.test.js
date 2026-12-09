@@ -34,8 +34,9 @@ test('playlists : créer, renommer, doublons, réordonner, retirer, supprimer', 
   const u = '/playlists/' + p.id
   const ordre = (x) => x.morceaux.map((m) => m.titre.slice(-1)).join('')
   assert.equal(ordre(p), '1234')
-  const { ajouteLe, ...premier } = p.morceaux[0]
+  const { ajouteLe, ajoutePar, ...premier } = p.morceaux[0]
   assert.ok(!Number.isNaN(Date.parse(ajouteLe)))
+  assert.equal(ajoutePar, null) // ce membre n'a pas encore de username
   assert.deepEqual(premier, morceau(1)) // rien n'est perdu ni transformé
   assert.equal(ordre((await n.appel('PUT', u + '/ordre', { de: 0, vers: 2 })).corps), '2314')
   assert.equal(ordre((await n.appel('PUT', u + '/ordre', { de: 3, vers: 0 })).corps), '4231')
@@ -86,8 +87,8 @@ test('import rekordbox : BPM, tonalité, genre et label conservés', async () =>
   const m = { ...morceau(1), id: 'rb:abc', disqueId: null, disqueTitre: null, position: null, bpm: 124.98, tonalite: '8A', sourceBpm: 'rekordbox', genre: 'House', label: 'Roulé' }
   const p = (await n.appel('POST', '/playlists', { nom: 'Set', origine: 'rekordbox', morceaux: [{ ...m, chemin: 'file://localhost/Users/moi/x.mp3' }] })).corps
   assert.equal(p.origine, 'rekordbox')
-  const { ajouteLe, ...relu } = p.morceaux[0]
-  assert.ok(ajouteLe)
+  const { ajouteLe, ajoutePar, ...relu } = p.morceaux[0]
+  assert.ok(ajouteLe && ajoutePar === null)
   assert.deepEqual(relu, m) // et le chemin du fichier n'est pas gardé
   for (const faux of [{ bpm: 5 }, { bpm: 1000 }, { bpm: '124' }, { tonalite: '13A' }, { tonalite: 'Am' }, { sourceBpm: 'x' }, { genre: 'x'.repeat(101) }]) {
     assert.equal((await n.appel('POST', '/playlists', { nom: 'X', morceaux: [{ ...m, ...faux }] })).statut, 400, JSON.stringify(faux))

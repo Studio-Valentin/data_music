@@ -6,7 +6,8 @@
 //   libelle  : texte du bouton (sinon, juste « + » avec un libellé accessible)
 //   titre    : nom de ce qu'on ajoute, pour le lecteur d'écran (« Ajouter Teardrop à… »)
 //
-// Le menu liste mes playlists (✓ si le morceau y est déjà) et permet
+// Le menu liste mes playlists, et celles auxquelles je collabore (avec
+// « @auteur »), ✓ si le morceau y est déjà ; il permet
 // d'en créer une nouvelle directement. Il se ferme avec Échap ou en
 // cliquant ailleurs. S'il n'y a pas assez de place en dessous (bas de
 // l'écran, ou lecteur ouvert), il s'ouvre vers le haut.
@@ -110,7 +111,10 @@ export default function MenuPlaylist({ morceaux, libelle, titre }) {
                 {playlists.map((p) => (
                   <li key={p.id}>
                     <button type="button" className="menu-playlist__choix" onClick={() => ajouterA(p)}>
-                      <span>{p.nom}</span>
+                      <span>
+                        {p.nom}
+                        {p.collaborative && p.auteur?.username && <span className="menu-playlist__auteur"> · @{p.auteur.username}</span>}
+                      </span>
                       <span className="menu-playlist__info">{contientTout(p) ? '✓' : p.morceaux.length}</span>
                     </button>
                   </li>

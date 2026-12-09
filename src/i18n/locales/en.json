@@ -292,7 +292,10 @@
       "chargement": "The YouTube player cannot be loaded.",
       "lienInvalide": "This is not a YouTube video link.",
       "connexion": "Log in to suggest a video."
-    }
+    },
+    "aleatoire": "Shuffle",
+    "aleatoireActif": "Shuffle: on",
+    "aleatoireCourt": "Shuffle"
   },
   "playlists": {
     "titre": "My playlists",
@@ -323,6 +326,10 @@
       "nomLong": "Name too long: 60 characters max.",
       "introuvable": "This playlist cannot be found.",
       "stockage": "Browser storage is full."
+    },
+    "collaboratives": {
+      "titre": "Collaborative playlists",
+      "intro": "Members invited you to add to their playlist: you can add, remove and reorder tracks."
     }
   },
   "playlist": {
@@ -375,6 +382,28 @@
         "parfait": "smooth",
         "bon": "good",
         "difficile": "rough"
+      }
+    },
+    "abonnes_one": "{{count}} follower",
+    "abonnes_other": "{{count}} followers",
+    "collaborateurs": {
+      "type": "Collaborative",
+      "titre": "Collaborators",
+      "aucun": "none yet",
+      "inviter": "Invite",
+      "choisir": "From your followers",
+      "explication": "A collaborator can add, remove and reorder tracks. The name, visibility and smart option stay yours.",
+      "aucunAbonne": "No follower to invite. Only your followers can become collaborators.",
+      "invite": "@{{username}} can now add to this playlist.",
+      "retirer": "Remove @{{username}} from collaborators",
+      "retire": "@{{username}} no longer collaborates on this playlist.",
+      "confirmerRetrait": "Remove @{{username}} from collaborators? Their tracks stay in the playlist.",
+      "quitter": "Leave this playlist",
+      "confirmerDepart": "Leave the playlist “{{nom}}”? Your tracks stay in it.",
+      "ajoutePar": "added by @{{username}}",
+      "erreurs": {
+        "pasAbonne": "Only your followers can be invited.",
+        "auteur": "The author cannot leave their own playlist."
       }
     }
   },

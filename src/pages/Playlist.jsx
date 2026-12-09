@@ -1,10 +1,13 @@
 // =============================================================
 // Playlist.jsx — Une playlist (/playlist/:id).
 //
-// Deux cas :
+// Trois cas :
 //   - c'est MA playlist : je peux la renommer, la rendre publique ou
 //     privée, la partager, la supprimer, et gérer ses morceaux
 //     (retirer, réordonner par glisser-déposer : souris, doigt ou clavier) ;
+//     j'invite aussi des collaborateurs (parmi mes abonnés) ;
+//   - j'y COLLABORE (l'auteur m'a invité) : je gère ses morceaux comme
+//     l'auteur, mais pas son nom, sa visibilité ni l'option smart ;
 //   - c'est la playlist d'un autre : visible seulement si elle ET le
 //     profil de son auteur sont publics, en lecture seule (même sans
 //     compte, via un lien partagé).
@@ -39,6 +42,7 @@ import useApparition from '../animations/useApparition'
 import { partagerLien } from '../utils/partage'
 import { signalerErreur } from '../utils/signaler'
 import CouverturePlaylist from '../components/CouverturePlaylist'
+import Collaborateurs from '../components/Collaborateurs'
 import Egaliseur from '../components/Egaliseur'
 import PanneauFiltres from '../components/PanneauFiltres'
 import Chargement from '../components/Chargement'
@@ -66,7 +70,8 @@ export default function Playlist() {
   const mesPlaylists = usePlaylists()
   const lecteur = useLecteur()
 
-  // Ma playlist ? Elle est déjà dans le contexte (et se met à jour toute seule).
+  // Ma playlist, ou une playlist à laquelle je collabore ? Elle est déjà dans
+  // le contexte (et se met à jour toute seule).
   const mienne = mesPlaylists.trouver(id)
   // Sinon, on demande au service si on a le droit de la voir.
   const { donnees: autre, chargement, erreur } = useChargement(
@@ -74,7 +79,9 @@ export default function Playlist() {
     [id, Boolean(mienne), utilisateur?.id],
   )
   const playlist = mienne ?? autre
-  const estProprietaire = Boolean(mienne)
+  const peutEditer = Boolean(mienne) // les morceaux : l'auteur et ses collaborateurs
+  const estProprietaire = peutEditer && !mienne.collaborative // le reste : l'auteur seulement
+  const collaborative = (playlist?.collaborateurs?.length ?? 0) > 0
 
   // Suivie ou non : la réponse du serveur, ou mon dernier clic sur cette playlist
   const [suiviLocal, setSuiviLocal] = useState(null) // { id, suivie }
@@ -117,7 +124,7 @@ export default function Playlist() {
   // On ne réordonne que la playlist complète, dans son ordre : avec un filtre
   // ou un tri, la place d'un morceau à l'écran n'est pas sa place réelle.
   // Idem en smart : l'ordre affiché est calculé, ce n'est pas l'ordre enregistré.
-  const reordonnable = estProprietaire && !filtre && tri === 'ordre' && !smart
+  const reordonnable = peutEditer && !filtre && tri === 'ordre' && !smart
 
   const deplacer = (de, vers) => {
     const nouvelOrdre = [...morceaux]
@@ -216,6 +223,7 @@ export default function Playlist() {
         <div className="playlist__identite">
           <p className="playlist__type">
             {t('playlist.type')} · {playlist.estPublique ? t('playlists.publique') : `🔒 ${t('playlists.privee')}`}
+            {collaborative && ` · ${t('playlist.collaborateurs.type')}`}
           </p>
 
           {renommage === null ? (
@@ -248,6 +256,8 @@ export default function Playlist() {
               </>
             )}
             {t('playlists.nbMorceaux', { count: playlist.morceaux.length })}
+            {/* Compteur d'abonnés : les membres qui suivent cette playlist */}
+            {playlist.abonnes > 0 && <> · {t('playlist.abonnes', { count: playlist.abonnes })}</>}
           </p>
 
           <div className="playlist__actions">
@@ -255,11 +265,15 @@ export default function Playlist() {
             <button type="button" className="btn btn--plein" disabled={affiches.length === 0} onClick={() => lecteur.lire(affiches)}>
               ▶ {filtre ? t('playlist.ecouterSelection', { count: affiches.length }) : t('playlist.toutEcouter')}
             </button>
+            {/* Lecture aléatoire : le même interrupteur que dans le lecteur */}
+            <button type="button" className="btn" aria-pressed={lecteur.aleatoire} onClick={lecteur.basculerAleatoire}>
+              🔀 {t('lecteur.aleatoireCourt')}
+            </button>
             <button type="button" className="btn" onClick={partager}>
               {t('profil.partage.bouton')}
             </button>
             {/* Playlist d'un autre membre : la suivre, ou copier ses morceaux chez moi */}
-            {!estProprietaire && utilisateur && (
+            {!peutEditer && utilisateur && (
               <>
                 <button type="button" className="btn" aria-pressed={suivie} onClick={basculerSuivi}>
                   {suivie ? t('social.suivie') : t('social.suivre')}
@@ -305,6 +319,8 @@ export default function Playlist() {
           )}
           {!estProprietaire && smart && <p className="note-bas">{t('playlist.smart.noteAutre')}</p>}
 
+          <Collaborateurs playlist={playlist} estProprietaire={estProprietaire} estCollaborateur={peutEditer && !estProprietaire} />
+
           {message && (
             <p className={`message message--${message.type}`} role={message.type === 'erreur' ? 'alert' : 'status'}>
               {message.texte}
@@ -315,7 +331,7 @@ export default function Playlist() {
 
       {/* Morceaux */}
       {playlist.morceaux.length === 0 ? (
-        <p className="etat-vide">{estProprietaire ? t('playlist.vide') : t('playlist.videAutre')}</p>
+        <p className="etat-vide">{peutEditer ? t('playlist.vide') : t('playlist.videAutre')}</p>
       ) : (
         <div className="mise-en-page-filtres">
           <PanneauFiltres options={options} filtres={{ ...filtres, tri }} modifier={modifier} reinitialiser={reinitialiser} tris={TRIS_PLAYLIST.filter((x) => avecBpm || !x.startsWith('bpm'))} />
@@ -333,7 +349,7 @@ export default function Playlist() {
             )}
 
             {/* Réordonner n'a de sens que sur la playlist complète, dans son ordre */}
-            {estProprietaire && !reordonnable && (filtre || tri !== 'ordre') && (
+            {peutEditer && !reordonnable && (filtre || tri !== 'ordre') && (
               <p className="note-bas playlist__note">
                 {t('playlist.reordonnerImpossible')}{' '}
                 <button type="button" className="btn btn--lien" onClick={() => reinitialiser({ tri: '' })}>
@@ -396,6 +412,8 @@ export default function Playlist() {
                               {m.disqueId ? <Link to={`/disque/${m.disqueId}`}>{m.disqueTitre}</Link> : m.disqueTitre}
                             </>
                           )}
+                          {/* Playlist collaborative : qui a ajouté ce morceau */}
+                          {collaborative && m.ajoutePar && <span className="playlist__ajoute-par"> · {t('playlist.collaborateurs.ajoutePar', { username: m.ajoutePar })}</span>}
                         </span>
                       </span>
                       {qualite && (
@@ -404,8 +422,8 @@ export default function Playlist() {
                           <span aria-hidden="true">{t(`playlist.smart.qualites.${qualite}`)}</span>
                         </span>
                       )}
-                      <BadgeBpm morceau={m} onModifier={estProprietaire ? (v) => mesPlaylists.modifierBpm(playlist.id, m.id, v) : undefined} />
-                      {estProprietaire && (
+                      <BadgeBpm morceau={m} onModifier={peutEditer ? (v) => mesPlaylists.modifierBpm(playlist.id, m.id, v) : undefined} />
+                      {peutEditer && (
                         <button type="button" className="playlist__retirer" onClick={() => mesPlaylists.retirerMorceau(playlist.id, m.id).catch((err) => signalerErreur(err.message))} aria-label={t('playlist.retirer', { titre: m.titre })}>
                           ✕
                         </button>

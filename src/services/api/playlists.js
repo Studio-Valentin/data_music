@@ -29,3 +29,6 @@ export const ajouterMorceaux = (_userId, id, morceaux) => appel('POST', chemin(i
 export const retirerMorceau = (_userId, id, morceauId) => appel('DELETE', chemin(id, `/morceaux?morceau=${encodeURIComponent(morceauId)}`))
 export const modifierBpm = (_userId, id, morceauId, { bpm, tonalite }) => appel('PATCH', chemin(id, `/morceaux?morceau=${encodeURIComponent(morceauId)}`), { bpm, tonalite })
 export const deplacerMorceau = (_userId, id, de, vers) => appel('PUT', chemin(id, '/ordre'), { de, vers })
+// Playlists collaboratives : inviter un abonné, le retirer, ou quitter (son propre username)
+export const ajouterCollaborateur = (_userId, id, username) => appel('PUT', chemin(id, `/collaborateurs/${encodeURIComponent(username)}`))
+export const retirerCollaborateur = async (_userId, id, username) => (await appel('DELETE', chemin(id, `/collaborateurs/${encodeURIComponent(username)}`))) ?? null

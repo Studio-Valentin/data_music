@@ -13,8 +13,15 @@
 //     smart: false,                ← ordre « smart » à l'affichage (utils/enchainement.js)
 //     origine: 'creee',            ← plus tard aussi 'youtube' | 'rekordbox'
 //     creeLe, modifieLe,
-//     morceaux: [{ …morceau (voir utils/morceaux.js), ajouteLe }]
+//     morceaux: [{ …morceau (voir utils/morceaux.js), ajouteLe, ajoutePar }],
+//     collaborateurs: [userId]     ← membres invités à modifier les morceaux
 //   }
+// « ajoutePar » et « collaborateurs » sont rangés par identifiant ; les pages
+// reçoivent des usernames (voir pourAffichage), comme avec le serveur.
+//
+// Playlist COLLABORATIVE : l'auteur invite certains de ses abonnés ; ils
+// peuvent ajouter, retirer, réordonner les morceaux et corriger les BPM.
+// Le nom, la visibilité, l'option smart et la suppression restent à l'auteur.
 //
 // Les erreurs sont des clés de traduction (ex. 'playlists.erreurs.nomVide').
 //
@@ -23,11 +30,12 @@
 import { lire, ecrire, attendre } from '../../utils/stockage'
 import { morceauDepuisPiste } from '../../utils/morceaux'
 import catalogue from '../../data/demo/releases.json'
-import { profilPublicDe } from './comptes'
-import { estSuivie, statutAbonnement } from './social'
+import { lireComptes, profilPublicDe } from './comptes'
+import { estSuivie, nbAbonnesPlaylist, statutAbonnement } from './social'
 
 const CLE = 'playlists'
 const NOM_MAX = 60
+const MAX_COLLABORATEURS = 20
 
 export function toutesLesPlaylists() {
   return toutes()
@@ -51,25 +59,43 @@ function verifierNom(nom) {
   return propre
 }
 
-// Applique "transformation" à UNE playlist de l'utilisateur, puis enregistre.
-// Seul le propriétaire peut modifier sa playlist.
-function modifier(userId, playlistId, transformation) {
+const collabore = (p, userId) => Boolean(userId) && (p.collaborateurs ?? []).includes(userId)
+
+// Ce que voient les pages (même forme que la réponse du serveur) :
+// usernames au lieu des identifiants, et nombre d'abonnés de la playlist.
+export function pourAffichage(p) {
+  const noms = new Map(lireComptes().map((c) => [c.id, c.username]))
+  return {
+    ...p,
+    abonnes: nbAbonnesPlaylist(p.id),
+    collaborateurs: (p.collaborateurs ?? []).filter((id) => noms.get(id)).map((id) => ({ username: noms.get(id) })),
+    morceaux: p.morceaux.map((m) => ({ ...m, ajoutePar: (m.ajoutePar && noms.get(m.ajoutePar)) || null })),
+  }
+}
+
+// Applique "transformation" à UNE playlist, puis enregistre.
+// niveau 'proprietaire' : seul l'auteur ; 'morceaux' : l'auteur et ses collaborateurs.
+function modifier(userId, playlistId, transformation, niveau = 'proprietaire') {
   const playlists = toutes()
-  const index = playlists.findIndex((p) => p.id === playlistId && p.proprietaireId === userId)
+  const index = playlists.findIndex((p) => p.id === playlistId && (p.proprietaireId === userId || (niveau === 'morceaux' && collabore(p, userId))))
   if (index === -1) throw new Error('playlists.erreurs.introuvable')
   playlists[index] = { ...transformation(playlists[index]), modifieLe: maintenant() }
   enregistrer(playlists)
-  return playlists[index]
+  return pourAffichage(playlists[index])
 }
 
 // ---------- Lecture ----------
 
-// Mes playlists, de la plus récemment modifiée à la plus ancienne.
+// Mes playlists et celles auxquelles je collabore (avec leur auteur),
+// de la plus récemment modifiée à la plus ancienne.
 export async function getMesPlaylists(userId) {
   await attendre(120)
   return toutes()
-    .filter((p) => p.proprietaireId === userId)
+    .filter((p) => p.proprietaireId === userId || collabore(p, userId))
     .sort((a, b) => b.modifieLe.localeCompare(a.modifieLe))
+    .map((p) =>
+      p.proprietaireId === userId ? pourAffichage(p) : { ...pourAffichage(p), auteur: { username: profilPublicDe(p.proprietaireId)?.username }, collaborative: true },
+    )
 }
 
 // Une playlist, si la personne a le droit de la voir :
@@ -84,8 +110,9 @@ export async function getPlaylist(playlistId, userId) {
   if (!playlist) return null
   const auteur = profilPublicDe(playlist.proprietaireId)
   const abonne = statutAbonnement(userId, playlist.proprietaireId) === 'accepte'
-  const visible = playlist.proprietaireId === userId || (playlist.estPublique && (auteur?.estPublic || abonne))
-  return visible ? { ...playlist, auteur, suivie: estSuivie(userId, playlistId) } : null
+  const collaborateur = collabore(playlist, userId)
+  const visible = playlist.proprietaireId === userId || collaborateur || (playlist.estPublique && (auteur?.estPublic || abonne))
+  return visible ? { ...pourAffichage(playlist), auteur, suivie: estSuivie(userId, playlistId), collaborative: collaborateur } : null
 }
 
 // ---------- Création, modification, suppression ----------
@@ -101,10 +128,11 @@ export async function creerPlaylist(userId, nom, morceauxInitiaux = [], origine 
     origine,
     creeLe: date,
     modifieLe: date,
-    morceaux: morceauxInitiaux.map((m) => ({ ...m, ajouteLe: date })),
+    morceaux: morceauxInitiaux.map((m) => ({ ...m, ajouteLe: date, ajoutePar: userId })),
+    collaborateurs: [],
   }
   enregistrer([...toutes(), playlist])
-  return playlist
+  return pourAffichage(playlist)
 }
 
 export async function renommerPlaylist(userId, playlistId, nom) {
@@ -140,14 +168,14 @@ export async function ajouterMorceaux(userId, playlistId, morceaux) {
   const playlist = modifier(userId, playlistId, (p) => {
     const nouveaux = morceaux.filter((m) => !p.morceaux.some((x) => x.id === m.id))
     ajoutes = nouveaux.length
-    return { ...p, morceaux: [...p.morceaux, ...nouveaux.map((m) => ({ ...m, ajouteLe: maintenant() }))] }
-  })
+    return { ...p, morceaux: [...p.morceaux, ...nouveaux.map((m) => ({ ...m, ajouteLe: maintenant(), ajoutePar: userId }))] }
+  }, 'morceaux')
   return { playlist, ajoutes, doublons: morceaux.length - ajoutes }
 }
 
 export async function retirerMorceau(userId, playlistId, morceauId) {
   await attendre(80)
-  return modifier(userId, playlistId, (p) => ({ ...p, morceaux: p.morceaux.filter((m) => m.id !== morceauId) }))
+  return modifier(userId, playlistId, (p) => ({ ...p, morceaux: p.morceaux.filter((m) => m.id !== morceauId) }), 'morceaux')
 }
 
 // Corrige à la main le BPM et la tonalité d'un morceau.
@@ -158,7 +186,7 @@ export async function modifierBpm(userId, playlistId, morceauId, { bpm, tonalite
   return modifier(userId, playlistId, (p) => ({
     ...p,
     morceaux: p.morceaux.map((m) => (m.id === morceauId ? { ...m, bpm, tonalite, sourceBpm } : m)),
-  }))
+  }), 'morceaux')
 }
 
 // Déplace le morceau situé à "de" vers la position "vers" (indices à partir de 0).
@@ -170,14 +198,59 @@ export async function deplacerMorceau(userId, playlistId, de, vers) {
     const [deplace] = morceaux.splice(de, 1) // on le retire…
     morceaux.splice(vers, 0, deplace) // …puis on le réinsère à sa nouvelle place
     return { ...p, morceaux }
+  }, 'morceaux')
+}
+
+// ---------- Collaborateurs ----------
+
+function membreNomme(username) {
+  const nom = String(username ?? '').trim().toLowerCase().replace(/^@/, '')
+  const compte = lireComptes().find((c) => c.username === nom)
+  if (!compte) throw new Error('social.erreurs.introuvable')
+  return compte
+}
+
+// L'auteur invite un de ses abonnés acceptés.
+export async function ajouterCollaborateur(userId, playlistId, username) {
+  await attendre(100)
+  const invite = membreNomme(username)
+  if (invite.id === userId || statutAbonnement(invite.id, userId) !== 'accepte') throw new Error('playlist.collaborateurs.erreurs.pasAbonne')
+  return modifier(userId, playlistId, (p) => {
+    const actuels = p.collaborateurs ?? []
+    if (actuels.includes(invite.id)) return p
+    if (actuels.length >= MAX_COLLABORATEURS) throw new Error('erreurs.limite')
+    return { ...p, collaborateurs: [...actuels, invite.id] }
   })
+}
+
+// L'auteur retire un collaborateur, ou un collaborateur quitte la playlist.
+export async function retirerCollaborateur(userId, playlistId, username) {
+  await attendre(100)
+  const cible = membreNomme(username)
+  const playlists = toutes()
+  const index = playlists.findIndex((p) => p.id === playlistId)
+  const p = playlists[index]
+  if (!p || !(p.proprietaireId === userId || (cible.id === userId && collabore(p, userId)))) throw new Error('playlists.erreurs.introuvable')
+  if (cible.id === p.proprietaireId) throw new Error('playlist.collaborateurs.erreurs.auteur')
+  playlists[index] = { ...p, collaborateurs: (p.collaborateurs ?? []).filter((id) => id !== cible.id) }
+  enregistrer(playlists)
+  return cible.id === userId ? null : pourAffichage(playlists[index])
 }
 
 // ---------- Compte ----------
 
-// Suppression du compte : ses playlists disparaissent avec lui.
+// Suppression du compte : ses playlists disparaissent avec lui ; il quitte
+// celles des autres, où les morceaux qu'il a ajoutés restent (sans auteur).
 export function supprimerPlaylists(userId) {
-  enregistrer(toutes().filter((p) => p.proprietaireId !== userId))
+  enregistrer(
+    toutes()
+      .filter((p) => p.proprietaireId !== userId)
+      .map((p) => ({
+        ...p,
+        collaborateurs: (p.collaborateurs ?? []).filter((id) => id !== userId),
+        morceaux: p.morceaux.map((m) => (m.ajoutePar === userId ? { ...m, ajoutePar: null } : m)),
+      })),
+  )
 }
 
 // Playlists d'exemple du compte de démo.
@@ -200,7 +273,8 @@ export function initialiserPlaylistsDemo(userId, { forcer = false } = {}) {
     origine: 'creee',
     creeLe: date,
     modifieLe: date,
-    morceaux: morceaux.map((m) => ({ ...m, ajouteLe: date })),
+    morceaux: morceaux.map((m) => ({ ...m, ajouteLe: date, ajoutePar: userId })),
+    collaborateurs: [],
   })
   enregistrer([
     ...toutes().filter((p) => p.proprietaireId !== userId),
@@ -238,13 +312,14 @@ export function initialiserPlaylistsDemo(userId, { forcer = false } = {}) {
 }
 
 // Playlists des deux membres fictifs (voir demo/social.js).
-export function ajouterPlaylistsMembresDemo() {
+// @vinyl_lou a invité le compte de démo (demoId) sur une playlist collaborative.
+export function ajouterPlaylistsMembresDemo(demoId) {
   const morceau = (disqueId, position) => {
     const disque = catalogue.find((d) => d.id === disqueId)
     return morceauDepuisPiste(disque, disque.tracklist.find((p) => p.position === position))
   }
   const date = maintenant()
-  const exemple = (id, proprietaireId, nom, estPublique, morceaux) => ({
+  const exemple = (id, proprietaireId, nom, estPublique, morceaux, collaborateurs = []) => ({
     id,
     proprietaireId,
     nom,
@@ -252,7 +327,8 @@ export function ajouterPlaylistsMembresDemo() {
     origine: 'creee',
     creeLe: date,
     modifieLe: date,
-    morceaux: morceaux.map((m) => ({ ...m, ajouteLe: date })),
+    morceaux: morceaux.map((m) => ({ ...m, ajouteLe: date, ajoutePar: proprietaireId })),
+    collaborateurs,
   })
   enregistrer([
     ...toutes().filter((p) => !p.proprietaireId.startsWith('membre-')),
@@ -264,5 +340,7 @@ export function ajouterPlaylistsMembresDemo() {
     exemple('pl-lou-house', 'membre-lou', 'House 97', true, [morceau('daft-punk-homework', 'B3')]),
     exemple('pl-max-jazz', 'membre-max', 'Jazz modal', true, [morceau('miles-davis-kind-of-blue', 'A1'), morceau('marvin-gaye-whats-going-on', 'A1')]),
     exemple('pl-max-secret', 'membre-max', 'Brouillon', false, [morceau('fela-kuti-zombie', 'A')]),
+    // Privée, mais le compte de démo y collabore : il la voit et peut la compléter
+    exemple('pl-lou-collab', 'membre-lou', 'Mix à quatre mains', false, [morceau('massive-attack-blue-lines', 'B1'), morceau('portishead-dummy', 'A2')], demoId ? [demoId] : []),
   ])
 }

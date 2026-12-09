@@ -13,7 +13,7 @@
 import { lire, ecrire, attendre } from '../../utils/stockage'
 import { normaliser } from '../../utils/texte'
 import { CLE_COMPTES, lireComptes } from './comptes'
-import { ajouterPlaylistsMembresDemo, toutesLesPlaylists } from './playlists'
+import { ajouterPlaylistsMembresDemo, pourAffichage, toutesLesPlaylists } from './playlists'
 
 const CLE_ABONNEMENTS = 'abonnements'
 const CLE_SUIVIES = 'playlistsSuivies'
@@ -36,6 +36,9 @@ export function statutAbonnement(abonneId, suiviId) {
 export const peutVoirProfil = (compte, lecteurId) => compte.id === lecteurId || Boolean(compte.estPublic) || statutAbonnement(lecteurId, compte.id) === 'accepte'
 
 export const estSuivie = (userId, playlistId) => Boolean(userId) && suivies().some((s) => s.userId === userId && s.playlistId === playlistId)
+
+// Nombre de membres qui suivent une playlist (son compteur d'abonnés)
+export const nbAbonnesPlaylist = (playlistId) => suivies().filter((s) => s.playlistId === playlistId).length
 
 function trouver(username) {
   const nom = normaliser((username ?? '').trim()).replace(/^@/, '')
@@ -69,7 +72,8 @@ function construireProfil(compte, lecteurId) {
     ...profil,
     playlists: toutesLesPlaylists()
       .filter((p) => p.proprietaireId === compte.id && p.estPublique)
-      .sort((a, b) => b.modifieLe.localeCompare(a.modifieLe)),
+      .sort((a, b) => b.modifieLe.localeCompare(a.modifieLe))
+      .map(pourAffichage),
     listes: lire(`listes:${compte.id}`, { collection: [], wantlist: [] }),
   }
 }
@@ -200,7 +204,7 @@ export async function getPlaylistsSuivies() {
       const auteur = p && comptes.find((c) => c.id === p.proprietaireId)
       if (!p || !auteur) return null // supprimée : elle disparaît
       const disponible = p.estPublique && peutVoirProfil(auteur, lecteurId)
-      return disponible ? { ...p, auteur: { username: auteur.username }, disponible } : { id: p.id, auteur: { username: auteur.username }, disponible }
+      return disponible ? { ...pourAffichage(p), auteur: { username: auteur.username }, disponible } : { id: p.id, auteur: { username: auteur.username }, disponible }
     })
     .filter(Boolean)
 }
@@ -244,7 +248,7 @@ export function initialiserSocialDemo(demoId) {
   const membre = (id, username, estPublic) => ({ id, email: `${username}@exemple.invalid`, fournisseur: 'email', creeLe: date, empreinte: null, username, estPublic, photo: null })
   const comptes = lireComptes().filter((c) => !c.id.startsWith('membre-'))
   ecrire(CLE_COMPTES, [...comptes, membre('membre-lou', 'vinyl_lou', true), membre('membre-max', 'crate_max', false)])
-  ajouterPlaylistsMembresDemo()
+  ajouterPlaylistsMembresDemo(demoId)
   ecrire('listes:membre-lou', {
     collection: ['daft-punk-homework', 'portishead-dummy', 'massive-attack-mezzanine', 'dj-shadow-endtroducing'].map((id) => ({ id, ajouteLe: date })),
     wantlist: ['fela-kuti-zombie', 'sade-diamond-life'].map((id) => ({ id, ajouteLe: date })),

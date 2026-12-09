@@ -18,4 +18,6 @@ export const {
   retirerMorceau,
   modifierBpm,
   deplacerMorceau,
+  ajouterCollaborateur,
+  retirerCollaborateur,
 } = MODE_API ? api : demo

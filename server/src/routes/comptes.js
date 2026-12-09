@@ -217,6 +217,8 @@ export default async function comptes(app, { config, base, securite, photos }) {
       abonnements: await base('abonnements as a').join('utilisateurs as u', 'u.id', 'a.suivi_id').where('a.abonne_id', id).select('u.username', 'a.statut', 'a.cree_le'),
       abonnes: await base('abonnements as a').join('utilisateurs as u', 'u.id', 'a.abonne_id').where('a.suivi_id', id).select('u.username', 'a.statut', 'a.cree_le'),
       playlistsSuivies: await base('playlists_suivies').where({ utilisateur_id: id }).select('playlist_id', 'suivie_le'),
+      // Playlists d'autres membres auxquelles je collabore
+      collaborations: await base('playlist_collaborateurs').where({ utilisateur_id: id }).select('playlist_id', 'ajoute_le'),
       videosProposees: await base('videos_proposees').where({ utilisateur_id: id }).select('morceau_id', 'video_id', 'proposee_le'),
     }
   })
