@@ -1,0 +1,33 @@
+<!doctype html>
+<!--
+  credits.html — Les sources des données de Moodio, en HTML simple (sans JavaScript).
+  Page servie telle quelle par nginx, SANS l'en-tête « noindex, nofollow » du reste
+  du site : c'est l'adresse déclarée à GetSongBPM comme « backlink », que leur
+  robot vérifie (voir deploiement/nginx.conf).
+-->
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Crédits — Moodio</title>
+    <style>
+      body { margin: 0; padding: 3rem 1.5rem; background: #111; color: #eee; font: 1rem/1.6 system-ui, sans-serif; }
+      main { max-width: 40rem; margin: 0 auto; }
+      a { color: #a78bfa; }
+      h1 { margin-top: 0; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Crédits</h1>
+      <p>Moodio relie vinyles, playlists et écoute. Ses données viennent de :</p>
+      <ul>
+        <li>Catalogue des disques et pochettes : <a href="https://www.discogs.com">Discogs</a> (Data provided by Discogs).</li>
+        <li>BPM et tonalités : <a href="https://getsongbpm.com">GetSongBPM</a>.</li>
+        <li>Vidéos et lecteur : <a href="https://www.youtube.com">YouTube</a>.</li>
+      </ul>
+      <p><a href="/">Retour à Moodio</a> · <a href="/confidentialite">Confidentialité et conditions</a></p>
+    </main>
+  </body>
+</html>

@@ -242,7 +242,8 @@
     "discogs": "Avec l'API Discogs, la mention « Data provided by Discogs » sera affichée ici.",
     "api": "Prototype — le catalogue est une sélection de démonstration.",
     "discogsNote": "Le catalogue et les pochettes viennent de Discogs, la base de données musicale collaborative.",
-    "bpm": "BPM et tonalités fournis par"
+    "bpm": "BPM et tonalités fournis par",
+    "credits": "Crédits"
   },
   "username": {
     "libelle": "Nom d'utilisateur",

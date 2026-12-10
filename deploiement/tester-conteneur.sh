@@ -41,6 +41,17 @@ verifier "nosniff" '^x-content-type-options: nosniff$' "$accueil"
 verifier "anti-iframe" '^x-frame-options: SAMEORIGIN$' "$accueil"
 verifier "noindex (démo)" '^x-robots-tag: noindex' "$accueil"
 
+credits="$(entetes /credits.html)"
+verifier "crédits : page servie" '^200$' "$(code /credits.html)"
+verifier "crédits : lien GetSongBPM" 'href="https://getsongbpm.com"' "$(curl -s "$base/credits.html")"
+verifier "crédits : en-têtes de sécurité présents" '^x-content-type-options: nosniff$' "$credits"
+if grep -qi '^x-robots-tag' <<< "$credits"; then
+  echo "ECHEC crédits : pas de noindex / nofollow (backlink GetSongBPM)"
+  echecs=$((echecs + 1))
+else
+  echo "OK    crédits : pas de noindex / nofollow (backlink GetSongBPM)"
+fi
+
 script="$(curl -s "$base/" | grep -oE '/assets/[^"]+\.js' | head -1)"
 verifier "script principal trouvé" '^/assets/.+\.js$' "$script"
 fichier="$(entetes "$script")"

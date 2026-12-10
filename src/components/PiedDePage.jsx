@@ -5,7 +5,8 @@
 // l'API demandent d'afficher « Data provided by Discogs », avec un lien
 // vers leur site : c'est ici, sur toutes les pages. GetSongBPM demande de
 // même un lien vers son site, en échange des BPM et tonalités (« backlink »
-// déclaré chez GetSongBPM : https://moodio.edwrd.fr).
+// déclaré chez GetSongBPM : https://moodio.edwrd.fr/credits.html, page sans
+// « nofollow »).
 // =============================================================
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
@@ -45,6 +46,9 @@ export default function PiedDePage() {
       )}
       <p className="note-bas">
         <Link to="/confidentialite">{t('legal.titre')}</Link>
+        {' · '}
+        {/* Page HTML simple, hors de React (lien déclaré à GetSongBPM) */}
+        <a href="/credits.html">{t('pied.credits')}</a>
       </p>
     </footer>
   )
