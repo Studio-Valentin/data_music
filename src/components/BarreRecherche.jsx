@@ -5,7 +5,10 @@
 //  1. L'utilisateur tape → on attend 200 ms sans frappe ("debounce")
 //     avant de demander des suggestions, pour ne pas surcharger l'API.
 //  2. Les suggestions (artistes, labels, disques) s'affichent dans une
-//     liste déroulante, ouverte avec une animation GSAP.
+//     liste déroulante, ouverte avec une animation GSAP, avec la pochette du
+//     disque, la photo de l'artiste ou le logo du label quand Discogs en a.
+//     Texte commençant par « @ » : UNIQUEMENT des membres (@username),
+//     pour les membres connectés (pas d'annuaire public).
 //  3. Clavier : ↑ ↓ pour se déplacer, Entrée pour valider, Échap pour fermer.
 //  4. Entrée sans suggestion choisie → page de résultats /?q=...
 //
@@ -23,7 +26,16 @@ import { useAuth } from '../context/AuthContext'
 
 // Adresse de la fiche correspondant à chaque type de suggestion.
 const CHEMINS = { disque: '/disque/', artiste: '/artiste/', label: '/label/', membre: '/u/' }
-const MEMBRES_MAX = 3 // membres proposés en plus des disques, artistes et labels
+
+// Le visuel d'une suggestion : l'image (pochette, photo, logo) si on l'a et
+// qu'elle se charge, sinon une vignette générée avec les initiales.
+function Visuel({ suggestion: s }) {
+  const [cassee, setCassee] = useState(false)
+  const rond = s.type === 'artiste' || s.type === 'membre'
+  const image = s.photo || s.image
+  if (image && !cassee) return <img className={`vignette vignette--${rond ? 'rond' : 'carre'}`} src={image} alt="" onError={() => setCassee(true)} />
+  return <Vignette id={s.id} texte={s.libelle} forme={rond ? 'rond' : 'carre'} />
+}
 
 export default function BarreRecherche() {
   const { t } = useTranslation()
@@ -48,18 +60,19 @@ export default function BarreRecherche() {
     setTexte(qUrl)
   }
 
-  const assezLong = texte.trim().length >= 2 // pas de suggestions avant 2 lettres
+  // « @… » : on cherche un membre (le @ suffit à le dire, une lettre suffit ensuite)
+  const modeMembre = texte.trim().startsWith('@')
+  const assezLong = modeMembre ? texte.trim().length >= 2 && estConnecte : texte.trim().length >= 2 // pas de suggestions avant 2 caractères
 
   // Debounce : on relance un minuteur à chaque frappe.
   useEffect(() => {
     if (!assezLong) return
     let annule = false
     const minuteur = setTimeout(async () => {
-      // Les membres : seulement pour les membres connectés (pas d'annuaire public)
-      const [r, membres] = await Promise.all([chercherSuggestions(texte), estConnecte ? chercherMembres(texte).catch(() => []) : []])
       const versSuggestion = (m) => ({ type: 'membre', id: m.username, libelle: m.username, estPublic: m.estPublic, photo: m.photo })
+      const r = modeMembre ? (await chercherMembres(texte.trim()).catch(() => [])).map(versSuggestion) : await chercherSuggestions(texte).catch(() => [])
       if (!annule) {
-        setResultats([...r, ...membres.slice(0, MEMBRES_MAX).map(versSuggestion)])
+        setResultats(r)
         setActif(-1)
       }
     }, 200)
@@ -67,7 +80,7 @@ export default function BarreRecherche() {
       annule = true
       clearTimeout(minuteur)
     }
-  }, [texte, assezLong, estConnecte])
+  }, [texte, assezLong, modeMembre])
 
   const visible = ouvert && assezLong && resultats.length > 0
 
@@ -96,6 +109,12 @@ export default function BarreRecherche() {
     if (actif >= 0) return allerA(resultats[actif])
     fermer()
     const q = texte.trim()
+    // « @nom » + Entrée : le profil de ce membre (le premier trouvé, sinon ce nom tel quel)
+    if (modeMembre) {
+      const nom = resultats[0]?.type === 'membre' ? resultats[0].id : q.slice(1).toLowerCase()
+      if (nom) navigate('/u/' + nom)
+      return
+    }
     navigate(q ? `/?q=${encodeURIComponent(q)}` : '/')
   }
 
@@ -121,7 +140,7 @@ export default function BarreRecherche() {
         id={`${idListe}-champ`}
         type="search"
         className="recherche__champ"
-        placeholder={t('recherche.placeholder')}
+        placeholder={t(estConnecte ? 'recherche.placeholderMembre' : 'recherche.placeholder')}
         value={texte}
         autoComplete="off"
         role="combobox"
@@ -167,11 +186,7 @@ export default function BarreRecherche() {
               onMouseDown={() => allerA(s)}
             >
               {/* Pochette et label : visuel carré. Artiste et membre : visuel rond. */}
-              {s.photo ? (
-                <img className="vignette vignette--rond" src={s.photo} alt="" />
-              ) : (
-                <Vignette id={s.id} texte={s.libelle} forme={s.type === 'artiste' || s.type === 'membre' ? 'rond' : 'carre'} />
-              )}
+              <Visuel suggestion={s} />
               <span className={`suggestion__textes ${s.type === 'membre' && !s.estPublic ? 'suggestion__textes--prive' : ''}`}>
                 {s.type === 'membre' ? (
                   <>

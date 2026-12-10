@@ -84,7 +84,7 @@ export async function chercherMembres(q) {
   await attendre(120)
   const lecteurId = moi()
   const n = normaliser(q.trim()).replace(/^@/, '')
-  if (n.length < 2) return []
+  if (n.length < 1) return []
   return lireComptes()
     .filter((c) => c.username && c.id !== lecteurId && c.username.includes(n))
     .sort((a, b) => Number(b.username.startsWith(n)) - Number(a.username.startsWith(n)) || a.username.localeCompare(b.username))

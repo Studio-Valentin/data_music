@@ -1,12 +1,14 @@
 // =============================================================
 // CarteDisque.jsx — Carte d'un disque dans une grille de résultats.
-// Toute la carte est un lien vers la fiche du disque.
+// Toute la carte est un lien vers la fiche du disque, sauf le gros
+// bouton ▶ centré sur la pochette : il écoute le disque sans quitter la page.
 // "enfants" (children) permet d'ajouter du contenu en bas de carte,
 // par exemple la note ou des actions dans le profil.
 // =============================================================
 import { Link } from 'react-router-dom'
 import Pochette from './Pochette'
 import BoutonsListe from './BoutonsListe'
+import BoutonEcoute from './BoutonEcoute'
 
 export default function CarteDisque({ disque, children, avecBoutons = true }) {
   return (
@@ -22,6 +24,10 @@ export default function CarteDisque({ disque, children, avecBoutons = true }) {
           </p>
         </div>
       </Link>
+      {/* Hors du lien (un bouton ne peut pas être dans un lien) : posé sur la pochette par le CSS */}
+      <span className="carte__ecoute">
+        <BoutonEcoute disque={disque} />
+      </span>
       {avecBoutons && <BoutonsListe idDisque={disque.id} compact />}
       {children}
     </article>

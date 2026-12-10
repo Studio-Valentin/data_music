@@ -87,6 +87,7 @@ test('le collaborateur : voit la playlist privée, modifie les morceaux, pas le 
   // Le reste : non (comme un inconnu)
   for (const [methode, chemin, corps] of [
     ['PATCH', '', { nom: 'Piratée' }],
+    ['PATCH', '', { description: 'Piratée' }],
     ['PATCH', '', { estPublique: true }],
     ['PATCH', '', { smart: true }],
     ['DELETE', ''],

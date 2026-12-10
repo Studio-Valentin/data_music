@@ -172,7 +172,34 @@
 }
 
 /* ---------- Cartes de disque ---------- */
-.carte { display: flex; flex-direction: column; gap: var(--space-s); }
+.carte { position: relative; display: flex; flex-direction: column; gap: var(--space-s); }
+/* Zone de la taille de la pochette (carrée, en haut de la carte), qui centre
+   le bouton ▶ ; elle laisse passer les clics vers le lien, sauf sur le bouton. */
+.carte__ecoute { position: absolute; inset: 0 0 auto 0; aspect-ratio: 1; display: grid; place-items: center; pointer-events: none; z-index: 2; }
+.carte__ecoute .bouton-ecoute { pointer-events: auto; }
+
+/* ---------- Gros bouton ▶ centré sur une pochette ou une couverture ----------
+   Ordinateur : il apparaît au survol de la carte (ou au clavier).
+   Écran tactile (pas de survol) : toujours visible. */
+.bouton-ecoute {
+  width: 64px; height: 64px;
+  display: grid; place-items: center;
+  padding: 0 0 0 4px; /* le triangle ▶ paraît décalé à gauche : on le recentre à l'œil */
+  border: none; border-radius: 50%;
+  font: inherit; font-size: 1.6rem; line-height: 1;
+  background: var(--color-accent); color: var(--color-accent-text);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.35);
+  cursor: pointer;
+  opacity: 0; transform: scale(0.85);
+  transition: opacity 0.2s, transform 0.2s;
+}
+.bouton-ecoute--pause { padding-left: 0; }
+.carte:hover .bouton-ecoute, .carte-playlist:hover .bouton-ecoute,
+.bouton-ecoute:focus-visible, .bouton-ecoute--actif { opacity: 1; transform: none; }
+.bouton-ecoute:hover:not(:disabled) { transform: scale(1.08); }
+.bouton-ecoute:disabled { cursor: wait; }
+@media (hover: none) { .bouton-ecoute { opacity: 0.92; transform: none; width: 56px; height: 56px; font-size: 1.4rem; } }
+@media (prefers-reduced-motion: reduce) { .bouton-ecoute { transition: none; } }
 .carte__lien { color: inherit; text-decoration: none; display: flex; flex-direction: column; gap: var(--space-s); }
 .carte__titre { font-size: 1rem; margin: 0; }
 .carte__lien:hover .carte__titre { color: var(--color-accent); }
@@ -479,6 +506,9 @@ label.btn:has(input:focus-visible) { outline: 2px solid var(--color-accent); out
 .couverture--grande { width: 180px; font-size: 3rem; flex: none; }
 .couverture--mosaique { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
 .couverture--mosaique > span { width: 100%; height: 100%; }
+.couverture--unique { display: block; }
+.couverture__case { position: relative; display: grid; place-items: center; width: 100%; height: 100%; overflow: hidden; }
+.couverture__case img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 
 /* ---------- Lecteur (mini-lecteur centré en bas de l'écran) ----------
    Le carré de gauche est la vidéo YouTube : 200 × 200 px, la plus petite

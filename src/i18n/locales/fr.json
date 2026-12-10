@@ -29,7 +29,8 @@
       "artiste": "Artiste",
       "label": "Label",
       "membre": "Utilisateur"
-    }
+    },
+    "placeholderMembre": "Disque, artiste, label… ou @membre"
   },
   "filtres": {
     "titre": "Filtres",
@@ -325,11 +326,11 @@
       "nomVide": "Donnez un nom à la playlist.",
       "nomLong": "Nom trop long : 60 caractères maximum.",
       "introuvable": "Cette playlist est introuvable.",
-      "stockage": "Le stockage du navigateur est plein."
+      "stockage": "Le stockage du navigateur est plein.",
+      "descriptionLongue": "La description ne doit pas dépasser 200 caractères."
     },
-    "collaboratives": {
-      "titre": "Playlists collaboratives",
-      "intro": "Des membres vous ont invité à compléter leur playlist : vous pouvez y ajouter, retirer et réordonner des morceaux."
+    "rekordbox": {
+      "titre": "Playlists rekordbox"
     }
   },
   "playlist": {
@@ -405,6 +406,14 @@
         "pasAbonne": "Seuls vos abonnés peuvent être invités.",
         "auteur": "L'auteur ne peut pas quitter sa propre playlist."
       }
+    },
+    "description": {
+      "libelle": "Description de la playlist",
+      "placeholder": "Quelques mots sur cette playlist (ambiance, occasion…)",
+      "ajouter": "Ajouter une description",
+      "modifier": "Modifier la description",
+      "enregistree": "Description enregistrée.",
+      "compteur": "{{n}} / {{max}} caractères"
     }
   },
   "erreurs": {

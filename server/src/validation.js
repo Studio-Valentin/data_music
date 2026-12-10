@@ -84,6 +84,17 @@ export function nomPlaylist(valeur) {
   return propre
 }
 
+// Description d'une playlist : 200 caractères au plus (un emoji compte pour un,
+// comme dans MySQL). Vide → null (pas de description).
+export const DESCRIPTION_MAX = 200
+export function descriptionPlaylist(valeur) {
+  if (valeur === null) return null
+  if (typeof valeur !== 'string') throw requeteInvalide()
+  const propre = valeur.toWellFormed().replace(SANS_CONTROLE, ' ').trim().replace(/\s+/g, ' ')
+  if ([...propre].length > DESCRIPTION_MAX) throw requeteInvalide('playlists.erreurs.descriptionLongue')
+  return propre || null
+}
+
 export function origine(valeur) {
   if (!['creee', 'rekordbox'].includes(valeur)) throw requeteInvalide()
   return valeur

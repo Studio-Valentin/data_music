@@ -13,9 +13,9 @@ import Avatar from './Avatar.jsx'
 // Pour ajouter une page, ajoutez une ligne ici
 // (et la clé de traduction correspondante dans les fichiers JSON).
 const LIENS_MEMBRE = [
+  { chemin: '/playlists', cle: 'nav.playlists' },
   { chemin: '/collection', cle: 'nav.collection' },
   { chemin: '/wantlist', cle: 'nav.wantlist' },
-  { chemin: '/playlists', cle: 'nav.playlists' },
 ]
 
 export default function Header() {

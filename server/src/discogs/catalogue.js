@@ -91,7 +91,8 @@ export function creerCatalogue({ base, client, maintenant = () => new Date() }) 
   }
 
   function suggestions(q) {
-    return avecCache(`suggestions:${empreinte(q)}`, DUREES.recherche, async () => {
+    // « v2 » : depuis qu'elles portent une image (les anciennes, sans image, sont ignorées)
+    return avecCache(`suggestions:v2:${empreinte(q)}`, DUREES.recherche, async () => {
       const r = await client.obtenir('/database/search', { q, per_page: 20 })
       return (r?.results ?? []).map(versSuggestion).filter(Boolean).slice(0, 8)
     })

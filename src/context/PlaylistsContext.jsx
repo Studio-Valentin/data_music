@@ -71,6 +71,7 @@ export function PlaylistsProvider({ children }) {
     renommer: avecRechargement(service.renommerPlaylist),
     definirVisibilite: avecRechargement(service.definirVisibilite),
     definirSmart: avecRechargement(service.definirSmart),
+    definirDescription: avecRechargement(service.definirDescription),
     supprimer: avecRechargement(service.supprimerPlaylist),
     ajouterMorceaux: avecRechargement(service.ajouterMorceaux),
     retirerMorceau: avecRechargement(service.retirerMorceau),

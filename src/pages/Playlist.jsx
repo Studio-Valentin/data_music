@@ -47,6 +47,7 @@ import Egaliseur from '../components/Egaliseur'
 import PanneauFiltres from '../components/PanneauFiltres'
 import Chargement from '../components/Chargement'
 
+const DESCRIPTION_MAX = 200
 // Tris proposés : l'ordre choisi par l'auteur d'abord.
 const TRIS_PLAYLIST = ['ordre', 'titre', 'artiste', 'bpmAsc', 'bpmDesc', 'anneeDesc', 'anneeAsc']
 // Une longue playlist s'affiche par tranches (un import peut avoir 2 000 morceaux).
@@ -86,6 +87,7 @@ export default function Playlist() {
   // Suivie ou non : la réponse du serveur, ou mon dernier clic sur cette playlist
   const [suiviLocal, setSuiviLocal] = useState(null) // { id, suivie }
   const [renommage, setRenommage] = useState(null) // null = pas en cours, sinon le nom saisi
+  const [description, setDescription] = useState(null) // null = pas en cours, sinon le texte saisi
   const [message, setMessage] = useState(null) // { type, texte }
   const [annonce, setAnnonce] = useState('') // lu par les lecteurs d'écran après un déplacement
   const aFocaliser = useRef(null) // poignée à garder sous le clavier après un déplacement
@@ -181,6 +183,16 @@ export default function Playlist() {
       signaler('erreur', err.message)
     }
   }
+  async function enregistrerDescription(e) {
+    e.preventDefault()
+    try {
+      await mesPlaylists.definirDescription(playlist.id, description.trim())
+      setDescription(null)
+      signaler('succes', 'playlist.description.enregistree')
+    } catch (err) {
+      signaler('erreur', err.message)
+    }
+  }
   async function basculerVisibilite() {
     const estPublique = !playlist.estPublique
     try {
@@ -249,6 +261,37 @@ export default function Playlist() {
             </form>
           )}
 
+          {/* Description : écrite par l'auteur, 200 caractères au plus */}
+          {description === null ? (
+            playlist.description && <p className="playlist__description">{playlist.description}</p>
+          ) : (
+            <form className="playlist__description-form" onSubmit={enregistrerDescription}>
+              <textarea
+                // eslint-disable-next-line jsx-a11y/no-autofocus
+                autoFocus
+                rows={3}
+                aria-label={t('playlist.description.libelle')}
+                aria-describedby="description-compteur"
+                placeholder={t('playlist.description.placeholder')}
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                onKeyDown={(e) => e.key === 'Escape' && setDescription(null)}
+              />
+              {/* Un emoji compte pour un caractère : [...texte] découpe par caractère */}
+              <span id="description-compteur" className={`note-bas ${[...description.trim()].length > DESCRIPTION_MAX ? 'playlist__compteur--trop' : ''}`}>
+                {t('playlist.description.compteur', { n: [...description.trim()].length, max: DESCRIPTION_MAX })}
+              </span>
+              <div className="playlist__description-boutons">
+                <button type="submit" className="btn btn--petit btn--plein" disabled={[...description.trim()].length > DESCRIPTION_MAX}>
+                  {t('commun.enregistrer')}
+                </button>
+                <button type="button" className="btn btn--petit btn--lien" onClick={() => setDescription(null)}>
+                  {t('commun.annuler')}
+                </button>
+              </div>
+            </form>
+          )}
+
           <p className="page__intro">
             {auteur?.username && (
               <>
@@ -285,6 +328,9 @@ export default function Playlist() {
               <>
                 <button type="button" className="btn" onClick={() => setRenommage(playlist.nom)}>
                   {t('playlist.renommer')}
+                </button>
+                <button type="button" className="btn" onClick={() => setDescription(playlist.description ?? '')} aria-expanded={description !== null}>
+                  {t(playlist.description ? 'playlist.description.modifier' : 'playlist.description.ajouter')}
                 </button>
                 <button type="button" className="btn btn--danger" onClick={supprimer}>
                   {t('playlist.supprimer')}

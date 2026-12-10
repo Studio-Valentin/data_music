@@ -74,6 +74,7 @@ export async function lirePlaylists(base, condition) {
     id: p.id,
     proprietaireId: p.proprietaire_id,
     nom: p.nom,
+    description: p.description ?? null,
     estPublique: Boolean(p.est_publique),
     smart: Boolean(p.smart), // ordre « smart » demandé par l'auteur (calculé à l'affichage)
     origine: p.origine,
@@ -157,12 +158,13 @@ export default async function playlists(app, { config, base, securite }) {
     const nom = v.nomPlaylist(requete.body?.nom)
     const morceaux = v.morceaux(requete.body?.morceaux ?? [], MAX_MORCEAUX)
     const origine = v.origine(requete.body?.origine ?? 'creee')
+    const description = v.descriptionPlaylist(requete.body?.description ?? null)
     const id = randomUUID()
     const maintenant = new Date()
     await base.transaction(async (t) => {
       const { total } = await t('playlists').where({ proprietaire_id }).count({ total: '*' }).first()
       if (total >= MAX_PLAYLISTS) throw requeteInvalide('erreurs.limite')
-      await t('playlists').insert({ id, proprietaire_id, nom, origine, creee_le: maintenant, modifiee_le: maintenant }) // privée par défaut
+      await t('playlists').insert({ id, proprietaire_id, nom, description, origine, creee_le: maintenant, modifiee_le: maintenant }) // privée par défaut
       await ajouterALaFin(t, id, morceaux, proprietaire_id)
     })
     reponse.code(201)
@@ -170,9 +172,10 @@ export default async function playlists(app, { config, base, securite }) {
   })
 
   app.patch('/playlists/:id', membre, async (requete) => {
-    const { nom, estPublique, smart } = requete.body ?? {}
+    const { nom, description, estPublique, smart } = requete.body ?? {}
     const changements = {}
     if (nom !== undefined) changements.nom = v.nomPlaylist(nom)
+    if (description !== undefined) changements.description = v.descriptionPlaylist(description)
     if (estPublique !== undefined) changements.est_publique = v.booleen(estPublique)
     if (smart !== undefined) changements.smart = v.booleen(smart)
     if (!Object.keys(changements).length) throw requeteInvalide()

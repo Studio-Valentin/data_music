@@ -11,7 +11,6 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { useLecteur } from '../context/LecteurContext'
 import { getProfilPublic } from '../services/social'
 import { getDisques } from '../services/catalogue'
 import useChargement from '../hooks/useChargement'
@@ -22,13 +21,13 @@ import BoutonAbonnement from '../components/BoutonAbonnement'
 import Reseau from '../components/Reseau'
 import GrilleDisques from '../components/GrilleDisques'
 import CouverturePlaylist from '../components/CouverturePlaylist'
+import BoutonEcoute from '../components/BoutonEcoute'
 import Chargement from '../components/Chargement'
 
 const ONGLETS = ['playlists', 'collection', 'wantlist']
 
 function Playlists({ playlists }) {
   const { t } = useTranslation()
-  const lecteur = useLecteur()
   if (playlists.length === 0) return <p className="etat-vide">{t('social.vides.playlists')}</p>
   return (
     <ul className="grille-playlists">
@@ -36,11 +35,7 @@ function Playlists({ playlists }) {
         <li key={p.id} className="carte-playlist">
           <div className="carte-playlist__visuel">
             <CouverturePlaylist playlist={p} />
-            {p.morceaux.length > 0 && (
-              <button type="button" className="carte-playlist__jouer" onClick={() => lecteur.lire(p.morceaux)} aria-label={t('lecteur.ecouterTitre', { titre: p.nom })}>
-                ▶
-              </button>
-            )}
+            <BoutonEcoute morceaux={p.morceaux} titre={p.nom} />
           </div>
           <Link to={`/playlist/${p.id}`} className="carte-playlist__nom">
             {p.nom}

@@ -175,13 +175,18 @@ export function versEntite(e, type) {
   }
 }
 
+// La miniature d'un résultat de recherche (pochette, photo d'artiste, logo
+// de label). Sans image, Discogs renvoie une image vide (« spacer.gif ») : on l'ignore.
+const miniature = (r) => [r.thumb, r.cover_image].find((u) => typeof u === 'string' && /^https?:\/\//.test(u) && !u.includes('spacer.gif')) ?? null
+
 // Un résultat de recherche → suggestion pour la barre de recherche
 export function versSuggestion(r) {
-  if (r.type === 'artist') return { type: 'artiste', id: String(r.id), libelle: nettoyerNom(r.title) }
-  if (r.type === 'label') return { type: 'label', id: String(r.id), libelle: nettoyerNom(r.title) }
+  const image = miniature(r)
+  if (r.type === 'artist') return { type: 'artiste', id: String(r.id), libelle: nettoyerNom(r.title), image }
+  if (r.type === 'label') return { type: 'label', id: String(r.id), libelle: nettoyerNom(r.title), image }
   if (r.type === 'release') {
     const resume = versResumeRecherche(r)
-    return { type: 'disque', id: resume.id, libelle: resume.title, artiste: resume.artists[0]?.name ?? '', annee: resume.year }
+    return { type: 'disque', id: resume.id, libelle: resume.title, artiste: resume.artists[0]?.name ?? '', annee: resume.year, image }
   }
   return null // « master » : on passe par ses éditions
 }
