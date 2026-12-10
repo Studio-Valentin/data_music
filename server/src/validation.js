@@ -96,7 +96,7 @@ export function descriptionPlaylist(valeur) {
 }
 
 export function origine(valeur) {
-  if (!['creee', 'rekordbox'].includes(valeur)) throw requeteInvalide()
+  if (!['creee', 'rekordbox', 'youtube'].includes(valeur)) throw requeteInvalide()
   return valeur
 }
 

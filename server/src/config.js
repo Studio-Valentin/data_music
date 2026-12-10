@@ -80,6 +80,23 @@ export function lireConfig(env = process.env) {
       fenetreMs: nombre(env, 'LIMITE_FENETRE_SECONDES', 900) * 1000, // 15 minutes
     },
     discogs: lireDiscogs(env),
+    youtube: lireYouTube(env),
+  }
+}
+
+// API YouTube : FACULTATIVE. Sans clé, pas de recherche de vidéo ni d'import.
+// YOUTUBE_ENABLED=false la coupe sans effacer la clé.
+function lireYouTube(env) {
+  const cle = (env.YOUTUBE_API_KEY || '').trim()
+  const coupe = String(env.YOUTUBE_ENABLED ?? '').trim().toLowerCase() === 'false'
+  return {
+    actif: Boolean(cle) && !coupe,
+    cle,
+    // Adresse de l'API (les tests la remplacent par un faux YouTube local)
+    adresse: (env.YOUTUBE_API_URL || 'https://www.googleapis.com/youtube/v3').replace(/\/$/, ''),
+    // Recherches par jour : le quota gratuit est de 100
+    parJour: nombre(env, 'YOUTUBE_RECHERCHES_PAR_JOUR', 100),
+    parMembre: nombre(env, 'YOUTUBE_RECHERCHES_PAR_MEMBRE', 20),
   }
 }
 

@@ -136,7 +136,8 @@
       "titre": "Create an account",
       "onglet": "Sign up",
       "bouton": "Create my account",
-      "aide": "At least 8 characters."
+      "aide": "At least 8 characters.",
+      "conditions": "By creating an account, you accept our terms:"
     },
     "oubli": {
       "titre": "Forgot password",
@@ -282,7 +283,8 @@
       "recherche": "Looking for the video…",
       "erreur": "The YouTube player cannot be loaded. Check your connection.",
       "aucuneVideo": "No playback available for this track.",
-      "videoIllisible": "This video is no longer available (removed or blocked)."
+      "videoIllisible": "This video is no longer available (removed or blocked).",
+      "limite": "YouTube search limit reached for today. You can suggest a link."
     },
     "proposer": {
       "libelle": "Know a video of this track? Paste its YouTube link:",
@@ -316,7 +318,7 @@
     "publique": "Public",
     "privee": "Private",
     "import": {
-      "bouton": "Import (rekordbox)"
+      "bouton": "Import (YouTube, rekordbox)"
     },
     "menu": {
       "titre": "Add to a playlist",
@@ -419,7 +421,8 @@
       "modifier": "Edit description",
       "enregistree": "Description saved.",
       "compteur": "{{n}} / {{max}} characters"
-    }
+    },
+    "sourceYouTube": "Source: YouTube"
   },
   "erreurs": {
     "injoignable": "The server is not responding. Check your connection, then try again.",
@@ -437,17 +440,28 @@
     "indisponible": "This feature is not available yet."
   },
   "importer": {
-    "titre": "Import from rekordbox",
+    "titre": "Import playlists",
     "etapes": {
-      "fichier": "Drop your rekordbox library to create your playlists, with their BPM and keys.",
+      "fichier": "Import your playlists from rekordbox, with their BPM and keys, or from YouTube.",
       "choix": "Tick the playlists to import.",
-      "apercu": "Check before importing: untick the tracks you do not want, and confirm the vinyl matches."
+      "apercu": "Check before importing: untick the tracks you do not want, and confirm the vinyl matches.",
+      "apercuYoutube": "Check before importing: untick the tracks you do not want."
     },
     "deposer": "Drop your rekordbox.xml file here",
     "ouChoisir": "or tap to choose it",
     "comment": "In rekordbox (on a computer): File › Export Collection in xml format.",
     "prive": "The file is read on your device. Your file paths are neither sent nor stored.",
-    "youtube": "YouTube playlist import",
+    "youtube": {
+      "titre": "From YouTube",
+      "libelle": "Link to a YouTube playlist",
+      "bouton": "Read the playlist",
+      "aide": "The playlist must be public (or “unlisted”). 1,000 videos at most.",
+      "demo": "Demo version: any playlist link shows an example.",
+      "conditions": "By importing, you accept YouTube’s terms.",
+      "retour": "Choose another playlist",
+      "ignores_one": "{{count}} video skipped (private, deleted, duplicate or beyond 1,000).",
+      "ignores_other": "{{count}} videos skipped (private, deleted, duplicates or beyond 1,000)."
+    },
     "continuer_one": "Continue with {{count}} playlist",
     "continuer_other": "Continue with {{count}} playlists",
     "autreFichier": "Choose another file",
@@ -560,5 +574,54 @@
       "enCours": "An import is already running.",
       "demo": "Discogs import does not exist in demo mode."
     }
+  },
+  "youtube": {
+    "erreurs": {
+      "lien": "This is not a YouTube playlist link.",
+      "introuvable": "Playlist not found. Make sure it is public.",
+      "vide": "No playable video in this playlist.",
+      "quota": "YouTube has reached its limit for today. Try again tomorrow.",
+      "indisponible": "YouTube is unavailable right now. Try again later."
+    }
+  },
+  "legal": {
+    "titre": "Privacy and terms",
+    "intro": "Moodio is a personal website, open by invitation, with no advertising or audience tracking.",
+    "demo": "Demo version: your data stays in your browser.",
+    "liens": {
+      "youtube": "YouTube Terms of Service",
+      "google": "Google Privacy Policy"
+    },
+    "sections": [
+      {
+        "titre": "What Moodio stores",
+        "texte": "Your email address, a fingerprint of your password (never the password itself), and what you add: username, photo, collection, wantlist, playlists, follows and suggested videos."
+      },
+      {
+        "titre": "Who can see it",
+        "texte": "Your email address is never shown to other members. You choose whether your profile and each of your playlists are public or private."
+      },
+      {
+        "titre": "Cookies and browser",
+        "texte": "One cookie keeps you signed in. Your browser also remembers your preferences (language, volume, shuffle). Moodio sets no advertising cookie."
+      },
+      {
+        "titre": "External services",
+        "texte": "Videos are played by YouTube’s embedded player and covers are loaded from Discogs: these services then receive your IP address, and the YouTube player may store data in your browser. Record and video searches are sent by our server, without your identity."
+      },
+      {
+        "titre": "YouTube",
+        "texte": "Moodio uses YouTube API Services to find videos and import playlists. By using Moodio, you agree to be bound by the YouTube Terms of Service. Moodio never accesses your YouTube or Google account. Information obtained from YouTube is checked again or deleted after 30 days.",
+        "liensYouTube": true
+      },
+      {
+        "titre": "Your rights",
+        "texte": "From “My profile”, you can download your data or delete your account and everything in it. Backup copies may keep this data for a while after deletion."
+      },
+      {
+        "titre": "Contact",
+        "texte": "For any question, contact the person who sent you your invitation."
+      }
+    ]
   }
 }

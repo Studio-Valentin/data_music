@@ -136,7 +136,8 @@
       "titre": "Créer un compte",
       "onglet": "Créer un compte",
       "bouton": "Créer mon compte",
-      "aide": "8 caractères minimum."
+      "aide": "8 caractères minimum.",
+      "conditions": "En créant un compte, vous acceptez nos conditions :"
     },
     "oubli": {
       "titre": "Mot de passe oublié",
@@ -282,7 +283,8 @@
       "recherche": "Recherche de la vidéo…",
       "erreur": "Le lecteur YouTube ne peut pas être chargé. Vérifiez votre connexion.",
       "aucuneVideo": "Pas d'écoute disponible pour ce morceau.",
-      "videoIllisible": "Cette vidéo n'est plus disponible (supprimée ou bloquée)."
+      "videoIllisible": "Cette vidéo n'est plus disponible (supprimée ou bloquée).",
+      "limite": "Limite de recherches YouTube atteinte pour aujourd'hui. Vous pouvez proposer un lien."
     },
     "proposer": {
       "libelle": "Vous connaissez une vidéo de ce morceau ? Collez son lien YouTube :",
@@ -316,7 +318,7 @@
     "publique": "Publique",
     "privee": "Privée",
     "import": {
-      "bouton": "Importer (rekordbox)"
+      "bouton": "Importer (YouTube, rekordbox)"
     },
     "menu": {
       "titre": "Ajouter à une playlist",
@@ -419,7 +421,8 @@
       "modifier": "Modifier la description",
       "enregistree": "Description enregistrée.",
       "compteur": "{{n}} / {{max}} caractères"
-    }
+    },
+    "sourceYouTube": "Source : YouTube"
   },
   "erreurs": {
     "injoignable": "Le serveur ne répond pas. Vérifiez votre connexion, puis réessayez.",
@@ -437,17 +440,28 @@
     "indisponible": "Cette fonction n'est pas encore disponible."
   },
   "importer": {
-    "titre": "Importer depuis rekordbox",
+    "titre": "Importer des playlists",
     "etapes": {
-      "fichier": "Déposez votre bibliothèque rekordbox pour créer vos playlists, avec leurs BPM et leurs tonalités.",
+      "fichier": "Importez vos playlists depuis rekordbox, avec leurs BPM et leurs tonalités, ou depuis YouTube.",
       "choix": "Cochez les playlists à importer.",
-      "apercu": "Vérifiez avant d'importer : décochez les morceaux dont vous ne voulez pas, et confirmez les vinyles retrouvés."
+      "apercu": "Vérifiez avant d'importer : décochez les morceaux dont vous ne voulez pas, et confirmez les vinyles retrouvés.",
+      "apercuYoutube": "Vérifiez avant d'importer : décochez les morceaux dont vous ne voulez pas."
     },
     "deposer": "Déposez ici votre fichier rekordbox.xml",
     "ouChoisir": "ou touchez pour le choisir",
     "comment": "Dans rekordbox (sur ordinateur) : Fichier › Exporter la collection au format XML.",
     "prive": "Le fichier est lu sur votre appareil. Les chemins de vos fichiers ne sont ni envoyés ni conservés.",
-    "youtube": "Import de playlists YouTube",
+    "youtube": {
+      "titre": "Depuis YouTube",
+      "libelle": "Lien d'une playlist YouTube",
+      "bouton": "Lire la playlist",
+      "aide": "La playlist doit être publique (ou « non répertoriée »). 1 000 vidéos au plus.",
+      "demo": "Version de démonstration : n'importe quel lien de playlist affiche un exemple.",
+      "conditions": "En important, vous acceptez les conditions de YouTube.",
+      "retour": "Choisir une autre playlist",
+      "ignores_one": "{{count}} vidéo ignorée (privée, supprimée, en double ou au-delà de 1 000).",
+      "ignores_other": "{{count}} vidéos ignorées (privées, supprimées, en double ou au-delà de 1 000)."
+    },
     "continuer_one": "Continuer avec {{count}} playlist",
     "continuer_other": "Continuer avec {{count}} playlists",
     "autreFichier": "Choisir un autre fichier",
@@ -560,5 +574,54 @@
       "enCours": "Un import est déjà en cours.",
       "demo": "L'import Discogs n'existe pas en mode démo."
     }
+  },
+  "youtube": {
+    "erreurs": {
+      "lien": "Ce lien n'est pas un lien de playlist YouTube.",
+      "introuvable": "Playlist introuvable. Vérifiez qu’elle est publique.",
+      "vide": "Aucune vidéo lisible dans cette playlist.",
+      "quota": "YouTube a atteint sa limite pour aujourd’hui. Réessayez demain.",
+      "indisponible": "YouTube est indisponible pour le moment. Réessayez plus tard."
+    }
+  },
+  "legal": {
+    "titre": "Confidentialité et conditions",
+    "intro": "Moodio est un site personnel, ouvert sur invitation, sans publicité ni mesure d’audience.",
+    "demo": "Version de démonstration : vos données restent dans votre navigateur.",
+    "liens": {
+      "youtube": "Conditions d’utilisation de YouTube",
+      "google": "Règles de confidentialité de Google"
+    },
+    "sections": [
+      {
+        "titre": "Ce que Moodio enregistre",
+        "texte": "Votre adresse e-mail, une empreinte de votre mot de passe (jamais le mot de passe lui-même), et ce que vous ajoutez : username, photo, collection, wantlist, playlists, abonnements et vidéos proposées."
+      },
+      {
+        "titre": "Qui peut le voir",
+        "texte": "Votre adresse e-mail n’est jamais montrée aux autres membres. Vous choisissez si votre profil et chacune de vos playlists sont publics ou privés."
+      },
+      {
+        "titre": "Cookies et navigateur",
+        "texte": "Un cookie vous garde connecté. Votre navigateur retient aussi vos préférences (langue, volume, lecture aléatoire). Moodio ne dépose aucun cookie publicitaire."
+      },
+      {
+        "titre": "Services extérieurs",
+        "texte": "Les vidéos sont jouées par le lecteur intégré de YouTube et les pochettes sont chargées depuis Discogs : ces services reçoivent alors votre adresse IP, et le lecteur YouTube peut enregistrer des données dans votre navigateur. Les recherches de disques et de vidéos sont envoyées par notre serveur, sans votre identité."
+      },
+      {
+        "titre": "YouTube",
+        "texte": "Moodio utilise les services de l’API YouTube pour trouver des vidéos et importer des playlists. En utilisant Moodio, vous acceptez les conditions d’utilisation de YouTube. Moodio n’accède jamais à votre compte YouTube ou Google. Les informations obtenues de YouTube sont revérifiées ou effacées au bout de 30 jours.",
+        "liensYouTube": true
+      },
+      {
+        "titre": "Vos droits",
+        "texte": "Depuis « Mon profil », vous pouvez télécharger vos données ou supprimer votre compte avec tout ce qu’il contient. Des copies de sauvegarde peuvent conserver ces données quelque temps après la suppression."
+      },
+      {
+        "titre": "Contact",
+        "texte": "Pour toute question, contactez la personne qui vous a transmis votre invitation."
+      }
+    ]
   }
 }

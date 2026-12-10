@@ -92,7 +92,9 @@ La page Sales et les prix ont été **retirés** (abandonnés dans le nouveau br
 
 **Catalogue Discogs (mode API) :** quand le serveur a des identifiants Discogs, la recherche, les fiches disque, artiste et label et les pochettes viennent de Discogs (mention « Data provided by Discogs » en bas de page). « Importer depuis Discogs » (Collection, Wantlist) reprend les listes **publiques** d'un compte Discogs, avec les notes. Les disques de démo restent lisibles. Sans identifiants, le catalogue reste celui de la démo.
 
-À venir (voir la feuille de route du [document de concept](02_Concept_Etat_de_l_art.md#8-feuille-de-route)) : import de playlists YouTube et BPM en ligne (étape 5B).
+**YouTube (mode API) :** quand le serveur a une clé, « Importer » accepte le lien d'une playlist **publique ou non répertoriée** (1 000 vidéos au plus), et un morceau sans vidéo connue est cherché sur YouTube (100 recherches par jour pour tout le site, résultat partagé). En mode démo, l'import affiche un exemple. La page « Confidentialité et conditions » (`/confidentialite`) est exigée par les règles de YouTube.
+
+À venir (voir la feuille de route du [document de concept](02_Concept_Etat_de_l_art.md#8-feuille-de-route)) : BPM en ligne, export vers YouTube.
 
 ## Organisation des fichiers
 

@@ -152,7 +152,7 @@ export default function Lecteur() {
   const messages = {
     recherche: t('lecteur.etats.recherche'),
     erreur: t('lecteur.etats.erreur'),
-    indisponible: cause === 'videoIllisible' ? t('lecteur.etats.videoIllisible') : t('lecteur.etats.aucuneVideo'),
+    indisponible: t(`lecteur.etats.${cause ?? 'aucuneVideo'}`),
   }
 
   return (

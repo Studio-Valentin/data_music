@@ -25,6 +25,12 @@ export function extraireIdVideo(texte) {
 // même si plusieurs composants le demandent en même temps.
 let promesseApi = null
 
+// L'identifiant d'une playlist, dans un lien YouTube (le serveur a la même règle).
+export function extraireIdPlaylist(lien) {
+  const trouve = /^https?:\/\/(?:(?:www|m|music)\.)?(?:youtube\.com|youtu\.be)\/[^\s]*[?&]list=([\w-]{10,64})(?![\w-])/.exec(String(lien ?? '').trim())
+  return trouve ? trouve[1] : null
+}
+
 export function chargerApiYouTube() {
   promesseApi ??= new Promise((resoudre, rejeter) => {
     if (window.YT?.Player) return resoudre(window.YT)
