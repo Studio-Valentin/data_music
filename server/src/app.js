@@ -14,10 +14,13 @@ import playlists from './routes/playlists.js'
 import videos from './routes/videos.js'
 import social from './routes/social.js'
 import catalogue from './routes/catalogue.js'
+import youtube from './routes/youtube.js'
+import { creerClientYouTube } from './youtube/client.js'
+import { creerYouTube } from './youtube/service.js'
 import { creerClientDiscogs } from './discogs/client.js'
 import { creerCatalogue } from './discogs/catalogue.js'
 
-export async function creerApp({ config, base, journal = true, envoyerDiscogs }) {
+export async function creerApp({ config, base, journal = true, envoyerDiscogs, envoyerYouTube }) {
   const app = Fastify({
     trustProxy: config.proxys || false,
     bodyLimit: 1024 * 1024, // 1 Mo
@@ -88,18 +91,38 @@ export async function creerApp({ config, base, journal = true, envoyerDiscogs })
   const clientDiscogs = creerClientDiscogs(config.discogs, envoyerDiscogs ? { envoyer: envoyerDiscogs } : {})
   const catalogueDiscogs = creerCatalogue({ base, client: clientDiscogs })
 
-  const outils = { config, base, securite, photos, catalogue: catalogueDiscogs }
-  for (const routes of [comptes, listes, playlists, videos, social, catalogue]) {
+  // API YouTube (inactive sans clé). Le journal ne reçoit que la raison d'un refus.
+  const clientYouTube = creerClientYouTube(config.youtube, {
+    signaler: (raison) => app.log.warn({ youtube: raison }, 'YouTube a refusé ou n\'a pas répondu'),
+    ...(envoyerYouTube ? { envoyer: envoyerYouTube } : {}),
+  })
+  const serviceYouTube = creerYouTube({ base, client: clientYouTube, reglages: config.youtube })
+
+  const outils = { config, base, securite, photos, catalogue: catalogueDiscogs, youtube: serviceYouTube }
+  for (const routes of [comptes, listes, playlists, videos, social, catalogue, youtube]) {
     await app.register(routes, { prefix: config.prefixe, ...outils })
   }
 
-  // Ménage : sessions expirées, une fois par heure.
+  // Ménage : sessions expirées et données YouTube périmées, une fois par heure.
+  const entretenirYouTube = () =>
+    serviceYouTube
+      .menage()
+      .then(() => serviceYouTube.rafraichir())
+      .catch((e) => app.log.error({ genre: e.code ?? e.name }, 'entretien YouTube'))
+  // …et une fois peu après le démarrage (l'API peut redémarrer souvent)
+  const premier = setTimeout(entretenirYouTube, 60 * 1000)
+  premier.unref()
   const menage = setInterval(() => {
     base('sessions').where('expire_le', '<', new Date()).del().catch((e) => app.log.error({ genre: e.code ?? e.name }, 'ménage des sessions'))
     catalogueDiscogs.menage().catch((e) => app.log.error({ genre: e.code ?? e.name }, 'ménage du catalogue'))
+    entretenirYouTube()
   }, 3600 * 1000)
   menage.unref()
-  app.addHook('onClose', async () => clearInterval(menage))
+  app.addHook('onClose', async () => {
+    clearInterval(menage)
+    clearTimeout(premier)
+  })
+  app.decorate('youtube', serviceYouTube) // utilisé par les tests
 
   return app
 }

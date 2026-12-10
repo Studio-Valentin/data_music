@@ -14,7 +14,7 @@
 // =============================================================
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { COMPTE_DEMO } from '../services/usernames'
 import { MODE_API } from '../services/mode'
@@ -149,6 +149,12 @@ export default function Connexion() {
         {message && (
           <p className="message message--succes" role="status">
             {message}
+          </p>
+        )}
+
+        {mode === 'inscription' && (
+          <p className="note-bas">
+            {t('auth.inscription.conditions')} <Link to="/confidentialite">{t('legal.titre')}</Link>
           </p>
         )}
 

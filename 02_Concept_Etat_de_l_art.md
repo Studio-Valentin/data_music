@@ -411,8 +411,8 @@ Contraintes :
 
 #### API YouTube Data v3 (imports et recherche de vidéos)
 - `playlistItems.list` récupère les vidéos d'une playlist (50 par page) : **1 unité** par appel.
-- `search.list` trouve la vidéo d'un morceau (« artiste titre ») : **100 unités** par appel.
-- Quota gratuit : **10 000 unités par jour** et par projet, soit environ **100 recherches de vidéos par jour pour tout le site**. Exemple : un DJ qui importe 300 morceaux rekordbox et les fait tous chercher épuiserait le quota pendant 3 jours.
+- `search.list` trouve la vidéo d'un morceau (« artiste titre ») : il a son propre compteur, de **100 appels par jour** et par projet.
+- Les autres appels partagent **10 000 unités par jour** : une page de playlist ou 50 vidéos coûtent 1 unité. Il y a donc environ **100 recherches de vidéos par jour pour tout le site**. Exemple : un DJ qui importe 300 morceaux rekordbox et les fait tous chercher épuiserait le quota pendant 3 jours.
 
 **Stratégie d'économie du quota** (de la moins coûteuse à la plus coûteuse) :
 
@@ -421,7 +421,7 @@ Contraintes :
 | **Cache partagé** | 0 | Une vidéo trouvée est enregistrée pour tous les utilisateurs. Plus il y a de membres, plus le catalogue est déjà prêt. |
 | **Vidéos Discogs** (champ `videos` des releases) | 0 | Couvre la plupart des morceaux des fiches disque. Limite : les disques rares n'en ont pas toujours. |
 | **Import YouTube** | ~1 pour 50 morceaux | Fournit directement l'identifiant de chaque vidéo. |
-| **Recherche à la demande** | 100 (une seule fois par morceau) | Lancée seulement au clic sur ▶, jamais lors d'un ajout ou d'un import : beaucoup de morceaux importés ne seront jamais écoutés. |
+| **Recherche à la demande** | 1 des 100 appels du jour | Lancée seulement au clic sur ▶, jamais lors d'un ajout ou d'un import : beaucoup de morceaux importés ne seront jamais écoutés. |
 | **Contribution des utilisateurs** (« Proposer une vidéo ») | 0 | Comble les morceaux introuvables et enrichit le cache commun. |
 | **Augmentation du quota** auprès de Google | — | Demande gratuite avec audit de conformité. Plusieurs semaines : à envisager seulement quand le site aura du trafic. |
 
@@ -429,7 +429,7 @@ Contraintes :
 Clic sur ▶
   → vidéo déjà dans notre cache ?             → lecture (0 unité)
   → sinon, vidéo trouvée dans Discogs ?        → lecture + mise en cache (0 unité)
-  → sinon, recherche YouTube (si quota dispo)  → lecture + mise en cache (100 unités)
+  → sinon, recherche YouTube (si quota dispo)  → lecture + mise en cache (29 jours)
   → sinon : « Pas d'écoute disponible » + bouton « Proposer une vidéo »
 ```
 
@@ -607,7 +607,7 @@ Discogs ne fournit ni BPM ni tonalité. Plusieurs pistes existent, d'inégale qu
 | **3** | Suppression de Sales et des prix ; étape username ; profil enrichi (photo, public / privé, partage) | ✅ Fait (démo) |
 | **4** | Playlists créées dans Moodio + lecteur YouTube intégré | ✅ Fait (démo) |
 | **4 bis** | **Mise en ligne et serveur** ([03_Mise_en_ligne_Serveur.md](03_Mise_en_ligne_Serveur.md)). Passe 1 : démo en ligne. Passe 2A : API Node.js, MySQL 8.4, vrais comptes sur invitation. Passe 2B : e-mails, Discogs, YouTube, Google | Passe 1 : ✅ en ligne sur `moodio.edwrd.fr`. Passe 2A : ✅ en ligne. Passe 2B : en attente des clés |
-| **5** | **5A** : import rekordbox XML, BPM et tonalité, filtres et tris, correction à la main, vinyles retrouvés. **5B** : import de playlist YouTube (clé d'API), BPM par Deezer / GetSongBPM | 5A : ✅ fait. 5B : à faire |
+| **5** | **5A** : import rekordbox XML, BPM et tonalité, filtres et tris, correction à la main, vinyles retrouvés. **5B** : import de playlist YouTube (clé d'API), BPM par Deezer / GetSongBPM | 5A : ✅ fait. 5B : ✅ import YouTube et recherche de vidéo ; BPM en ligne à faire |
 | **6** | Social : recherche d'utilisateurs, profil public, abonnements, suivre / copier une playlist | ✅ Fait (démo et API) |
 | **7** | Catalogue Discogs (recherche, fiches, pochettes) et import Discogs vers la collection et la wantlist | ✅ Fait (API) : listes publiques, par nom d'utilisateur Discogs, sans écran de prévisualisation. Listes privées (OAuth) : plus tard |
 | **8** | Propositions de la section 6, selon les priorités | Smart playlist, lecture aléatoire, compteur d'abonnés, playlists collaboratives : ✅ faits (démo et API). Le reste : à faire |

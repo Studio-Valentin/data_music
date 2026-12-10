@@ -56,7 +56,7 @@ export function LecteurProvider({ children }) {
   const [file, setFile] = useState([]) // la file d'attente (liste de morceaux)
   const [index, setIndex] = useState(0) // position du morceau en cours dans la file
   const [etat, setEtat] = useState('pause')
-  const [cause, setCause] = useState(null) // 'aucuneVideo' | 'videoIllisible' (si indisponible)
+  const [cause, setCause] = useState(null) // 'aucuneVideo' | 'videoIllisible' | 'limite' (si indisponible)
   const [temps, setTemps] = useState({ actuel: 0, duree: 0 })
   const [volume, setVolumeState] = useState(() => lireStockage('volume', 80))
   const [aleatoire, setAleatoire] = useState(() => lireStockage('aleatoire', false) === true)
@@ -92,7 +92,8 @@ export function LecteurProvider({ children }) {
   // Cœur du lecteur : jouer le morceau n°i de la file.
   // jouer = false : on le prépare, en pause.
   // sauter : si le morceau n'a pas de vidéo, essayer les suivants (au plus ce nombre).
-  async function charger(nouvelleFile, i, { jouer = true, sauter = 0 } = {}) {
+  // recherche : autoriser la recherche sur YouTube (quota limité).
+  async function charger(nouvelleFile, i, { jouer = true, sauter = 0, recherche = true } = {}) {
     const morceau = nouvelleFile[i]
     if (!morceau) return
     fileRef.current = nouvelleFile
@@ -106,11 +107,12 @@ export function LecteurProvider({ children }) {
     const monJeton = ++jeton.current
 
     // 1. Trouver la vidéo (cache → import → Discogs → recherche)
-    const video = await trouverVideo(morceau)
+    const video = await trouverVideo(morceau, { recherche })
     if (monJeton !== jeton.current) return // une autre demande est arrivée entre-temps
-    if (!video) {
-      if (sauter > 0 && i + 1 < nouvelleFile.length) return charger(nouvelleFile, i + 1, { jouer, sauter: sauter - 1 })
-      setCause('aucuneVideo')
+    if (!video?.videoId) {
+      // Les morceaux sautés ne déclenchent pas de recherche
+      if (sauter > 0 && i + 1 < nouvelleFile.length) return charger(nouvelleFile, i + 1, { jouer, sauter: sauter - 1, recherche: false })
+      setCause(video?.limite ? 'limite' : 'aucuneVideo')
       setEtat('indisponible')
       return
     }

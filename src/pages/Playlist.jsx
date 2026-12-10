@@ -299,6 +299,7 @@ export default function Playlist() {
               </>
             )}
             {t('playlists.nbMorceaux', { count: playlist.morceaux.length })}
+            {playlist.origine === 'youtube' && <> · {t('playlist.sourceYouTube')}</>}
             {/* Compteur d'abonnés : les membres qui suivent cette playlist */}
             {playlist.abonnes > 0 && <> · {t('playlist.abonnes', { count: playlist.abonnes })}</>}
           </p>

@@ -27,7 +27,8 @@ Ne jamais utiliser le tunnel vers la base de production pour développer.
 | `src/regles/visibilite.js` | **Toutes** les règles public / privé |
 | `src/validation.js` | Vérification de ce que le site envoie |
 | `src/photos.js`, `src/motsDePasse.js` | Photos de profil ; empreintes Argon2id |
-| `src/routes/` | Comptes, listes, playlists, vidéos, social, catalogue (Discogs) |
+| `src/routes/` | Comptes, listes, playlists, vidéos, social, catalogue (Discogs), YouTube |
+| `src/youtube/` | Recherche de vidéo, lecture d'une playlist, quota et revérification |
 | `src/discogs/` | Client Discogs (limite de 60 demandes par minute), conversion au format du site, copie des fiches (`catalogue_cache`) |
 | `database/migrations/` | Modifications de la base, dans l'ordre |
 | `tests/` | Tests automatiques |
@@ -50,6 +51,16 @@ Toutes en **Runtime** seulement (jamais *Buildtime*).
 | `DISCOGS_TOKEN` | Autre possibilité : un jeton personnel Discogs, à la place de la clé et du secret. |
 | `DISCOGS_ENABLED` | `false` coupe Discogs sans effacer les identifiants. |
 | `DISCOGS_USER_AGENT` | Nom de l'application annoncé à Discogs (facultatif). |
+| `YOUTUBE_API_KEY` | Clé de l'API YouTube Data v3. Sans elle : ni recherche de vidéo, ni import de playlist. |
+| `YOUTUBE_ENABLED` | `false` coupe YouTube sans effacer la clé. |
+
+### YouTube : ce qu'il faut savoir
+- La clé reste sur le serveur (en-tête `x-goog-api-key`). La restreindre, dans la console Google, à l'API YouTube Data v3 et à l'adresse du serveur.
+- **100 recherches par jour** pour tout le site (20 par membre), remises à zéro à minuit, heure de Californie. Une recherche n'a lieu que si aucune vidéo n'est connue ; le résultat est partagé.
+- Les règles de YouTube limitent la conservation à **30 jours** : les recherches sont effacées, et les vidéos des playlists importées revérifiées au bout de 25 jours (vidéo disparue : le morceau reste, marqué « Vidéo retirée de YouTube »).
+- Un refus de YouTube est noté dans le journal avec sa raison (ex. `API_KEY_IP_ADDRESS_BLOCKED` : mauvaise adresse dans les restrictions de la clé).
+- La page `/confidentialite` (texte dans `src/i18n/locales`, clé `legal`) doit rester à jour.
+- Pas encore vérifié : le statut « conçu pour les enfants » des vidéos, que les règles demandent de consulter (Moodio n'a ni publicité ni traceur).
 
 ### Discogs : ce qu'il faut savoir
 - Discogs accepte environ **60 demandes par minute** : l'API les compte et fait patienter les suivantes. Un visiteur n'attend jamais plus de 20 s (« réessayez »). Un import, lui, tourne en arrière-plan et patiente.

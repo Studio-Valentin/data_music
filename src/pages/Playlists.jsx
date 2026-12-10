@@ -2,7 +2,7 @@
 // Playlists.jsx — Mes playlists (/playlists, réservée aux membres).
 //
 // - Bouton « Nouvelle playlist » : on la nomme, puis on arrive dessus
-// - Bouton « Importer » (YouTube, rekordbox) : prévu à l'étape 5
+// - Bouton « Importer » : playlist YouTube ou bibliothèque rekordbox
 // - Une carte par playlist : couverture, nom, nombre de morceaux,
 //   public / privé, nombre d'abonnés, et ▶ pour l'écouter directement
 // Ordre des sections :
@@ -45,6 +45,7 @@ function CartePlaylist({ playlist: p, auteur }) {
           </>
         )}
         {t('playlists.nbMorceaux', { count: p.morceaux.length })}
+        {p.origine === 'youtube' && ' · YouTube'}
         {!auteur && ` · ${p.estPublique ? t('playlists.publique') : `🔒 ${t('playlists.privee')}`}`}
         {p.collaborateurs?.length > 0 && ` · ${t('playlist.collaborateurs.type')}`}
         {p.abonnes > 0 && ` · ${t('playlist.abonnes', { count: p.abonnes })}`}
