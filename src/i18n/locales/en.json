@@ -242,7 +242,8 @@
     "discogs": "With the Discogs API, the “Data provided by Discogs” notice will appear here.",
     "api": "Prototype — the catalogue is a demo selection.",
     "discogsNote": "The catalogue and covers come from Discogs, the collaborative music database.",
-    "bpm": "BPM and keys provided by"
+    "bpm": "BPM and keys provided by",
+    "credits": "Credits"
   },
   "username": {
     "libelle": "Username",
