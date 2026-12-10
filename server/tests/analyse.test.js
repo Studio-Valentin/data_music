@@ -6,6 +6,7 @@ import { after, before, test } from 'node:test'
 import assert from 'node:assert/strict'
 import { preparer } from './outils.js'
 import { versCamelot } from '../src/bpm/tonalite.js'
+import { memeTitre } from '../src/texte.js'
 
 const reponse = (statut, corps) => new Response(JSON.stringify(corps), { status: statut, headers: { 'content-type': 'application/json' } })
 const appelsDiscogs = []
@@ -107,6 +108,13 @@ async function attendreFin(nav) {
 
 test('tonalités GetSongBPM ramenées en Camelot', () => {
   assert.deepEqual(['F♯m', 'Am', 'E♭', '6m', '8B', 'inconnue', null].map(versCamelot), ['11A', '8A', '5B', '1A', '8B', null, null])
+})
+
+test('titres : la version de l’album compte comme l’originale, pas un remix', () => {
+  assert.deepEqual(
+    ['Teardrop (LP Version)', 'Teardrop (Album Version)', 'Teardrop (Original Version)', 'Teardrop (Scream Team Remix)', 'Angel'].map((x) => memeTitre('Teardrop', x)),
+    ['sur', 'sur', 'sur', 'averifier', null],
+  )
 })
 
 test('analyse : réservée à qui peut modifier les morceaux', async () => {

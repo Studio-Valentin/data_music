@@ -59,7 +59,7 @@ Toutes en **Runtime** seulement (jamais *Buildtime*).
 | `GETSONGBPM_ENABLED` | `false` coupe GetSongBPM sans effacer la clé. |
 
 ### Analyser la playlist : ce qu'il faut savoir
-- Vinyles : recherche Discogs « artiste + piste », vinyles seulement. Les maxis et singles (12", 7", EP) passent avant les albums ; pour chaque disque, ses deux pressages les plus anciens. La piste doit figurer dans la fiche du disque : on ouvre jusqu'à 6 fiches, jusqu'à trouver le titre exact (un pressage promo n'a parfois que des remixes). Réponses gardées sous `vinyle:v2:` (l'ancienne règle `vinyle:` expire seule).
+- Vinyles : recherche Discogs « artiste + piste », vinyles seulement. Les maxis et singles (12", 7", EP) passent avant les albums ; pour chaque disque, ses deux pressages les plus anciens. La piste doit figurer dans la fiche du disque : on ouvre jusqu'à 6 fiches, jusqu'à trouver le titre exact (un pressage promo n'a parfois que des remixes). « Teardrop (LP Version) » compte comme le titre exact. Réponses gardées sous `vinyle:v3:` (celles des anciennes règles expirent seules).
 - L'analyse passe **en arrière-plan** : Discogs lui laisse au plus 40 demandes par minute, et les visiteurs passent toujours avant (`fond: true` dans `discogs/client.js`). L'import d'une collection Discogs suit la même règle.
 - GetSongBPM : au plus 1 000 demandes par heure pour le site (`GETSONGBPM_PAR_HEURE`). Clé envoyée dans l'en-tête `X-API-KEY`. Réponses gardées 30 jours et partagées.
 - **GetSongBPM exige un lien vers son site** : il est en bas de toutes les pages quand la clé est active, et à côté des résultats.
