@@ -15,8 +15,9 @@ export const normaliser = (texte) =>
 export const sansParentheses = (texte) => String(texte ?? '').replace(/\s*[([].*?[)\]]\s*/g, ' ')
 
 // Mentions qui ne changent pas le morceau (« Remix », « Live », « Dub »…
-// sont gardés : c'est une autre version).
-const BRUIT = /\s*[([][^)\]]*\b(official|officiel|video|vidéo|clip|audio|lyrics?|hd|hq|original mix|album version|remaster(ed)?)\b[^)\]]*[)\]]|\s+-\s+(\d{4}\s+)?remaster(ed)?(\s+\d{4})?(\s+version)?$/giu
+// sont gardés : c'est une autre version). « LP Version » : sur un maxi, la
+// version de l'album, donc l'originale.
+const BRUIT = /\s*[([][^)\]]*\b(official|officiel|video|vidéo|clip|audio|lyrics?|hd|hq|original mix|original version|album version|lp version|remaster(ed)?)\b[^)\]]*[)\]]|\s+-\s+(\d{4}\s+)?remaster(ed)?(\s+\d{4})?(\s+version)?$/giu
 export const sansBruit = (texte) => String(texte ?? '').replace(BRUIT, ' ')
 
 // Distance de Levenshtein : nombre de lettres à changer pour passer de a à b.

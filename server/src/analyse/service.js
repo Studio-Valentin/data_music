@@ -101,7 +101,7 @@ export function creerAnalyse({ catalogue: cat, bpm }) {
     // L'artiste principal, tel qu'écrit (« Massive Attack feat. X » → « Massive Attack »)
     const artiste = String(m.artiste ?? '').split(/,|&|\s(?:feat\.?|ft\.?|featuring)\s/i)[0].trim()
     if (!artiste || !normaliser(m.titre)) return null
-    const cle = `vinyle:v2:${empreinte(`${normaliser(artiste)}|${normaliser(m.titre)}`)}`
+    const cle = `vinyle:v3:${empreinte(`${normaliser(artiste)}|${normaliser(m.titre)}`)}`
     const r = await cat.avecCache(cle, 7 * JOUR, async () => ({ trouve: await chercherVinyle(artiste, m.titre) }))
     return r?.trouve ?? null
   }
