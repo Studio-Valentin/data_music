@@ -6,10 +6,11 @@
 // - Une carte par playlist : couverture, nom, nombre de morceaux,
 //   public / privé, nombre d'abonnés, et ▶ pour l'écouter directement
 // Ordre des sections :
-//   1. mes playlists créées dans Moodio (ou importées de YouTube) ;
-//   2. les playlists collaboratives (d'autres membres m'y ont invité) ;
-//   3. les playlists que je suis ;
-//   4. mes playlists importées de rekordbox (souvent nombreuses : à la fin).
+//   1. mes playlists créées dans Moodio (ou importées de YouTube), et au même
+//      niveau, les playlists collaboratives (d'autres membres m'y ont invité :
+//      leur carte indique « @auteur ») ;
+//   2. les playlists que je suis ;
+//   3. mes playlists importées de rekordbox (souvent nombreuses : à la fin).
 // =============================================================
 
 import { useState } from 'react'
@@ -55,11 +56,11 @@ export default function Playlists() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { playlists: toutes, chargement, creer } = usePlaylists()
-  // Les miennes d'un côté ; celles où d'autres membres m'ont invité de l'autre
-  const playlists = toutes.filter((p) => !p.collaborative)
-  const moodio = playlists.filter((p) => p.origine !== 'rekordbox')
-  const rekordbox = playlists.filter((p) => p.origine === 'rekordbox')
-  const collaboratives = toutes.filter((p) => p.collaborative)
+  // Première grille : mes playlists Moodio et les collaboratives, mêlées (dans
+  // l'ordre du service : la plus récemment modifiée d'abord). Les playlists
+  // rekordbox (les miennes) ont leur section, à la fin.
+  const rekordbox = toutes.filter((p) => !p.collaborative && p.origine === 'rekordbox')
+  const moodio = toutes.filter((p) => !rekordbox.includes(p))
   const [nom, setNom] = useState(null) // null = formulaire fermé
   const [erreur, setErreur] = useState('')
   const { utilisateur } = useAuth()
@@ -91,7 +92,7 @@ export default function Playlists() {
       <header className="page__entete profil__entete">
         <div>
           <h1 data-anim>
-            {t('playlists.titre')} <span className="badge">{playlists.length}</span>
+            {t('playlists.titre')} <span className="badge">{toutes.length}</span>
           </h1>
           <p data-anim className="page__intro">
             {t('playlists.intro')}
@@ -132,31 +133,14 @@ export default function Playlists() {
 
       {chargement ? (
         <Chargement />
-      ) : playlists.length === 0 ? (
+      ) : toutes.length === 0 ? (
         <p className="etat-vide">{t('playlists.vide')}</p>
       ) : moodio.length === 0 ? null : (
         <ul className="grille-playlists">
           {moodio.map((p) => (
-            <CartePlaylist key={p.id} playlist={p} />
+            <CartePlaylist key={p.id} playlist={p} auteur={p.collaborative ? p.auteur?.username : undefined} />
           ))}
         </ul>
-      )}
-
-      {/* Playlists d'autres membres auxquelles je collabore (je peux y ajouter des morceaux) */}
-      {collaboratives.length > 0 && (
-        <>
-          <h2 data-anim className="playlists__suivies">
-            {t('playlists.collaboratives.titre')} <span className="badge">{collaboratives.length}</span>
-          </h2>
-          <p data-anim className="note-bas">
-            {t('playlists.collaboratives.intro')}
-          </p>
-          <ul className="grille-playlists">
-            {collaboratives.map((p) => (
-              <CartePlaylist key={p.id} playlist={p} auteur={p.auteur?.username} />
-            ))}
-          </ul>
-        </>
       )}
 
       {/* Playlists d'autres membres que je suis (lecture seule, synchronisées) */}

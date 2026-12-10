@@ -329,10 +329,6 @@
       "stockage": "Browser storage is full.",
       "descriptionLongue": "The description must not exceed 200 characters."
     },
-    "collaboratives": {
-      "titre": "Collaborative playlists",
-      "intro": "Members invited you to add to their playlist: you can add, remove and reorder tracks."
-    },
     "rekordbox": {
       "titre": "rekordbox playlists"
     }

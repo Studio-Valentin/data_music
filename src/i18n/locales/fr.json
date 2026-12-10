@@ -329,10 +329,6 @@
       "stockage": "Le stockage du navigateur est plein.",
       "descriptionLongue": "La description ne doit pas dépasser 200 caractères."
     },
-    "collaboratives": {
-      "titre": "Playlists collaboratives",
-      "intro": "Des membres vous ont invité à compléter leur playlist : vous pouvez y ajouter, retirer et réordonner des morceaux."
-    },
     "rekordbox": {
       "titre": "Playlists rekordbox"
     }
