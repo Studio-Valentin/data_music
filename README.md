@@ -94,7 +94,7 @@ La page Sales et les prix ont été **retirés** (abandonnés dans le nouveau br
 
 **YouTube (mode API) :** quand le serveur a une clé, « Importer » accepte le lien d'une playlist **publique ou non répertoriée** (1 000 vidéos au plus), et un morceau sans vidéo connue est cherché sur YouTube (100 recherches par jour pour tout le site, résultat partagé). En mode démo, l'import affiche un exemple. La page « Confidentialité et conditions » (`/confidentialite`) est exigée par les règles de YouTube.
 
-**Analyser la playlist** (auteur et collaborateurs) : pour les morceaux incomplets, retrouve le vinyle sur Discogs (le pressage le plus ancien), le BPM et la tonalité sur GetSongBPM. Rien n'est modifié sans accord : les propositions sûres sont cochées d'office, celles « à vérifier » non. Un BPM venu de rekordbox ou saisi à la main n'est jamais remplacé. L'analyse tourne sur le serveur (300 morceaux par passage) : on peut quitter la page. En mode démo : vinyles du catalogue de démonstration seulement.
+**Analyser la playlist** (auteur et collaborateurs) : pour les morceaux incomplets, retrouve le vinyle sur Discogs (le maxi ou single de préférence à l'album, et son pressage le plus ancien), le BPM et la tonalité sur GetSongBPM. Rien n'est modifié sans accord : les propositions sûres sont cochées d'office, celles « à vérifier » non. Un BPM venu de rekordbox ou saisi à la main n'est jamais remplacé. L'analyse tourne sur le serveur (300 morceaux par passage) : on peut quitter la page. En mode démo : vinyles du catalogue de démonstration seulement.
 
 À venir (voir la feuille de route du [document de concept](02_Concept_Etat_de_l_art.md#8-feuille-de-route)) : export vers YouTube.
 
