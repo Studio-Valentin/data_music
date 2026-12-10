@@ -29,6 +29,8 @@ Ne jamais utiliser le tunnel vers la base de production pour développer.
 | `src/photos.js`, `src/motsDePasse.js` | Photos de profil ; empreintes Argon2id |
 | `src/routes/` | Comptes, listes, playlists, vidéos, social, catalogue (Discogs), YouTube |
 | `src/youtube/` | Recherche de vidéo, lecture d'une playlist, quota et revérification |
+| `src/analyse/`, `src/bpm/` | « Analyser la playlist » : vinyles (Discogs), BPM et tonalité (GetSongBPM) |
+| `src/texte.js` | Comparer des titres et des artistes venus de sources différentes |
 | `src/discogs/` | Client Discogs (limite de 60 demandes par minute), conversion au format du site, copie des fiches (`catalogue_cache`) |
 | `database/migrations/` | Modifications de la base, dans l'ordre |
 | `tests/` | Tests automatiques |
@@ -53,6 +55,15 @@ Toutes en **Runtime** seulement (jamais *Buildtime*).
 | `DISCOGS_USER_AGENT` | Nom de l'application annoncé à Discogs (facultatif). |
 | `YOUTUBE_API_KEY` | Clé de l'API YouTube Data v3. Sans elle : ni recherche de vidéo, ni import de playlist. |
 | `YOUTUBE_ENABLED` | `false` coupe YouTube sans effacer la clé. |
+| `GETSONGBPM_API_KEY` | Clé GetSongBPM (BPM et tonalité). Sans elle, l'analyse ne cherche que les vinyles. |
+| `GETSONGBPM_ENABLED` | `false` coupe GetSongBPM sans effacer la clé. |
+
+### Analyser la playlist : ce qu'il faut savoir
+- Vinyles : recherche Discogs « artiste + piste », vinyles seulement ; parmi les pressages d'un même disque, le plus ancien. La piste doit figurer dans la fiche du disque.
+- L'analyse passe **en arrière-plan** : Discogs lui laisse au plus 40 demandes par minute, et les visiteurs passent toujours avant (`fond: true` dans `discogs/client.js`). L'import d'une collection Discogs suit la même règle.
+- GetSongBPM : au plus 1 000 demandes par heure pour le site (`GETSONGBPM_PAR_HEURE`). Clé envoyée dans l'en-tête `X-API-KEY`. Réponses gardées 30 jours et partagées.
+- **GetSongBPM exige un lien vers son site** : il est en bas de toutes les pages quand la clé est active, et à côté des résultats.
+- Les propositions restent en mémoire du serveur (un redémarrage les efface : il suffit de relancer). Le serveur n'applique que SES propositions : le site dit seulement lesquelles il accepte.
 
 ### YouTube : ce qu'il faut savoir
 - La clé reste sur le serveur (en-tête `x-goog-api-key`). La restreindre, dans la console Google, à l'API YouTube Data v3 et à l'adresse du serveur.

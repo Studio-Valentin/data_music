@@ -33,3 +33,10 @@ export const deplacerMorceau = (_userId, id, de, vers) => appel('PUT', chemin(id
 // Playlists collaboratives : inviter un abonné, le retirer, ou quitter (son propre username)
 export const ajouterCollaborateur = (_userId, id, username) => appel('PUT', chemin(id, `/collaborateurs/${encodeURIComponent(username)}`))
 export const retirerCollaborateur = async (_userId, id, username) => (await appel('DELETE', chemin(id, `/collaborateurs/${encodeURIComponent(username)}`))) ?? null
+
+// « Analyser la playlist » : vinyles (Discogs), BPM et tonalité (GetSongBPM).
+// L'analyse tourne sur le serveur ; le site suit son avancement.
+export const lancerAnalyse = (_userId, id) => appel('POST', chemin(id, '/analyse'))
+export const suivreAnalyse = (_userId, id) => appel('GET', chemin(id, '/analyse'))
+// choix : [{ morceauId, vinyle: true|false, bpm: true|false }] → { playlist, bilan }
+export const appliquerAnalyse = (_userId, id, choix) => appel('POST', chemin(id, '/analyse/appliquer'), { choix })

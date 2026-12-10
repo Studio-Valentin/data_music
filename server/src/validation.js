@@ -134,7 +134,7 @@ export function morceaux(valeur, max) {
       bpm: bpm(m.bpm ?? null),
       tonalite: tonalite(m.tonalite ?? null),
       source_bpm: facultatif(m.sourceBpm, (v) => {
-        if (!['rekordbox', 'utilisateur'].includes(v)) throw requeteInvalide()
+        if (!['rekordbox', 'utilisateur', 'getsongbpm'].includes(v)) throw requeteInvalide()
         return v
       }),
       genre: facultatif(m.genre, (v) => texte(v, 100)),

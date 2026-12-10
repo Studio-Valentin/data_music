@@ -81,6 +81,20 @@ export function lireConfig(env = process.env) {
     },
     discogs: lireDiscogs(env),
     youtube: lireYouTube(env),
+    getsongbpm: lireGetSongBpm(env),
+  }
+}
+
+// GetSongBPM (BPM et tonalité) : FACULTATIF. GETSONGBPM_ENABLED=false le coupe.
+function lireGetSongBpm(env) {
+  const cle = (env.GETSONGBPM_API_KEY || '').trim()
+  const coupe = String(env.GETSONGBPM_ENABLED ?? '').trim().toLowerCase() === 'false'
+  return {
+    actif: Boolean(cle) && !coupe,
+    cle,
+    adresse: (env.GETSONGBPM_API_URL || 'https://api.getsong.co').replace(/\/$/, ''),
+    // Demandes par heure, pour tout le site (avec de la marge sur la limite annoncée)
+    parHeure: nombre(env, 'GETSONGBPM_PAR_HEURE', 1000),
   }
 }
 

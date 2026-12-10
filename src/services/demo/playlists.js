@@ -30,6 +30,8 @@
 // =============================================================
 import { lire, ecrire, attendre } from '../../utils/stockage'
 import { morceauDepuisPiste } from '../../utils/morceaux'
+import { preparerCatalogue, trouverVinyle } from '../../utils/vinyle'
+import { rechercherDisques } from './catalogue'
 import catalogue from '../../data/demo/releases.json'
 import { lireComptes, profilPublicDe } from './comptes'
 import { estSuivie, nbAbonnesPlaylist, statutAbonnement } from './social'
@@ -355,4 +357,74 @@ export function ajouterPlaylistsMembresDemo(demoId) {
     // Privée, mais le compte de démo y collabore : il la voit et peut la compléter
     exemple('pl-lou-collab', 'membre-lou', 'Mix à quatre mains', false, [morceau('massive-attack-blue-lines', 'B1'), morceau('portishead-dummy', 'A2')], demoId ? [demoId] : []),
   ])
+}
+
+// ---------- « Analyser la playlist » (démo) ----------
+// Sans serveur : les vinyles sont cherchés dans le catalogue de démonstration,
+// et il n'y a ni BPM ni tonalité en ligne. Même forme que la réponse du serveur.
+const analyses = new Map() // « utilisateur:playlist » → état
+
+export async function lancerAnalyse(userId, playlistId) {
+  await attendre(400)
+  const p = toutes().find((x) => x.id === playlistId && (x.proprietaireId === userId || collabore(x, userId)))
+  if (!p) throw new Error('playlists.erreurs.introuvable')
+  const catalogue = preparerCatalogue(await rechercherDisques(''))
+  const aTraiter = p.morceaux.filter((m) => !m.disqueId)
+  const propositions = aTraiter
+    .map((m) => {
+      const v = trouverVinyle(m, catalogue)
+      if (!v) return null
+      const vinyle = {
+        disqueId: v.disque.id,
+        disqueTitre: v.disque.title,
+        artistes: v.disque.artists.map((a) => a.name).join(', '),
+        annee: v.disque.year,
+        position: v.piste.position,
+        pisteTitre: v.piste.title,
+        niveau: v.niveau,
+        label: v.disque.labels?.[0]?.name ?? null,
+        genre: v.disque.genres?.[0] ?? null,
+      }
+      return { morceauId: m.id, titre: m.titre, artiste: m.artiste, vinyle, bpm: null }
+    })
+    .filter(Boolean)
+  const etat = { etat: 'fini', playlistId, total: aTraiter.length, fait: aTraiter.length, restants: 0, complets: p.morceaux.length - aTraiter.length, propositions, avertissements: ['demo'] }
+  analyses.set(`${userId}:${playlistId}`, etat)
+  return etat
+}
+
+export async function suivreAnalyse(userId, playlistId) {
+  return analyses.get(`${userId}:${playlistId}`) ?? { etat: 'aucun' }
+}
+
+export async function appliquerAnalyse(userId, playlistId, choix) {
+  await attendre(150)
+  const etat = analyses.get(`${userId}:${playlistId}`)
+  if (!etat || etat.etat !== 'fini') throw new Error('analyse.erreurs.expiree')
+  const propositions = new Map(etat.propositions.map((p) => [p.morceauId, p]))
+  const acceptes = new Map(choix.filter((c) => c.vinyle && propositions.get(c.morceauId)?.vinyle).map((c) => [c.morceauId, propositions.get(c.morceauId).vinyle]))
+  const bilan = { vinyles: 0, bpm: 0, doublons: 0 }
+  const playlist = modifier(
+    userId,
+    playlistId,
+    (p) => {
+      const ids = new Set(p.morceaux.map((m) => m.id))
+      const morceaux = p.morceaux.map((m) => {
+        const v = acceptes.get(m.id)
+        if (!v || m.disqueId) return m
+        const id = `${v.disqueId}:${v.position}`
+        if (ids.has(id)) {
+          bilan.doublons += 1
+          return m
+        }
+        ids.add(id)
+        bilan.vinyles += 1
+        return { ...m, id, titre: v.pisteTitre, artiste: v.artistes, disqueId: v.disqueId, disqueTitre: v.disqueTitre, position: v.position, annee: v.annee, label: m.label ?? v.label, genre: m.genre ?? v.genre }
+      })
+      return { ...p, morceaux }
+    },
+    'morceaux',
+  )
+  etat.etat = 'applique'
+  return { playlist, bilan }
 }

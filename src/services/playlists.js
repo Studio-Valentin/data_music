@@ -21,4 +21,7 @@ export const {
   deplacerMorceau,
   ajouterCollaborateur,
   retirerCollaborateur,
+  lancerAnalyse,
+  suivreAnalyse,
+  appliquerAnalyse,
 } = MODE_API ? api : demo

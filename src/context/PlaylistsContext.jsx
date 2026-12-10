@@ -79,6 +79,7 @@ export function PlaylistsProvider({ children }) {
     deplacerMorceau: avecRechargement(service.deplacerMorceau),
     ajouterCollaborateur: avecRechargement(service.ajouterCollaborateur),
     retirerCollaborateur: avecRechargement(service.retirerCollaborateur),
+    appliquerAnalyse: avecRechargement(service.appliquerAnalyse),
   }
 
   return <PlaylistsContext.Provider value={valeur}>{children}</PlaylistsContext.Provider>

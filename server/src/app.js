@@ -17,10 +17,13 @@ import catalogue from './routes/catalogue.js'
 import youtube from './routes/youtube.js'
 import { creerClientYouTube } from './youtube/client.js'
 import { creerYouTube } from './youtube/service.js'
+import analyse from './routes/analyse.js'
+import { creerBpm, creerClientBpm } from './bpm/client.js'
+import { creerAnalyse } from './analyse/service.js'
 import { creerClientDiscogs } from './discogs/client.js'
 import { creerCatalogue } from './discogs/catalogue.js'
 
-export async function creerApp({ config, base, journal = true, envoyerDiscogs, envoyerYouTube }) {
+export async function creerApp({ config, base, journal = true, envoyerDiscogs, envoyerYouTube, envoyerBpm }) {
   const app = Fastify({
     trustProxy: config.proxys || false,
     bodyLimit: 1024 * 1024, // 1 Mo
@@ -98,8 +101,16 @@ export async function creerApp({ config, base, journal = true, envoyerDiscogs, e
   })
   const serviceYouTube = creerYouTube({ base, client: clientYouTube, reglages: config.youtube })
 
-  const outils = { config, base, securite, photos, catalogue: catalogueDiscogs, youtube: serviceYouTube }
-  for (const routes of [comptes, listes, playlists, videos, social, catalogue, youtube]) {
+  // BPM et tonalité (GetSongBPM, inactif sans clé), puis l'analyse des playlists
+  const clientBpm = creerClientBpm(config.getsongbpm, {
+    signaler: (raison) => app.log.warn({ getsongbpm: raison }, 'GetSongBPM a refusé ou n\'a pas répondu'),
+    ...(envoyerBpm ? { envoyer: envoyerBpm } : {}),
+  })
+  const bpm = creerBpm({ client: clientBpm, avecCache: catalogueDiscogs.avecCache })
+  const serviceAnalyse = creerAnalyse({ catalogue: catalogueDiscogs, bpm })
+
+  const outils = { config, base, securite, photos, catalogue: catalogueDiscogs, youtube: serviceYouTube, analyse: serviceAnalyse, bpm }
+  for (const routes of [comptes, listes, playlists, videos, social, catalogue, youtube, analyse]) {
     await app.register(routes, { prefix: config.prefixe, ...outils })
   }
 

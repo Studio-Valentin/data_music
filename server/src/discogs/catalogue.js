@@ -50,9 +50,10 @@ export function creerCatalogue({ base, client, maintenant = () => new Date() }) 
     }
   }
 
-  async function disque(id) {
+  // options : { fond: true } pour un travail en arrière-plan (voir client.js)
+  async function disque(id, options) {
     return avecCache(`disque:${id}`, DUREES.fiche, async () => {
-      const r = await client.obtenir(`/releases/${id}`)
+      const r = await client.obtenir(`/releases/${id}`, {}, options)
       if (!r) return null
       const complet = versDisque(r)
       const { tracklist: _t, videos: _v, ...resume } = complet
@@ -142,7 +143,10 @@ export function creerCatalogue({ base, client, maintenant = () => new Date() }) 
       .where('maj_le', '<', limite)
       .andWhere((q) => q.where('cle', 'like', 'recherche:%').orWhere('cle', 'like', 'suggestions:%'))
       .del()
+      // Analyses de playlists : vinyles retrouvés (7 jours), BPM (30 jours)
+      .then(() => base('catalogue_cache').where('cle', 'like', 'vinyle:%').andWhere('maj_le', '<', new Date(maintenant() - 8 * JOUR)).del())
+      .then(() => base('catalogue_cache').where('cle', 'like', 'bpm:%').andWhere('maj_le', '<', new Date(maintenant() - 31 * JOUR)).del())
   }
 
-  return { actif: client.actif, client, disque, resumes, recherche, suggestions, entite, discographie, memoriserResumes, menage, versResume }
+  return { actif: client.actif, client, avecCache, disque, resumes, recherche, suggestions, entite, discographie, memoriserResumes, menage, versResume }
 }

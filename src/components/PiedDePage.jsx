@@ -3,7 +3,8 @@
 //
 // Quand le catalogue vient de Discogs, leur conditions d'utilisation de
 // l'API demandent d'afficher « Data provided by Discogs », avec un lien
-// vers leur site : c'est ici, sur toutes les pages.
+// vers leur site : c'est ici, sur toutes les pages. GetSongBPM demande de
+// même un lien vers son site, en échange des BPM et tonalités.
 // =============================================================
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
@@ -15,6 +16,7 @@ export default function PiedDePage() {
   const { t } = useTranslation()
   const { donnees: etat } = useChargement(() => etatCatalogue(), [])
   const discogs = Boolean(etat?.discogs)
+  const bpm = Boolean(etat?.bpm)
   return (
     <footer className="pied">
       {discogs ? (
@@ -30,6 +32,15 @@ export default function PiedDePage() {
         <p>{t(MODE_API ? 'pied.api' : 'pied.demo')}</p>
       )}
       <p className="note-bas">{t(discogs ? 'pied.discogsNote' : 'pied.discogs')}</p>
+      {/* Lien demandé par GetSongBPM en échange de ses données (BPM, tonalités) */}
+      {bpm && (
+        <p className="note-bas">
+          {t('pied.bpm')}{' '}
+          <a href="https://getsongbpm.com" target="_blank" rel="noreferrer">
+            GetSongBPM
+          </a>
+        </p>
+      )}
       <p className="note-bas">
         <Link to="/confidentialite">{t('legal.titre')}</Link>
       </p>

@@ -241,7 +241,8 @@
     "demo": "Prototype — catalogue and accounts are demo data.",
     "discogs": "With the Discogs API, the “Data provided by Discogs” notice will appear here.",
     "api": "Prototype — the catalogue is a demo selection.",
-    "discogsNote": "The catalogue and covers come from Discogs, the collaborative music database."
+    "discogsNote": "The catalogue and covers come from Discogs, the collaborative music database.",
+    "bpm": "BPM and keys provided by"
   },
   "username": {
     "libelle": "Username",
@@ -368,7 +369,8 @@
       "modifier": "BPM and key of “{{titre}}”: {{valeur}}. Edit",
       "sources": {
         "rekordbox": "Analysed by rekordbox",
-        "utilisateur": "Entered by the playlist author"
+        "utilisateur": "Entered by the playlist author",
+        "getsongbpm": "Provided by GetSongBPM"
       },
       "erreurs": {
         "bpm": "BPM must be a number between 20 and 999.",
@@ -422,7 +424,39 @@
       "enregistree": "Description saved.",
       "compteur": "{{n}} / {{max}} characters"
     },
-    "sourceYouTube": "Source: YouTube"
+    "sourceYouTube": "Source: YouTube",
+    "analyse": {
+      "bouton": "Analyse the playlist",
+      "explication": "Finds on Discogs the vinyl of tracks that have none, along with their BPM and key. You then choose what to keep.",
+      "explicationDemo": "Demo: finds vinyls among the demo records. With the server, Discogs, BPM and key are searched too.",
+      "enCours": "Analysing: {{fait}} / {{total}} tracks…",
+      "quitter": "You can leave the page: the analysis goes on, and its results will wait for you here.",
+      "titre": "Analysis results",
+      "resume_one": "{{count}} track out of {{total}} can be completed.",
+      "resume_other": "{{count}} tracks out of {{total}} can be completed.",
+      "rien_one": "Nothing new found for the analysed track.",
+      "rien_other": "Nothing new found for the {{count}} analysed tracks.",
+      "toutCocher": "Tick all",
+      "toutDecocher": "Untick all",
+      "bpm": "BPM and key: {{valeur}}",
+      "sourceBpm": "BPM and keys provided by",
+      "restants_one": "{{count}} more track to analyse: run the analysis again after applying.",
+      "restants_other": "{{count}} more tracks to analyse: run the analysis again after applying.",
+      "appliquer_one": "Apply to {{count}} track",
+      "appliquer_other": "Apply to {{count}} tracks",
+      "appliquer_zero": "Apply",
+      "ignorer": "Discard these results",
+      "fermer": "Close",
+      "bilan": "Playlist updated: {{vinyles}} vinyl(s) found, {{bpm}} BPM or key(s) added.",
+      "doublons_one": "{{count}} vinyl was already in the playlist: the track was left as it was.",
+      "doublons_other": "{{count}} vinyls were already in the playlist: these tracks were left as they were.",
+      "avertissements": {
+        "discogs": "Discogs did not answer: some vinyls were not searched. Try again later.",
+        "bpm": "GetSongBPM did not answer: some BPMs were not searched. Try again later.",
+        "bpmLimite": "BPM search limit reached for now: try again in an hour for the rest.",
+        "demo": "Demo: vinyls searched among the demo records, without BPM or key."
+      }
+    }
   },
   "erreurs": {
     "injoignable": "The server is not responding. Check your connection, then try again.",
@@ -607,7 +641,7 @@
       },
       {
         "titre": "External services",
-        "texte": "Videos are played by YouTube’s embedded player and covers are loaded from Discogs: these services then receive your IP address, and the YouTube player may store data in your browser. Record and video searches are sent by our server, without your identity."
+        "texte": "Videos are played by YouTube’s embedded player and covers are loaded from Discogs: these services then receive your IP address, and the YouTube player may store data in your browser. Record, video, BPM and key searches are sent by our server (to Discogs, YouTube and GetSongBPM), without your identity."
       },
       {
         "titre": "YouTube",
@@ -623,5 +657,15 @@
         "texte": "For any question, contact the person who sent you your invitation."
       }
     ]
+  },
+  "analyse": {
+    "erreurs": {
+      "indisponible": "Analysis is not available right now.",
+      "enCours": "An analysis is already running: wait for it to finish.",
+      "occupe": "Several analyses are running on Moodio: try again in a few minutes.",
+      "expiree": "These results are no longer valid: run the analysis again.",
+      "bpmLimite": "BPM search limit reached for now.",
+      "bpmIndisponible": "GetSongBPM is unavailable right now."
+    }
   }
 }
