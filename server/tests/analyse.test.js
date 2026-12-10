@@ -27,6 +27,10 @@ const RELEASES = {
   101: release(101, 'Homework', 'Daft Punk', 2010, [['A1', 'Daftendirekt'], ['B3', 'Around The World']]), // réédition
   200: release(200, 'Mezzanine', 'Massive Attack', 1998, [['A1', 'Angel'], ['B1', 'Teardrop']]),
   300: release(300, 'Autre', 'Quelqu’un d’autre', 2000, [['A1', 'Teardrop']]),
+  400: release(400, 'Compilation', 'Aphex Twin', 1999, [['A1', 'Windowlicker'], ['A2', 'Xtal']]), // album
+  401: release(401, 'Windowlicker', 'Aphex Twin', 1999, [['A1', 'Windowlicker'], ['B1', 'Formula']]), // maxi
+  500: release(500, 'Sour Times', 'Portishead', 1994, [['A1', 'Sour Times (Lot More)'], ['B1', 'Sour Times (Instrumental)']]), // promo : remixes seuls
+  501: release(501, 'Sour Times', 'Portishead', 1995, [['A1', 'Sour Times'], ['B1', 'Sour Times (Lot More)']]),
 }
 
 async function fauxDiscogs(url) {
@@ -36,6 +40,14 @@ async function fauxDiscogs(url) {
     const artiste = (p.get('artist') ?? '').toLowerCase()
     if (artiste.includes('daft')) return reponse(200, { results: [{ id: 101, master_id: 9, year: '2010' }, { id: 100, master_id: 9, year: '1997' }] })
     if (artiste.includes('massive')) return reponse(200, { results: [{ id: 300, master_id: 0 }, { id: 200, master_id: 7, year: '1998' }] })
+    // L'album arrive en premier chez Discogs, le maxi ensuite
+    if (artiste.includes('aphex')) {
+      return reponse(200, { results: [{ id: 400, master_id: 40, year: '1999', format: ['Vinyl', 'LP', 'Album'] }, { id: 401, master_id: 41, year: '1999', format: ['Vinyl', '12"', 'Single'] }] })
+    }
+    // Deux pressages du même maxi : le plus ancien n'a que des remixes
+    if (artiste.includes('portishead')) {
+      return reponse(200, { results: [{ id: 501, master_id: 50, year: '1995', format: ['Vinyl', '12"'] }, { id: 500, master_id: 50, year: '1994', format: ['Vinyl', '12"', 'Promo'] }] })
+    }
     return reponse(200, { results: [] })
   }
   const r = RELEASES[url.pathname.split('/').pop()]
@@ -165,6 +177,23 @@ test('appliquer : un vinyle déjà présent n’est pas ajouté deux fois', asyn
   const r = await auteur.appel('POST', `/playlists/${playlistId}/analyse/appliquer`, { choix: [{ morceauId: 'yt:ddddddddddd', vinyle: true, bpm: true }] })
   assert.deepEqual(r.corps.bilan, { vinyles: 0, bpm: 1, doublons: 1 })
   assert.equal(r.corps.playlist.morceaux.at(-1).id, 'yt:ddddddddddd')
+})
+
+test('vinyle : le maxi plutôt que l’album, et un autre pressage si le premier n’a que des remixes', async () => {
+  const p = await auteur.appel('POST', '/playlists', {
+    nom: 'Maxis',
+    morceaux: [m('yt:eeeeeeeeeee', 'Windowlicker', 'Aphex Twin'), m('yt:fffffffffff', 'Sour Times', 'Portishead')],
+  })
+  playlistId = p.corps.id
+  const avant = appelsDiscogs.length
+  await auteur.appel('POST', `/playlists/${playlistId}/analyse`)
+  const e = await attendreFin(auteur)
+  const par = Object.fromEntries(e.propositions.map((x) => [x.morceauId, x.vinyle]))
+  assert.deepEqual([par['yt:eeeeeeeeeee'].disqueId, par['yt:eeeeeeeeeee'].niveau], ['401', 'sur'])
+  assert.deepEqual([par['yt:fffffffffff'].disqueId, par['yt:fffffffffff'].position, par['yt:fffffffffff'].niveau], ['501', 'A1', 'sur'])
+  const fiches = appelsDiscogs.slice(avant).filter((a) => a.startsWith('/releases/'))
+  assert.ok(!fiches.includes('/releases/400')) // maxi trouvé d'abord : l'album n'est même pas ouvert
+  assert.ok(fiches.indexOf('/releases/500') < fiches.indexOf('/releases/501')) // le plus ancien essayé d'abord
 })
 
 test('sans Discogs ni GetSongBPM : indisponible', async () => {

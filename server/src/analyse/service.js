@@ -8,10 +8,12 @@
 //
 // Retrouver le vinyle :
 //   1. recherche Discogs « artiste + titre de piste », vinyles seulement ;
-//   2. le disque le plus pertinent, et parmi ses pressages (même « master »),
-//      le plus ancien : en général l'original ;
-//   3. on ouvre sa fiche pour vérifier que la piste y figure, et trouver sa
-//      face (A1, B3…). Au plus 3 disques essayés par morceau.
+//   2. les MAXIS et singles d'abord (12", 7", EP : le support des DJ), puis
+//      les albums ; dans chaque disque (même « master »), les deux pressages
+//      les plus anciens, en général l'original ;
+//   3. on ouvre leur fiche pour vérifier que la piste y figure, et trouver sa
+//      face (A1, B3…), jusqu'à trouver le titre exact. Au plus 6 disques
+//      essayés par morceau (un pressage promo n'a parfois que des remixes).
 //   Titre identique et même artiste : 'sur' (coché d'office). Titre proche
 //   ou autre version : 'averifier' (à cocher soi-même).
 //
@@ -23,7 +25,10 @@ import { memeArtiste, memeTitre, normaliser, sansBruit, sansParentheses } from '
 import { TITRE_RETIRE } from '../youtube/service.js'
 
 export const ANALYSE_MAX = 300 // morceaux par analyse (on peut relancer pour la suite)
-const DISQUES_ESSAYES = 3
+const DISQUES_ESSAYES = 6
+const PRESSAGES_PAR_DISQUE = 2
+// Supports « maxi » (Discogs les donne dans le champ format des résultats)
+const MAXI = /^(12"|10"|7"|EP|Single|Maxi-Single|45 RPM)$/i
 const FOND = { fond: true }
 const JOUR = 24 * 3600 * 1000
 
@@ -34,24 +39,34 @@ export function creerAnalyse({ catalogue: cat, bpm }) {
   const discogsActif = () => cat.actif
   const bpmActif = () => Boolean(bpm?.actif)
 
-  // Les pressages les plus probables, dans l'ordre où on les essaie.
+  // 0 : maxi ou single ; 1 : album ; 2 : inconnu
+  const rangSupport = (formats) => {
+    const liste = Array.isArray(formats) ? formats : []
+    if (liste.some((f) => MAXI.test(String(f).trim()))) return 0
+    return liste.some((f) => /^(LP|Album|2xLP)$/i.test(String(f).trim())) ? 1 : 2
+  }
+
+  // Les pressages les plus probables, dans l'ordre où on les essaie : les
+  // maxis d'abord, puis dans l'ordre de pertinence de Discogs ; pour chaque
+  // disque, ses pressages les plus anciens.
   function candidats(resultats) {
-    const parMaster = new Map()
-    for (const r of resultats) {
-      if (!r?.id) continue
+    const disques = new Map() // master (ou pressage seul) → { rang, ordre, pressages }
+    resultats.forEach((r, ordre) => {
+      if (!r?.id) return
       const cle = r.master_id ? `m${r.master_id}` : `r${r.id}`
-      const annee = Number.parseInt(r.year, 10) || 9999
-      const deja = parMaster.get(cle)
-      if (!deja) parMaster.set(cle, { id: String(r.id), annee })
-      else if (annee < deja.annee) Object.assign(deja, { id: String(r.id), annee })
-    }
-    return [...parMaster.values()].slice(0, DISQUES_ESSAYES).map((c) => c.id)
+      if (!disques.has(cle)) disques.set(cle, { rang: rangSupport(r.format), ordre, pressages: [] })
+      disques.get(cle).pressages.push({ id: String(r.id), annee: Number.parseInt(r.year, 10) || 9999, ordre })
+    })
+    return [...disques.values()]
+      .sort((a, b) => a.rang - b.rang || a.ordre - b.ordre)
+      .flatMap((d) => d.pressages.sort((a, b) => a.annee - b.annee || a.ordre - b.ordre).slice(0, PRESSAGES_PAR_DISQUE).map((p) => p.id))
+      .slice(0, DISQUES_ESSAYES)
   }
 
   async function chercherVinyle(artiste, titre) {
     const r = await cat.client.obtenir(
       '/database/search',
-      { type: 'release', format: 'Vinyl', artist: artiste, track: normaliser(sansParentheses(sansBruit(titre))) || titre, per_page: 15 },
+      { type: 'release', format: 'Vinyl', artist: artiste, track: normaliser(sansParentheses(sansBruit(titre))) || titre, per_page: 25 },
       FOND,
     )
     let trouve = null
@@ -86,7 +101,7 @@ export function creerAnalyse({ catalogue: cat, bpm }) {
     // L'artiste principal, tel qu'écrit (« Massive Attack feat. X » → « Massive Attack »)
     const artiste = String(m.artiste ?? '').split(/,|&|\s(?:feat\.?|ft\.?|featuring)\s/i)[0].trim()
     if (!artiste || !normaliser(m.titre)) return null
-    const cle = `vinyle:${empreinte(`${normaliser(artiste)}|${normaliser(m.titre)}`)}`
+    const cle = `vinyle:v2:${empreinte(`${normaliser(artiste)}|${normaliser(m.titre)}`)}`
     const r = await cat.avecCache(cle, 7 * JOUR, async () => ({ trouve: await chercherVinyle(artiste, m.titre) }))
     return r?.trouve ?? null
   }
