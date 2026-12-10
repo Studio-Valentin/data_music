@@ -296,7 +296,12 @@
     },
     "aleatoire": "Lecture aléatoire",
     "aleatoireActif": "Lecture aléatoire : activée",
-    "aleatoireCourt": "Aléatoire"
+    "aleatoireCourt": "Aléatoire",
+    "supprimerDeLaPlaylist": "Supprimer « {{titre}} » de la playlist « {{nom}} »",
+    "supprimerDeLaPlaylistCourt": "Supprimer de la playlist « {{nom}} »",
+    "confirmerSuppression": "Supprimer « {{titre}} » de la playlist « {{nom}} » ?",
+    "couperSon": "Couper le son",
+    "remettreSon": "Remettre le son"
   },
   "playlists": {
     "titre": "Mes playlists",

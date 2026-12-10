@@ -305,7 +305,7 @@ export default function Playlist() {
 
           <div className="playlist__actions">
             {/* Avec des filtres, on écoute la sélection (dans l'ordre affiché) */}
-            <button type="button" className="btn btn--plein" disabled={affiches.length === 0} onClick={() => lecteur.lire(affiches)}>
+            <button type="button" className="btn btn--plein" disabled={affiches.length === 0} onClick={() => lecteur.lire(affiches, undefined, { playlistId: playlist.id })}>
               ▶ {filtre ? t('playlist.ecouterSelection', { count: affiches.length }) : t('playlist.toutEcouter')}
             </button>
             {/* Lecture aléatoire : le même interrupteur que dans le lecteur */}
@@ -440,7 +440,7 @@ export default function Playlist() {
                       <button
                         type="button"
                         className="tracklist__jouer"
-                        onClick={() => (enCours ? lecteur.basculer() : lecteur.lire(affiches, i))}
+                        onClick={() => (enCours ? lecteur.basculer() : lecteur.lire(affiches, i, { playlistId: playlist.id }))}
                         aria-label={joue ? t('lecteur.pauseTitre', { titre: m.titre }) : t('lecteur.ecouterTitre', { titre: m.titre })}
                       >
                         <span className="tracklist__position">{enCours ? <Egaliseur actif={joue} /> : i + 1}</span>

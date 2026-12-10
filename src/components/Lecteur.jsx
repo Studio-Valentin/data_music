@@ -18,6 +18,9 @@ import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { gsap, useGSAP } from '../animations/gsapSetup'
 import { useLecteur } from '../context/LecteurContext'
+import ActionsMorceau from './ActionsMorceau'
+import Icone from './Icone'
+import usePlaylistModifiable from '../hooks/usePlaylistModifiable'
 import Egaliseur from './Egaliseur'
 
 // 125 secondes → "2:05"
@@ -69,6 +72,29 @@ function ProposerVideo({ morceau }) {
   )
 }
 
+// Une ligne de la file : le titre, puis +, puis la corbeille (si je peux
+// supprimer ce morceau de sa playlist) ou, sinon, ✕ (retirer de la file).
+function LigneFile({ morceau: m, numero, active, choisir, retirer }) {
+  const { t } = useTranslation()
+  const playlist = usePlaylistModifiable(m)
+  return (
+    <li className={active ? 'lecteur__file-ligne lecteur__file-ligne--active' : 'lecteur__file-ligne'} aria-current={active ? 'true' : undefined}>
+      <button type="button" className="lecteur__file-choix" onClick={choisir}>
+        <span className="lecteur__file-num">{numero}</span>
+        <span>
+          {m.titre} <span className="lecteur__artiste">· {m.artiste}</span>
+        </span>
+      </button>
+      <ActionsMorceau morceau={m} />
+      {!playlist && !active && (
+        <button type="button" className="lecteur__file-retirer" onClick={retirer} aria-label={t('lecteur.retirerDeLaFile', { titre: m.titre })}>
+          ✕
+        </button>
+      )}
+    </li>
+  )
+}
+
 export default function Lecteur() {
   const { t } = useTranslation()
   const {
@@ -90,6 +116,8 @@ export default function Lecteur() {
     choisir,
     retirerDeLaFile,
     basculerAleatoire,
+    muet,
+    basculerSon,
   } = useLecteur()
   const [fileOuverte, setFileOuverte] = useState(false)
   const racine = useRef(null)
@@ -155,8 +183,11 @@ export default function Lecteur() {
               )}
             </span>
           </div>
+          <span className="lecteur__actions">
+            <ActionsMorceau key={morceauCourant.cleFile} morceau={morceauCourant} />
+          </span>
           <button type="button" className="lecteur__fermer" onClick={fermer} aria-label={t('lecteur.fermer')}>
-            ✕
+            <Icone nom="fermer" taille={20} />
           </button>
         </div>
 
@@ -181,7 +212,7 @@ export default function Lecteur() {
 
         <div className="lecteur__commandes">
           <button type="button" className="lecteur__bouton" onClick={precedent} disabled={index === 0 && etat === 'indisponible'} aria-label={t('lecteur.precedent')}>
-            ⏮
+            <Icone nom="precedent" />
           </button>
           <button
             type="button"
@@ -190,10 +221,10 @@ export default function Lecteur() {
             disabled={!['lecture', 'pause', 'chargement'].includes(etat)}
             aria-label={enLecture ? t('lecteur.pause') : t('lecteur.lecture')}
           >
-            {enLecture ? '⏸' : '▶'}
+            <Icone nom={enLecture ? 'pause' : 'lecture'} taille={24} />
           </button>
           <button type="button" className="lecteur__bouton" onClick={suivant} disabled={index >= file.length - 1} aria-label={t('lecteur.suivant')}>
-            ⏭
+            <Icone nom="suivant" />
           </button>
 
           {/* Lecture aléatoire : bouton « interrupteur » (aria-pressed dit s'il est actif) */}
@@ -205,14 +236,17 @@ export default function Lecteur() {
             aria-label={t('lecteur.aleatoire')}
             title={t(aleatoire ? 'lecteur.aleatoireActif' : 'lecteur.aleatoire')}
           >
-            🔀
+            <Icone nom="aleatoire" />
           </button>
 
-          {/* Volume : masqué sur mobile (iOS ne permet pas de le régler depuis une page web) */}
-          <label className="lecteur__volume">
-            <span aria-hidden="true">🔊</span>
-            <input type="range" min="0" max="100" value={volume} onChange={(e) => changerVolume(Number(e.target.value))} aria-label={t('lecteur.volume')} />
-          </label>
+          {/* Son : le bouton le coupe ou le remet (partout). Le curseur de niveau est
+              masqué au toucher : iOS ne permet pas de le régler depuis une page web. */}
+          <div className="lecteur__volume">
+            <button type="button" className="lecteur__bouton" onClick={basculerSon} aria-pressed={muet} aria-label={t('lecteur.couperSon')} title={t(muet ? 'lecteur.remettreSon' : 'lecteur.couperSon')}>
+              <Icone nom={muet ? 'muet' : 'son'} />
+            </button>
+            <input type="range" min="0" max="100" value={muet ? 0 : volume} onChange={(e) => changerVolume(Number(e.target.value))} aria-label={t('lecteur.volume')} />
+          </div>
 
           {/* Bouton compact : icône + nombre ; le libellé complet est lu par les lecteurs d'écran */}
           <button
@@ -223,7 +257,8 @@ export default function Lecteur() {
             title={t('lecteur.file', { count: file.length })}
             onClick={() => setFileOuverte((o) => !o)}
           >
-            <span aria-hidden="true">☰ {file.length}</span>
+            <Icone nom="file" taille={18} />
+            <span aria-hidden="true">{file.length}</span>
           </button>
         </div>
       </div>
@@ -231,19 +266,7 @@ export default function Lecteur() {
       {fileOuverte && (
         <ol className="lecteur__file">
           {file.map((m, i) => (
-            <li key={m.cleFile ?? m.id + i} className={i === index ? 'lecteur__file-ligne lecteur__file-ligne--active' : 'lecteur__file-ligne'} aria-current={i === index ? 'true' : undefined}>
-              <button type="button" className="lecteur__file-choix" onClick={() => choisir(i)}>
-                <span className="lecteur__file-num">{i + 1}</span>
-                <span>
-                  {m.titre} <span className="lecteur__artiste">· {m.artiste}</span>
-                </span>
-              </button>
-              {i !== index && (
-                <button type="button" className="lecteur__file-retirer" onClick={() => retirerDeLaFile(i)} aria-label={t('lecteur.retirerDeLaFile', { titre: m.titre })}>
-                  ✕
-                </button>
-              )}
-            </li>
+            <LigneFile key={m.cleFile} morceau={m} numero={i + 1} active={i === index} choisir={() => choisir(i)} retirer={() => retirerDeLaFile(i)} />
           ))}
         </ol>
       )}
