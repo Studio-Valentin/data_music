@@ -299,7 +299,9 @@
     "aleatoireCourt": "Shuffle",
     "supprimerDeLaPlaylist": "Delete “{{titre}}” from the playlist “{{nom}}”",
     "supprimerDeLaPlaylistCourt": "Delete from the playlist “{{nom}}”",
-    "confirmerSuppression": "Delete “{{titre}}” from the playlist “{{nom}}”?"
+    "confirmerSuppression": "Delete “{{titre}}” from the playlist “{{nom}}”?",
+    "couperSon": "Mute",
+    "remettreSon": "Unmute"
   },
   "playlists": {
     "titre": "My playlists",

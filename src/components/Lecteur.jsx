@@ -19,6 +19,7 @@ import { useTranslation } from 'react-i18next'
 import { gsap, useGSAP } from '../animations/gsapSetup'
 import { useLecteur } from '../context/LecteurContext'
 import ActionsMorceau from './ActionsMorceau'
+import Icone from './Icone'
 import usePlaylistModifiable from '../hooks/usePlaylistModifiable'
 import Egaliseur from './Egaliseur'
 
@@ -115,6 +116,8 @@ export default function Lecteur() {
     choisir,
     retirerDeLaFile,
     basculerAleatoire,
+    muet,
+    basculerSon,
   } = useLecteur()
   const [fileOuverte, setFileOuverte] = useState(false)
   const racine = useRef(null)
@@ -184,7 +187,7 @@ export default function Lecteur() {
             <ActionsMorceau key={morceauCourant.cleFile} morceau={morceauCourant} />
           </span>
           <button type="button" className="lecteur__fermer" onClick={fermer} aria-label={t('lecteur.fermer')}>
-            ✕
+            <Icone nom="fermer" taille={20} />
           </button>
         </div>
 
@@ -209,7 +212,7 @@ export default function Lecteur() {
 
         <div className="lecteur__commandes">
           <button type="button" className="lecteur__bouton" onClick={precedent} disabled={index === 0 && etat === 'indisponible'} aria-label={t('lecteur.precedent')}>
-            ⏮
+            <Icone nom="precedent" />
           </button>
           <button
             type="button"
@@ -218,10 +221,10 @@ export default function Lecteur() {
             disabled={!['lecture', 'pause', 'chargement'].includes(etat)}
             aria-label={enLecture ? t('lecteur.pause') : t('lecteur.lecture')}
           >
-            {enLecture ? '⏸' : '▶'}
+            <Icone nom={enLecture ? 'pause' : 'lecture'} taille={24} />
           </button>
           <button type="button" className="lecteur__bouton" onClick={suivant} disabled={index >= file.length - 1} aria-label={t('lecteur.suivant')}>
-            ⏭
+            <Icone nom="suivant" />
           </button>
 
           {/* Lecture aléatoire : bouton « interrupteur » (aria-pressed dit s'il est actif) */}
@@ -233,14 +236,17 @@ export default function Lecteur() {
             aria-label={t('lecteur.aleatoire')}
             title={t(aleatoire ? 'lecteur.aleatoireActif' : 'lecteur.aleatoire')}
           >
-            🔀
+            <Icone nom="aleatoire" />
           </button>
 
-          {/* Volume : masqué sur mobile (iOS ne permet pas de le régler depuis une page web) */}
-          <label className="lecteur__volume">
-            <span aria-hidden="true">🔊</span>
-            <input type="range" min="0" max="100" value={volume} onChange={(e) => changerVolume(Number(e.target.value))} aria-label={t('lecteur.volume')} />
-          </label>
+          {/* Son : le bouton le coupe ou le remet (partout). Le curseur de niveau est
+              masqué au toucher : iOS ne permet pas de le régler depuis une page web. */}
+          <div className="lecteur__volume">
+            <button type="button" className="lecteur__bouton" onClick={basculerSon} aria-pressed={muet} aria-label={t('lecteur.couperSon')} title={t(muet ? 'lecteur.remettreSon' : 'lecteur.couperSon')}>
+              <Icone nom={muet ? 'muet' : 'son'} />
+            </button>
+            <input type="range" min="0" max="100" value={muet ? 0 : volume} onChange={(e) => changerVolume(Number(e.target.value))} aria-label={t('lecteur.volume')} />
+          </div>
 
           {/* Bouton compact : icône + nombre ; le libellé complet est lu par les lecteurs d'écran */}
           <button
@@ -251,7 +257,8 @@ export default function Lecteur() {
             title={t('lecteur.file', { count: file.length })}
             onClick={() => setFileOuverte((o) => !o)}
           >
-            <span aria-hidden="true">☰ {file.length}</span>
+            <Icone nom="file" taille={18} />
+            <span aria-hidden="true">{file.length}</span>
           </button>
         </div>
       </div>

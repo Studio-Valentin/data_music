@@ -8,6 +8,7 @@
 //   lecteur.lire(morceaux)           → joue la liste depuis le début (ou mélangée)
 //   lecteur.lire(morceaux, 2, { playlistId }) → …en retenant la playlist d'origine
 //                                      (le lecteur propose alors la corbeille)
+//   { sauter: 10 } : depuis une pochette, passer les premiers morceaux sans vidéo
 //   lecteur.ajouterALaFile(morceaux) → les ajoute après les autres
 //   lecteur.estEnCours(morceau.id)   → true si c'est le morceau joué
 //   lecteur.basculerAleatoire()      → lecture aléatoire (on / off)
@@ -59,6 +60,8 @@ export function LecteurProvider({ children }) {
   const [temps, setTemps] = useState({ actuel: 0, duree: 0 })
   const [volume, setVolumeState] = useState(() => lireStockage('volume', 80))
   const [aleatoire, setAleatoire] = useState(() => lireStockage('aleatoire', false) === true)
+  const [muet, setMuet] = useState(false) // son coupé (le réglage du niveau est impossible sur iPhone)
+  const muetRef = useRef(false)
 
   // Les "ref" gardent des valeurs SANS ré-afficher le composant. Elles sont
   // indispensables ici car le lecteur YouTube nous appelle plus tard
@@ -88,7 +91,8 @@ export function LecteurProvider({ children }) {
 
   // Cœur du lecteur : jouer le morceau n°i de la file.
   // jouer = false : on le prépare, en pause.
-  async function charger(nouvelleFile, i, { jouer = true } = {}) {
+  // sauter : si le morceau n'a pas de vidéo, essayer les suivants (au plus ce nombre).
+  async function charger(nouvelleFile, i, { jouer = true, sauter = 0 } = {}) {
     const morceau = nouvelleFile[i]
     if (!morceau) return
     fileRef.current = nouvelleFile
@@ -105,6 +109,7 @@ export function LecteurProvider({ children }) {
     const video = await trouverVideo(morceau)
     if (monJeton !== jeton.current) return // une autre demande est arrivée entre-temps
     if (!video) {
+      if (sauter > 0 && i + 1 < nouvelleFile.length) return charger(nouvelleFile, i + 1, { jouer, sauter: sauter - 1 })
       setCause('aucuneVideo')
       setEtat('indisponible')
       return
@@ -138,6 +143,8 @@ export function LecteurProvider({ children }) {
         events: {
           onReady: (e) => {
             e.target.setVolume(volumeRef.current)
+            if (muetRef.current) e.target.mute()
+            else e.target.unMute()
             if (jouer) e.target.playVideo()
             else setEtat('pause')
           },
@@ -184,14 +191,14 @@ export function LecteurProvider({ children }) {
   // Range la file. En aléatoire : si on a cliqué un morceau précis, il passe
   // en premier et les autres sont mélangés ; « Écouter » (sans départ) mélange
   // tout. Sinon : l'ordre demandé.
-  function lancer(morceaux, depart, playlistId) {
+  function lancer(morceaux, depart, { playlistId, sauter = 0 } = {}) {
     const entrees = marquer(playlistId ? morceaux.map((m) => ({ ...m, playlistId })) : morceaux)
     origineRef.current = entrees
-    if (!aleatoireRef.current) return charger(entrees, depart ?? 0)
-    if (depart === undefined) return charger(melanger(entrees), 0)
+    if (!aleatoireRef.current) return charger(entrees, depart ?? 0, { sauter })
+    if (depart === undefined) return charger(melanger(entrees), 0, { sauter })
     const premier = entrees[depart]
     if (!premier) return
-    return charger([premier, ...melanger(entrees.filter((_, j) => j !== depart))], 0)
+    return charger([premier, ...melanger(entrees.filter((_, j) => j !== depart))], 0, { sauter })
   }
 
   // Change l'ordre de la file SANS relancer le morceau en cours.
@@ -241,7 +248,7 @@ export function LecteurProvider({ children }) {
     attacherConteneur,
     estEnCours: (morceauId) => morceauCourant?.id === morceauId,
 
-    lire: (morceaux, depart, { playlistId } = {}) => lancer(morceaux, depart, playlistId),
+    lire: (morceaux, depart, options) => lancer(morceaux, depart, options),
     choisir: (i) => charger(fileRef.current, i),
     ajouterALaFile: (morceaux) => {
       if (fileRef.current.length === 0) return lancer(morceaux)
@@ -304,7 +311,21 @@ export function LecteurProvider({ children }) {
       lecteurYT.current?.seekTo?.(secondes, true)
       setTemps((t) => ({ ...t, actuel: secondes }))
     },
+    muet,
+    basculerSon: () => {
+      const coupe = !muetRef.current
+      muetRef.current = coupe
+      setMuet(coupe)
+      if (coupe) lecteurYT.current?.mute?.()
+      else lecteurYT.current?.unMute?.()
+    },
     changerVolume: (v) => {
+      // Monter ou baisser le curseur remet le son
+      if (muetRef.current) {
+        muetRef.current = false
+        setMuet(false)
+        lecteurYT.current?.unMute?.()
+      }
       volumeRef.current = v
       setVolumeState(v)
       ecrireStockage('volume', v)

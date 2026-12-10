@@ -183,22 +183,27 @@
    Écran tactile (pas de survol) : toujours visible. */
 .bouton-ecoute {
   width: 64px; height: 64px;
-  display: grid; place-items: center;
-  padding: 0 0 0 4px; /* le triangle ▶ paraît décalé à gauche : on le recentre à l'œil */
+  display: flex; align-items: center;
+  padding: 0;
   border: none; border-radius: 50%;
-  font: inherit; font-size: 1.6rem; line-height: 1;
+  flex-direction: column; justify-content: center; align-content: center; gap: 3px;
+  font: inherit; line-height: 1;
   background: var(--color-accent); color: var(--color-accent-text);
   box-shadow: 0 6px 20px rgb(0 0 0 / 0.35);
   cursor: pointer;
   opacity: 0; transform: scale(0.85);
   transition: opacity 0.2s, transform 0.2s;
 }
-.bouton-ecoute--pause { padding-left: 0; }
+.bouton-ecoute--joue { box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-accent) 45%, transparent), 0 6px 20px rgb(0 0 0 / 0.35); }
+.bouton-ecoute .egaliseur { height: 10px; }
+.bouton-ecoute .egaliseur__barre { background: currentColor; }
+.bouton-ecoute__attente { width: 26px; height: 26px; border-radius: 50%; border: 3px solid color-mix(in srgb, currentColor 30%, transparent); border-top-color: currentColor; animation: lecteur-tourne 0.8s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .bouton-ecoute__attente { animation: none; } }
 .carte:hover .bouton-ecoute, .carte-playlist:hover .bouton-ecoute,
 .bouton-ecoute:focus-visible, .bouton-ecoute--actif { opacity: 1; transform: none; }
 .bouton-ecoute:hover:not(:disabled) { transform: scale(1.08); }
 .bouton-ecoute:disabled { cursor: wait; }
-@media (hover: none) { .bouton-ecoute { opacity: 0.92; transform: none; width: 56px; height: 56px; font-size: 1.4rem; } }
+@media (hover: none) { .bouton-ecoute { opacity: 0.92; transform: none; width: 56px; height: 56px; } }
 @media (prefers-reduced-motion: reduce) { .bouton-ecoute { transition: none; } }
 .carte__lien { color: inherit; text-decoration: none; display: flex; flex-direction: column; gap: var(--space-s); }
 .carte__titre { font-size: 1rem; margin: 0; }
@@ -622,10 +627,10 @@ label.btn:has(input:focus-visible) { outline: 2px solid var(--color-accent); out
 .lecteur__bouton--principal:hover:not(:disabled) { background: var(--color-accent); filter: brightness(1.1); }
 /* Interrupteur actif (lecture aléatoire) : cerclé de la couleur d'accent */
 .lecteur__bouton--actif { box-shadow: inset 0 0 0 2px var(--color-accent); background: color-mix(in srgb, var(--color-accent) 18%, transparent); }
-.lecteur__volume { display: flex; align-items: center; gap: 4px; margin-left: var(--space-s); font-size: 0.85rem; }
+.lecteur__volume { display: flex; align-items: center; gap: 2px; }
 .lecteur__volume input { width: 70px; accent-color: var(--color-accent); }
-@media (pointer: coarse) { .lecteur__volume { display: none; } }
-.lecteur__file-bouton { margin-left: auto; }
+@media (pointer: coarse) { .lecteur__volume input { display: none; } } /* iOS : niveau non réglable */
+.lecteur__file-bouton { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; }
 
 /* File d'attente : s'étale sous le carré et les commandes */
 .lecteur__file { grid-area: file; list-style: none; margin: 0; padding: 0 var(--space-m); max-height: 180px; overflow-y: auto; border-top: 1px solid var(--color-border); }
@@ -649,21 +654,25 @@ label.btn:has(input:focus-visible) { outline: 2px solid var(--color-accent); out
 
 /* Écran étroit (< 480 px) : le carré reste à gauche ; la progression passe dessous, sur toute la largeur */
 @media (max-width: 479px) {
+  /* À côté du carré : ✕ puis le titre. Sous la progression : les commandes. */
   .lecteur {
-    grid-template-rows: auto 1fr auto auto auto;
+    grid-template-rows: auto auto auto auto auto;
     grid-template-areas:
       "ecran infos"
-      "ecran commandes"
       "proposer proposer"
       "progression progression"
+      "commandes commandes"
       "file file";
   }
-  .lecteur__commandes { align-self: end; padding-right: var(--space-s); gap: 0; }
-  .lecteur__volume { display: none; }                 /* peu utile sur petit écran : on garde la place pour les commandes */
-  .lecteur__file-bouton { margin-left: var(--space-xs); }
+  .lecteur__commandes { flex-wrap: nowrap; justify-content: space-between; gap: 0; padding: 0 var(--space-s) var(--space-s); }
+  .lecteur__commandes .lecteur__bouton { width: 46px; height: 46px; }
+  .lecteur__commandes .lecteur__bouton--principal { width: 58px; height: 58px; }
+  .lecteur__volume { order: -1; }                     /* son, précédent, lecture, suivant, aléatoire */
+  .lecteur__volume input { display: none; }
+  .lecteur__file-bouton { margin-left: 0; min-height: 40px; }
   .lecteur__titre { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .lecteur__proposer { padding-top: var(--space-m); }
-  .lecteur__progression { padding-block: var(--space-s) var(--space-m); }
+  .lecteur__progression { padding-block: var(--space-s) var(--space-xs); }
 }
 /* Très étroit (< 360 px) : une seule colonne, carré centré au-dessus des commandes */
 @media (max-width: 359px) {
@@ -674,7 +683,8 @@ label.btn:has(input:focus-visible) { outline: 2px solid var(--color-accent); out
   }
   .lecteur__ecran { justify-self: center; }
   .lecteur__progression { padding-block: 0; }
-  .lecteur__commandes { padding-right: var(--space-m); }
+  .lecteur__commandes .lecteur__bouton { width: 40px; height: 40px; }
+  .lecteur__commandes .lecteur__bouton--principal { width: 48px; height: 48px; }
   .lecteur__proposer { padding-top: 0; padding-bottom: var(--space-m); }
 }
 
@@ -782,7 +792,15 @@ label.btn:has(input:focus-visible) { outline: 2px solid var(--color-accent); out
 /* Téléphone : colonne étroite à côté du carré. Le titre garde la première
    ligne (avec ✕) ; + et la corbeille passent en dessous. */
 @media (max-width: 479px) {
-  .lecteur__infos { flex-wrap: wrap; row-gap: 0; }
-  .lecteur__titres { flex: 1 1 0; }
+  .lecteur__infos { flex-wrap: wrap; align-content: flex-start; row-gap: var(--space-xs); padding-top: var(--space-s); }
+  .lecteur__infos > .egaliseur { order: -2; align-self: center; }
+  .lecteur__fermer {
+    order: -1; margin-left: auto;
+    width: 44px; height: 44px; display: grid; place-items: center; padding: 0;
+    color: var(--color-text); background: var(--color-surface);
+    border: 1px solid var(--color-border); border-radius: 50%;
+  }
+  .lecteur__titres { flex: 1 1 100%; }
+  .lecteur__titres .lecteur__artiste { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
   .lecteur__actions { order: 1; flex-basis: 100%; }
 }
