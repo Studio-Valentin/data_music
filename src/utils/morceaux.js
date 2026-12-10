@@ -33,3 +33,11 @@ export function morceauDepuisPiste(disque, piste) {
 export function morceauxDuDisque(disque) {
   return disque.tracklist.map((piste) => morceauDepuisPiste(disque, piste))
 }
+
+// Un morceau pris dans le lecteur, débarrassé de ce qui ne concerne que la
+// file ou sa playlist d'origine : prêt à être ajouté à une autre playlist.
+export function morceauSeul(morceau) {
+  // eslint-disable-next-line no-unused-vars
+  const { cleFile, playlistId, ajouteLe, ajoutePar, ...reste } = morceau
+  return reste
+}

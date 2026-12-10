@@ -296,7 +296,10 @@
     },
     "aleatoire": "Shuffle",
     "aleatoireActif": "Shuffle: on",
-    "aleatoireCourt": "Shuffle"
+    "aleatoireCourt": "Shuffle",
+    "supprimerDeLaPlaylist": "Delete “{{titre}}” from the playlist “{{nom}}”",
+    "supprimerDeLaPlaylistCourt": "Delete from the playlist “{{nom}}”",
+    "confirmerSuppression": "Delete “{{titre}}” from the playlist “{{nom}}”?"
   },
   "playlists": {
     "titre": "My playlists",

@@ -772,3 +772,17 @@ label.btn:has(input:focus-visible) { outline: 2px solid var(--color-accent); out
 .collaborateurs > .btn { justify-self: start; }
 .playlist__ajoute-par { opacity: 0.8; }
 .menu-playlist__auteur { opacity: 0.7; font-size: 0.85em; }
+
+/* ---------- Lecteur : boutons + et corbeille à côté des titres ---------- */
+.lecteur__actions { display: flex; align-items: center; flex: none; }
+.lecteur__corbeille { display: grid; place-items: center; }
+.lecteur__corbeille:hover { color: var(--color-danger); }
+.lecteur__infos .menu-playlist__plus, .lecteur__file .menu-playlist__plus { width: 28px; height: 28px; }
+.menu-playlist__panneau--flottant { position: fixed; top: auto; right: auto; overflow-y: auto; }
+/* Téléphone : colonne étroite à côté du carré. Le titre garde la première
+   ligne (avec ✕) ; + et la corbeille passent en dessous. */
+@media (max-width: 479px) {
+  .lecteur__infos { flex-wrap: wrap; row-gap: 0; }
+  .lecteur__titres { flex: 1 1 0; }
+  .lecteur__actions { order: 1; flex-basis: 100%; }
+}

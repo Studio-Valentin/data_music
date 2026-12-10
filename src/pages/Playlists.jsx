@@ -33,7 +33,7 @@ function CartePlaylist({ playlist: p, auteur }) {
     <li data-anim className="carte-playlist">
       <div className="carte-playlist__visuel">
         <CouverturePlaylist playlist={p} />
-        <BoutonEcoute morceaux={p.morceaux} titre={p.nom} />
+        <BoutonEcoute morceaux={p.morceaux} titre={p.nom} playlistId={p.id} />
       </div>
       <Link to={`/playlist/${p.id}`} className="carte-playlist__nom">
         {p.nom}

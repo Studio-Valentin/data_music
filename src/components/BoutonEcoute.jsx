@@ -3,7 +3,7 @@
 //
 // Deux usages :
 //   <BoutonEcoute disque={disque} />            → écoute tout le disque
-//   <BoutonEcoute morceaux={liste} titre="…" /> → écoute une playlist
+//   <BoutonEcoute morceaux={liste} titre="…" playlistId="…" /> → écoute une playlist
 //
 // Pour un disque venu de Discogs, la carte ne connaît que son résumé (pas
 // ses pistes) : on charge sa fiche au moment du clic.
@@ -16,7 +16,7 @@ import { getDisque } from '../services/catalogue'
 import { morceauxDuDisque } from '../utils/morceaux'
 import { signalerErreur } from '../utils/signaler'
 
-export default function BoutonEcoute({ disque, morceaux, titre }) {
+export default function BoutonEcoute({ disque, morceaux, titre, playlistId }) {
   const { t } = useTranslation()
   const lecteur = useLecteur()
   const [attente, setAttente] = useState(false)
@@ -30,7 +30,7 @@ export default function BoutonEcoute({ disque, morceaux, titre }) {
 
   async function ecouter() {
     if (enCours) return lecteur.basculer()
-    if (morceaux) return lecteur.lire(morceaux)
+    if (morceaux) return lecteur.lire(morceaux, undefined, { playlistId })
     setAttente(true)
     try {
       const fiche = disque.tracklist ? disque : await getDisque(disque.id)

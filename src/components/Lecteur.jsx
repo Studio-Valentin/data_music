@@ -18,6 +18,8 @@ import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { gsap, useGSAP } from '../animations/gsapSetup'
 import { useLecteur } from '../context/LecteurContext'
+import ActionsMorceau from './ActionsMorceau'
+import usePlaylistModifiable from '../hooks/usePlaylistModifiable'
 import Egaliseur from './Egaliseur'
 
 // 125 secondes → "2:05"
@@ -66,6 +68,29 @@ function ProposerVideo({ morceau }) {
         </p>
       )}
     </form>
+  )
+}
+
+// Une ligne de la file : le titre, puis +, puis la corbeille (si je peux
+// supprimer ce morceau de sa playlist) ou, sinon, ✕ (retirer de la file).
+function LigneFile({ morceau: m, numero, active, choisir, retirer }) {
+  const { t } = useTranslation()
+  const playlist = usePlaylistModifiable(m)
+  return (
+    <li className={active ? 'lecteur__file-ligne lecteur__file-ligne--active' : 'lecteur__file-ligne'} aria-current={active ? 'true' : undefined}>
+      <button type="button" className="lecteur__file-choix" onClick={choisir}>
+        <span className="lecteur__file-num">{numero}</span>
+        <span>
+          {m.titre} <span className="lecteur__artiste">· {m.artiste}</span>
+        </span>
+      </button>
+      <ActionsMorceau morceau={m} />
+      {!playlist && !active && (
+        <button type="button" className="lecteur__file-retirer" onClick={retirer} aria-label={t('lecteur.retirerDeLaFile', { titre: m.titre })}>
+          ✕
+        </button>
+      )}
+    </li>
   )
 }
 
@@ -155,6 +180,9 @@ export default function Lecteur() {
               )}
             </span>
           </div>
+          <span className="lecteur__actions">
+            <ActionsMorceau key={morceauCourant.cleFile} morceau={morceauCourant} />
+          </span>
           <button type="button" className="lecteur__fermer" onClick={fermer} aria-label={t('lecteur.fermer')}>
             ✕
           </button>
@@ -231,19 +259,7 @@ export default function Lecteur() {
       {fileOuverte && (
         <ol className="lecteur__file">
           {file.map((m, i) => (
-            <li key={m.cleFile ?? m.id + i} className={i === index ? 'lecteur__file-ligne lecteur__file-ligne--active' : 'lecteur__file-ligne'} aria-current={i === index ? 'true' : undefined}>
-              <button type="button" className="lecteur__file-choix" onClick={() => choisir(i)}>
-                <span className="lecteur__file-num">{i + 1}</span>
-                <span>
-                  {m.titre} <span className="lecteur__artiste">· {m.artiste}</span>
-                </span>
-              </button>
-              {i !== index && (
-                <button type="button" className="lecteur__file-retirer" onClick={() => retirerDeLaFile(i)} aria-label={t('lecteur.retirerDeLaFile', { titre: m.titre })}>
-                  ✕
-                </button>
-              )}
-            </li>
+            <LigneFile key={m.cleFile} morceau={m} numero={i + 1} active={i === index} choisir={() => choisir(i)} retirer={() => retirerDeLaFile(i)} />
           ))}
         </ol>
       )}

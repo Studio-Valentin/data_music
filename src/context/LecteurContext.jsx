@@ -6,6 +6,8 @@
 //   const lecteur = useLecteur()
 //   lecteur.lire(morceaux, 2)        → joue la liste à partir du 3e morceau
 //   lecteur.lire(morceaux)           → joue la liste depuis le début (ou mélangée)
+//   lecteur.lire(morceaux, 2, { playlistId }) → …en retenant la playlist d'origine
+//                                      (le lecteur propose alors la corbeille)
 //   lecteur.ajouterALaFile(morceaux) → les ajoute après les autres
 //   lecteur.estEnCours(morceau.id)   → true si c'est le morceau joué
 //   lecteur.basculerAleatoire()      → lecture aléatoire (on / off)
@@ -85,7 +87,8 @@ export function LecteurProvider({ children }) {
   }
 
   // Cœur du lecteur : jouer le morceau n°i de la file.
-  async function charger(nouvelleFile, i) {
+  // jouer = false : on le prépare, en pause.
+  async function charger(nouvelleFile, i, { jouer = true } = {}) {
     const morceau = nouvelleFile[i]
     if (!morceau) return
     fileRef.current = nouvelleFile
@@ -116,7 +119,9 @@ export function LecteurProvider({ children }) {
 
       // 3. Lecteur déjà créé ? On change juste de vidéo. Sinon, on le crée.
       if (lecteurYT.current) {
-        lecteurYT.current.loadVideoById(video.videoId)
+        if (jouer) return lecteurYT.current.loadVideoById(video.videoId)
+        lecteurYT.current.cueVideoById(video.videoId) // prête, sans démarrer
+        setEtat('pause')
         return
       }
       // YouTube REMPLACE l'élément donné par son <iframe> : on lui donne
@@ -129,11 +134,12 @@ export function LecteurProvider({ children }) {
         height: '100%',
         // youtube-nocookie : version de YouTube qui dépose moins de cookies (RGPD)
         host: 'https://www.youtube-nocookie.com',
-        playerVars: { autoplay: 1, playsinline: 1, rel: 0 },
+        playerVars: { autoplay: jouer ? 1 : 0, playsinline: 1, rel: 0 },
         events: {
           onReady: (e) => {
             e.target.setVolume(volumeRef.current)
-            e.target.playVideo()
+            if (jouer) e.target.playVideo()
+            else setEtat('pause')
           },
           onStateChange: (e) => surChangementYouTube(e.data),
           onError: () => surErreurYouTube(),
@@ -178,8 +184,8 @@ export function LecteurProvider({ children }) {
   // Range la file. En aléatoire : si on a cliqué un morceau précis, il passe
   // en premier et les autres sont mélangés ; « Écouter » (sans départ) mélange
   // tout. Sinon : l'ordre demandé.
-  function lancer(morceaux, depart) {
-    const entrees = marquer(morceaux)
+  function lancer(morceaux, depart, playlistId) {
+    const entrees = marquer(playlistId ? morceaux.map((m) => ({ ...m, playlistId })) : morceaux)
     origineRef.current = entrees
     if (!aleatoireRef.current) return charger(entrees, depart ?? 0)
     if (depart === undefined) return charger(melanger(entrees), 0)
@@ -194,6 +200,30 @@ export function LecteurProvider({ children }) {
     indexRef.current = nouvelIndex
     setFile(nouvelle)
     setIndex(nouvelIndex)
+  }
+
+  function fermer() {
+    jeton.current += 1
+    lecteurYT.current?.destroy?.()
+    lecteurYT.current = null
+    conteneur.current = null
+    fileRef.current = []
+    origineRef.current = []
+    indexRef.current = 0
+    setFile([])
+    setIndex(0)
+    setEtat('pause')
+  }
+
+  // Retire de la file un morceau autre que celui en cours.
+  function retirerDeLaFile(i) {
+    if (i === indexRef.current) return
+    const retire = fileRef.current[i]
+    origineRef.current = origineRef.current.filter((m) => m.cleFile !== retire?.cleFile)
+    reordonner(
+      fileRef.current.filter((_, j) => j !== i),
+      i < indexRef.current ? indexRef.current - 1 : indexRef.current,
+    )
   }
 
   // ---------- Actions disponibles pour les composants ----------
@@ -211,7 +241,7 @@ export function LecteurProvider({ children }) {
     attacherConteneur,
     estEnCours: (morceauId) => morceauCourant?.id === morceauId,
 
-    lire: (morceaux, depart) => lancer(morceaux, depart),
+    lire: (morceaux, depart, { playlistId } = {}) => lancer(morceaux, depart, playlistId),
     choisir: (i) => charger(fileRef.current, i),
     ajouterALaFile: (morceaux) => {
       if (fileRef.current.length === 0) return lancer(morceaux)
@@ -223,14 +253,21 @@ export function LecteurProvider({ children }) {
         : [...fileRef.current, ...entrees]
       reordonner(nouvelle, indexRef.current)
     },
-    retirerDeLaFile: (i) => {
-      if (i === indexRef.current) return // on ne retire pas le morceau en cours
-      const retire = fileRef.current[i]
-      origineRef.current = origineRef.current.filter((m) => m.cleFile !== retire?.cleFile)
-      reordonner(
-        fileRef.current.filter((_, j) => j !== i),
-        i < indexRef.current ? indexRef.current - 1 : indexRef.current,
-      )
+    retirerDeLaFile,
+    // Retire un morceau repéré par son numéro de file, MÊME celui en cours
+    // (il vient d'être supprimé de sa playlist) : on passe alors au suivant.
+    // N'utilise que des « ref » : appelable après une attente (suppression).
+    retirerEntree: (cle) => {
+      const i = fileRef.current.findIndex((m) => m.cleFile === cle)
+      if (i < 0) return
+      if (i !== indexRef.current) return retirerDeLaFile(i)
+      origineRef.current = origineRef.current.filter((m) => m.cleFile !== cle)
+      const nouvelle = fileRef.current.filter((_, j) => j !== i)
+      if (!nouvelle.length) return fermer()
+      const enPause = lecteurYT.current?.getPlayerState?.() === YT_PAUSE
+      // C'était le dernier : on revient au précédent, sans le lancer
+      if (i === nouvelle.length) return charger(nouvelle, i - 1, { jouer: false })
+      return charger(nouvelle, i, { jouer: !enPause })
     },
     basculerAleatoire: () => {
       const active = !aleatoireRef.current
@@ -278,18 +315,7 @@ export function LecteurProvider({ children }) {
       await proposerVideo(fileRef.current[indexRef.current], lien)
       await charger(fileRef.current, indexRef.current)
     },
-    fermer: () => {
-      jeton.current += 1
-      lecteurYT.current?.destroy?.()
-      lecteurYT.current = null
-      conteneur.current = null
-      fileRef.current = []
-      origineRef.current = []
-      indexRef.current = 0
-      setFile([])
-      setIndex(0)
-      setEtat('pause')
-    },
+    fermer,
   }
 
   return <LecteurContext.Provider value={valeur}>{children}</LecteurContext.Provider>
