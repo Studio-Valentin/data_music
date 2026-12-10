@@ -166,20 +166,10 @@ body { padding-bottom: var(--hauteur-lecteur, 0px); }
 }
 .carte-playlist { display: flex; flex-direction: column; gap: var(--space-xs); }
 .carte-playlist__visuel { position: relative; }
-.carte-playlist__jouer {
-  position: absolute; right: 8px; bottom: 8px;
-  width: 44px; height: 44px;
-  border: none; border-radius: 50%;
-  font: inherit; font-size: 1rem;
-  background: var(--color-accent); color: var(--color-accent-text);
-  box-shadow: var(--shadow);
-  cursor: pointer;
-  opacity: 0; transform: translateY(6px);
-  transition: opacity 0.2s, transform 0.2s;
-}
-.carte-playlist:hover .carte-playlist__jouer,
-.carte-playlist__jouer:focus-visible { opacity: 1; transform: none; }
-@media (hover: none) { .carte-playlist__jouer { opacity: 1; transform: none; } }
+/* Le bouton ▶ de la carte : centré sur la couverture (voir .bouton-ecoute) */
+.carte-playlist__visuel { display: grid; }
+.carte-playlist__visuel > * { grid-area: 1 / 1; }
+.carte-playlist__visuel > .bouton-ecoute { place-self: center; }
 .carte-playlist__nom { font-weight: 700; color: inherit; text-decoration: none; margin-top: var(--space-xs); }
 .carte-playlist__nom:hover { color: var(--color-accent); }
 
@@ -187,6 +177,11 @@ body { padding-bottom: var(--hauteur-lecteur, 0px); }
 .playlist__identite { flex: 1; min-width: 14rem; display: grid; gap: var(--space-s); }
 .playlist__identite h1 { margin: 0; overflow-wrap: anywhere; }
 .playlist__identite .page__intro { margin: 0; }
+.playlist__description { margin: 0; max-width: 40rem; color: var(--color-muted); overflow-wrap: anywhere; }
+.playlist__description-form { display: grid; gap: var(--space-xs); max-width: 40rem; }
+.playlist__description-form textarea { font: inherit; padding: var(--space-s); border: 1px solid var(--color-border); border-radius: 6px; background: var(--color-surface); color: var(--color-text); resize: vertical; }
+.playlist__description-boutons { display: flex; gap: var(--space-s); align-items: center; }
+.playlist__compteur--trop { color: var(--color-danger); }
 .playlist__type { margin: 0; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-muted); }
 .playlist__actions { display: flex; flex-wrap: wrap; gap: var(--space-s); }
 .playlist__visibilite { justify-self: start; }

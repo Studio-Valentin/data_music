@@ -54,6 +54,7 @@ test('un autre membre ne peut rien modifier, même une playlist publique', async
   const avant = (await alice.appel('GET', '/playlists/' + p.id)).corps
   for (const [methode, chemin, corps] of [
     ['PATCH', '', { nom: 'Piratée' }],
+    ['PATCH', '', { description: 'Piratée' }],
     ['PATCH', '', { estPublique: false }],
     ['PATCH', '', { smart: true }],
     ['POST', '/morceaux', { morceaux: [morceau(9)] }],

@@ -123,3 +123,15 @@ test('vidéos : proposer, remplacer, oublier', async () => {
   assert.equal((await n.appel('DELETE', u)).statut, 204)
   assert.equal((await n.appel('GET', u)).corps.videoId, null)
 })
+
+test('playlists : description (200 caractères au plus, facultative)', async () => {
+  const p = (await n.appel('POST', '/playlists', { nom: 'Décrite', description: '  Warm-up   deep house ' })).corps
+  assert.equal(p.description, 'Warm-up deep house')
+  const u = '/playlists/' + p.id
+  assert.equal((await n.appel('PATCH', u, { description: '🎵'.repeat(200) })).corps.description.length, 400) // 200 emojis = 200 caractères
+  const trop = await n.appel('PATCH', u, { description: 'x'.repeat(201) })
+  assert.deepEqual([trop.statut, trop.corps.erreur], [400, 'playlists.erreurs.descriptionLongue'])
+  assert.equal((await n.appel('PATCH', u, { description: 42 })).statut, 400)
+  assert.equal((await n.appel('PATCH', u, { description: '   ' })).corps.description, null)
+  assert.equal((await n.appel('POST', '/playlists', { nom: 'Sans' })).corps.description, null)
+})

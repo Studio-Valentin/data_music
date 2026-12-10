@@ -9,6 +9,7 @@
 // Une playlist :
 //   {
 //     id, proprietaireId, nom,
+//     description: null,           ← texte libre de l'auteur, 200 caractères au plus
 //     estPublique: false,          ← privée par défaut
 //     smart: false,                ← ordre « smart » à l'affichage (utils/enchainement.js)
 //     origine: 'creee',            ← plus tard aussi 'youtube' | 'rekordbox'
@@ -35,6 +36,7 @@ import { estSuivie, nbAbonnesPlaylist, statutAbonnement } from './social'
 
 const CLE = 'playlists'
 const NOM_MAX = 60
+const DESCRIPTION_MAX = 200 // en caractères (un emoji compte pour un), comme sur le serveur
 const MAX_COLLABORATEURS = 20
 
 export function toutesLesPlaylists() {
@@ -144,6 +146,13 @@ export async function renommerPlaylist(userId, playlistId, nom) {
 export async function definirVisibilite(userId, playlistId, estPublique) {
   await attendre(100)
   return modifier(userId, playlistId, (p) => ({ ...p, estPublique: Boolean(estPublique) }))
+}
+
+export async function definirDescription(userId, playlistId, description) {
+  await attendre(100)
+  const propre = String(description ?? '').trim().replace(/\s+/g, ' ')
+  if ([...propre].length > DESCRIPTION_MAX) throw new Error('playlists.erreurs.descriptionLongue')
+  return modifier(userId, playlistId, (p) => ({ ...p, description: propre || null }))
 }
 
 // Smart playlist : on enregistre seulement le choix ; l'ordre des morceaux ne bouge pas.
@@ -278,13 +287,16 @@ export function initialiserPlaylistsDemo(userId, { forcer = false } = {}) {
   })
   enregistrer([
     ...toutes().filter((p) => p.proprietaireId !== userId),
-    exemple('pl-demo-bristol', 'Bristol sound', true, [
-      morceau('massive-attack-mezzanine', 'A3'), // Teardrop
-      morceau('portishead-dummy', 'B5'), // Glory Box
-      morceau('massive-attack-blue-lines', 'B1'), // Unfinished Sympathy
-      morceau('dj-shadow-endtroducing', 'D1'), // Midnight In A Perfect World
-      morceau('portishead-dummy', 'A2'), // Sour Times (sans vidéo : pour tester « Proposer une vidéo »)
-    ]),
+    {
+      ...exemple('pl-demo-bristol', 'Bristol sound', true, [
+        morceau('massive-attack-mezzanine', 'A3'), // Teardrop
+        morceau('portishead-dummy', 'B5'), // Glory Box
+        morceau('massive-attack-blue-lines', 'B1'), // Unfinished Sympathy
+        morceau('dj-shadow-endtroducing', 'D1'), // Midnight In A Perfect World
+        morceau('portishead-dummy', 'A2'), // Sour Times (sans vidéo : pour tester « Proposer une vidéo »)
+      ]),
+      description: 'Le trip-hop de Bristol des années 90, pour les fins de soirée.',
+    },
     // Pour essayer la « Smart playlist » : une playlist importée de rekordbox,
     // avec BPM et tonalités. Valeurs d'EXEMPLE (pas des mesures), dans un
     // ordre volontairement désordonné.

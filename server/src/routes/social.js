@@ -87,7 +87,7 @@ export default async function social(app, { config, base, securite }) {
   // ---------- Recherche ----------
   app.get('/membres', membre, async (requete) => {
     const q = String(requete.query.q ?? '').trim().toLowerCase().replace(/^@/, '')
-    if (!/^[a-z0-9_.]{2,20}$/.test(q)) return []
+    if (!/^[a-z0-9_.]{1,20}$/.test(q)) return [] // « @l » suffit à chercher
     const lignes = await base('utilisateurs')
       .whereNotNull('username')
       .andWhereNot('id', requete.utilisateur.id)

@@ -71,10 +71,10 @@ La protection est dans [src/App.jsx](src/App.jsx) (toutes les routes sous `<Rout
 
 | Fonction | Où |
 |---|---|
-| Recherche avec autocomplétion (clavier ↑ ↓ Entrée Échap) | Barre en haut de chaque page |
+| Recherche avec autocomplétion (clavier ↑ ↓ Entrée Échap), avec la pochette, la photo de l'artiste ou le logo du label ; « @nom » pour chercher uniquement un membre | Barre en haut de chaque page |
 | Filtres **cumulatifs** (cases à cocher : genre, style, format, artiste, label, pays, période) avec nombre de résultats, styles rangés par genre (classification Discogs), et tri, gardés dans l'URL | Accueil, Collection, Wantlist, fiches artiste/label, playlists |
 | Fiche disque : infos, tracklist, ▶ écouter (un morceau ou tout le disque), + ajouter à une playlist | `/disque/:id` |
-| Playlists : créer, renommer, ajouter / retirer / réordonner des morceaux (glisser-déposer à la souris, au doigt avec la poignée ⠿, ou au clavier), filtrer pour écouter une sélection sur mesure, public / privé, partager, supprimer | `/playlists`, `/playlist/:id` |
+| Playlists : couverture faite des pochettes (la première, ou les quatre premières), description (200 caractères), ▶ centré pour écouter depuis la carte ; créer, renommer, ajouter / retirer / réordonner des morceaux (glisser-déposer à la souris, au doigt avec la poignée ⠿, ou au clavier), filtrer pour écouter une sélection sur mesure, public / privé, partager, supprimer | `/playlists`, `/playlist/:id` |
 | Mini-lecteur YouTube intégré (la vidéo est un carré de 200 × 200 px, le minimum autorisé par YouTube) : continue pendant la navigation, file d'attente, **lecture aléatoire** 🔀 (mémorisée ; désactivée, la file reprend l'ordre d'origine), « Proposer une vidéo » si aucune n'est trouvée | En bas de l'écran, centré |
 | Import rekordbox (XML lu dans le navigateur) : arborescence, aperçu, vinyles retrouvés ; BPM et tonalité (Camelot) affichés, filtrés, triés et modifiables | `/playlists/importer`, `/playlist/:id` |
 | **Smart playlist** (option de l'auteur) : les morceaux s'affichent et se jouent dans un ordre qui s'enchaîne bien (tonalités voisines sur la roue Camelot, BPM proches), avec une pastille « parfait / bon / difficile » par transition. Désactivée, l'ordre d'origine (celui de l'import) revient tel quel | `/playlist/:id` |
@@ -83,7 +83,7 @@ La protection est dans [src/App.jsx](src/App.jsx) (toutes les routes sous `<Rout
 | Fiches artiste et label avec discographie | `/artiste/:id`, `/label/:id` |
 | Connexion, inscription, mot de passe oublié, connexion via Google/Apple/Microsoft | `/connexion` |
 | Choix du username après l'inscription (vérifié en direct), ou « Passer » → `username01`, `username02`… | `/bienvenue` |
-| Collection et wantlist : ajout, retrait, note, « Je l'ai acheté » | Fiches + `/collection`, `/wantlist` |
+| Collection et wantlist : ajout, retrait, note, « Je l'ai acheté », ▶ sur chaque pochette pour écouter le disque sans quitter la page | Fiches + `/collection`, `/wantlist` |
 | Mon profil : photo, username, public / privé (privé par défaut), partage du lien, mot de passe, déconnexion, suppression | `/profil` |
 
 La page Sales et les prix ont été **retirés** (abandonnés dans le nouveau brief).

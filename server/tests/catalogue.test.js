@@ -59,7 +59,14 @@ async function fauxDiscogs(url, init) {
   if (p === '/database/search' && url.searchParams.get('type') === 'release')
     return reponse(200, { results: [{ id: 249504, type: 'release', title: 'Daft Punk - Homework', year: '1997', format: ['Vinyl', 'LP', 'Album'], label: ['Virgin', 'Autre'], catno: 'V 2821', genre: ['Electronic'], style: ['House'], country: 'France', thumb: 't.jpg', cover_image: 'c.jpg' }] })
   if (p === '/database/search')
-    return reponse(200, { results: [{ id: 1289, type: 'artist', title: 'Daft Punk' }, { id: 9, type: 'master', title: 'Daft Punk - Homework' }, { id: 249504, type: 'release', title: 'Daft Punk - Homework', year: '1997' }, { id: 750, type: 'label', title: 'Virgin (2)' }] })
+    return reponse(200, {
+      results: [
+        { id: 1289, type: 'artist', title: 'Daft Punk', thumb: 'https://i.discogs.com/artiste.jpg' },
+        { id: 9, type: 'master', title: 'Daft Punk - Homework' },
+        { id: 249504, type: 'release', title: 'Daft Punk - Homework', year: '1997', thumb: '', cover_image: 'https://i.discogs.com/pochette.jpg' },
+        { id: 750, type: 'label', title: 'Virgin (2)', thumb: 'https://st.discogs.com/images/spacer.gif' },
+      ],
+    })
   if (p === '/releases/249504') return reponse(200, RELEASE)
   if (/^\/releases\/\d+$/.test(p)) return reponse(404, { message: 'Release not found.' })
   if (p === '/artists/1289') return reponse(200, { id: 1289, name: 'Daft Punk', profile: 'Duo [b]français[/b], voir [a=Thomas Bangalter] et [l123].', images: [{ type: 'primary', uri150: 'a.jpg' }] })
@@ -148,9 +155,9 @@ test('recherche : vinyles convertis, puis servis depuis la copie', async () => {
 test('suggestions : artistes, labels et disques (pas les « masters »)', async () => {
   const r = (await t.nouveau().appel('GET', '/catalogue/suggestions?q=daft')).corps
   assert.deepEqual(r, [
-    { type: 'artiste', id: '1289', libelle: 'Daft Punk' },
-    { type: 'disque', id: '249504', libelle: 'Homework', artiste: 'Daft Punk', annee: 1997 },
-    { type: 'label', id: '750', libelle: 'Virgin' },
+    { type: 'artiste', id: '1289', libelle: 'Daft Punk', image: 'https://i.discogs.com/artiste.jpg' },
+    { type: 'disque', id: '249504', libelle: 'Homework', artiste: 'Daft Punk', annee: 1997, image: 'https://i.discogs.com/pochette.jpg' },
+    { type: 'label', id: '750', libelle: 'Virgin', image: null }, // image vide de Discogs ignorée
   ])
 })
 

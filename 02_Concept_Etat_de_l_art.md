@@ -557,8 +557,8 @@ Discogs ne fournit ni BPM ni tonalité. Plusieurs pistes existent, d'inégale qu
 | | **Signaler** un profil, une photo, une playlist | Modération des contenus inappropriés (photos, usernames). |
 | | **Fil d'activité** des abonnements | « Alex a créé une playlist », « Sam a ajouté 3 disques à sa collection » : le moteur de découverte. |
 | | **Notifications** | Nouvel abonné, playlist suivie mise à jour. |
-| **Playlists** | **Couverture automatique** (mosaïque des 4 premières pochettes) ou image personnalisée | Rend la page Playlists et la recherche visuelles. |
-| | **Description** de playlist | Contexte (« warm-up deep house »). |
+| **Playlists** | **Couverture automatique** (mosaïque des 4 premières pochettes) ou image personnalisée | Rend la page Playlists et la recherche visuelles. Couverture automatique : ✅ faite (la première pochette, ou les quatre premières). Image personnalisée : à faire. |
+| | **Description** de playlist | Contexte (« warm-up deep house »). ✅ Faite (200 caractères au plus). |
 | | **Playlists collaboratives** | Plusieurs membres ajoutent des morceaux. ✅ Fait : l'auteur invite certains de ses abonnés, qui ajoutent, retirent et réordonnent les morceaux (« ajouté par @… ») ; le nom, la visibilité et l'option smart restent à l'auteur. Un collaborateur peut quitter la playlist. |
 | | **Compteur d'abonnés** sur une playlist | Valorise les meilleures sélections. ✅ Fait (page de la playlist, cartes). |
 | | **Lecture aléatoire**, **export vers YouTube** | Usages attendus d'un lecteur. Lecture aléatoire : ✅ faite (bouton 🔀 dans le lecteur et sur chaque playlist, mémorisé ; désactivée, la file reprend l'ordre d'origine sans couper le morceau). Export vers YouTube : à faire. |

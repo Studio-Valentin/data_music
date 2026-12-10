@@ -35,7 +35,9 @@ test('recherche : membres connectés seulement, privés signalés, sans photo ni
   const r = (await bob.appel('GET', '/membres?q=CRATE')).corps
   assert.deepEqual(r, [{ username: 'crate_max', estPublic: false, photo: null, relation: null }])
   assert.equal((await bob.appel('GET', '/membres?q=bob')).corps.length, 0) // pas soi-même
-  for (const q of ['a', '%', "' OR 1=1", 'x'.repeat(21)]) assert.deepEqual((await bob.appel('GET', '/membres?q=' + encodeURIComponent(q))).corps, [])
+  // Une seule lettre suffit (« @c » dans la barre de recherche)
+  assert.deepEqual((await bob.appel('GET', '/membres?q=' + encodeURIComponent('@c'))).corps.map((m) => m.username), ['crate_max'])
+  for (const q of ['', '@', '%', "' OR 1=1", 'x'.repeat(21)]) assert.deepEqual((await bob.appel('GET', '/membres?q=' + encodeURIComponent(q))).corps, [])
   // "_" n'est pas un joker : "o_" ne trouve pas "bob"
   assert.deepEqual((await lou.appel('GET', '/membres?q=b_')).corps, [])
   assert.ok(!JSON.stringify(await lou.appel('GET', '/membres?q=ma')).includes('@exemple.fr'))

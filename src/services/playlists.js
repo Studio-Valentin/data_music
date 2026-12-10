@@ -13,6 +13,7 @@ export const {
   renommerPlaylist,
   definirVisibilite,
   definirSmart,
+  definirDescription,
   supprimerPlaylist,
   ajouterMorceaux,
   retirerMorceau,
