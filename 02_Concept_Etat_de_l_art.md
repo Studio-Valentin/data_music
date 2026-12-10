@@ -330,7 +330,7 @@ Un « modèle de données » décrit les informations que la plateforme stocke e
 | **Disque** (release Discogs) | id Discogs, titre, format, pays, année, genres, styles, pochettes |
 | **Artiste** | id Discogs, nom, image, description |
 | **Label** | id Discogs, nom, image, description |
-| **Morceau** | titre, artiste, position (A1, B2…), durée, **bpm**, **tonalité**, **source du bpm** (`rekordbox`, `deezer`, `getsongbpm`, `utilisateur`), **id de vidéo YouTube** + **source de la vidéo** (`import`, `discogs`, `recherche`, `utilisateur`) — partagés par tous les utilisateurs (cache), disque (facultatif) |
+| **Morceau** | titre, artiste, position (A1, B2…), durée, **bpm**, **tonalité**, **source du bpm** (`rekordbox`, `getsongbpm`, `utilisateur`), **id de vidéo YouTube** + **source de la vidéo** (`import`, `discogs`, `recherche`, `utilisateur`) — partagés par tous les utilisateurs (cache), disque (facultatif) |
 | **EntréeCollection** | utilisateur, disque, note (1 à 5), date d'ajout |
 | **EntréeWantlist** | utilisateur, disque, date d'ajout |
 | **Playlist** | propriétaire, nom, description, **estPublique**, origine (`creee`, `youtube`, `rekordbox`), lien source, dates de création et de modification |
@@ -466,8 +466,8 @@ Discogs ne fournit ni BPM ni tonalité. Plusieurs pistes existent, d'inégale qu
 | Source | Données | Accès | Fiabilité | Verdict |
 |---|---|---|---|---|
 | **rekordbox XML** | BPM (`AverageBpm`) + tonalité (`Tonality`) | Fichier déposé par l'utilisateur, lu dans le navigateur | ⭐⭐⭐ Analysés par le logiciel du DJ | ✅ **Source prioritaire**, pour les morceaux importés |
-| **API Deezer** | BPM (champ `bpm` de `/track/{id}`) | Gratuite, sans clé | ⭐ Souvent 0 ou approximatif, pas de tonalité | ✅ En complément |
-| **GetSongBPM** | BPM + tonalité, recherche par nom | Gratuite avec clé, **lien d'attribution obligatoire** | ⭐⭐ Correcte sur les titres connus | ✅ En complément (conditions à vérifier) |
+| **API Deezer** | BPM (champ `bpm` de `/track/{id}`) | Conditions d'octobre 2026 : accès sur approbation, aucune copie des données, interdiction de les combiner à des vidéos | ⭐ Souvent 0 ou approximatif, pas de tonalité | ❌ Écarté (conditions) |
+| **GetSongBPM** | BPM + tonalité, recherche par nom | Gratuite avec clé, **lien d'attribution obligatoire** | ⭐⭐ Correcte sur les titres connus | ✅ **Retenu** (« Analyser la playlist ») |
 | **MetaBrainz** (MusicBrainz / AcousticBrainz) | AcousticBrainz fournissait BPM et tonalité | Projet **arrêté en 2022** (archives seulement). MetaBrainz annonce avoir ajouté BPM et tonalité à son API | ? | 🔍 À vérifier |
 | **Spotify Audio Features** | BPM, tonalité, énergie… | **Fermé aux nouvelles applications** depuis novembre 2024 | — | ❌ Écarté |
 | **Analyse audio** (Essentia.js, TempoCNN…) | BPM calculé à partir du son | Interdit sur l'audio YouTube (conditions d'utilisation) | — | ❌ Écarté |
@@ -475,7 +475,7 @@ Discogs ne fournit ni BPM ni tonalité. Plusieurs pistes existent, d'inégale qu
 
 **Recommandation :**
 1. Le BPM et la tonalité de **rekordbox** priment quand ils existent.
-2. Sinon, une recherche **Deezer**, puis **GetSongBPM**, **mise en cache**.
+2. Sinon, **« Analyser la playlist »** cherche sur **GetSongBPM** (réponse gardée 30 jours, partagée), et propose le résultat : l'auteur l'accepte ou non.
 3. L'interface indique la **source** et affiche **« BPM estimé »** quand la valeur ne vient pas de rekordbox.
 
 ### 5.6 Écoute intégrée : comparatif
@@ -537,7 +537,7 @@ Discogs ne fournit ni BPM ni tonalité. Plusieurs pistes existent, d'inégale qu
 | Traductions | **react-i18next** (en place) | Français / anglais |
 | Navigation | **React Router** (en place) | Adresses des pages |
 | Chargement des données | **TanStack Query** | Appels aux API, cache, états « chargement » et « erreur » |
-| Backend | **API Node.js** + base **MySQL 8.4 LTS** dédiée | Comptes, listes, playlists, abonnements, photos, appels à Discogs / YouTube / Deezer |
+| Backend | **API Node.js** + base **MySQL 8.4 LTS** dédiée | Comptes, listes, playlists, abonnements, photos, appels à Discogs / YouTube / GetSongBPM |
 | Écoute | **YouTube IFrame Player API** | Lecteur intégré |
 | Hébergement | **VPS OVH + Coolify** (Docker) | Mise en ligne automatique depuis GitHub, sur `moodio.edwrd.fr` |
 
@@ -607,7 +607,7 @@ Discogs ne fournit ni BPM ni tonalité. Plusieurs pistes existent, d'inégale qu
 | **3** | Suppression de Sales et des prix ; étape username ; profil enrichi (photo, public / privé, partage) | ✅ Fait (démo) |
 | **4** | Playlists créées dans Moodio + lecteur YouTube intégré | ✅ Fait (démo) |
 | **4 bis** | **Mise en ligne et serveur** ([03_Mise_en_ligne_Serveur.md](03_Mise_en_ligne_Serveur.md)). Passe 1 : démo en ligne. Passe 2A : API Node.js, MySQL 8.4, vrais comptes sur invitation. Passe 2B : e-mails, Discogs, YouTube, Google | Passe 1 : ✅ en ligne sur `moodio.edwrd.fr`. Passe 2A : ✅ en ligne. Passe 2B : en attente des clés |
-| **5** | **5A** : import rekordbox XML, BPM et tonalité, filtres et tris, correction à la main, vinyles retrouvés. **5B** : import de playlist YouTube (clé d'API), BPM par Deezer / GetSongBPM | 5A : ✅ fait. 5B : ✅ import YouTube et recherche de vidéo ; BPM en ligne à faire |
+| **5** | **5A** : import rekordbox XML, BPM et tonalité, filtres et tris, correction à la main, vinyles retrouvés. **5B** : import de playlist YouTube (clé d'API), « Analyser la playlist » : vinyles (Discogs), BPM et tonalité (GetSongBPM) | 5A : ✅ fait. 5B : ✅ fait |
 | **6** | Social : recherche d'utilisateurs, profil public, abonnements, suivre / copier une playlist | ✅ Fait (démo et API) |
 | **7** | Catalogue Discogs (recherche, fiches, pochettes) et import Discogs vers la collection et la wantlist | ✅ Fait (API) : listes publiques, par nom d'utilisateur Discogs, sans écran de prévisualisation. Listes privées (OAuth) : plus tard |
 | **8** | Propositions de la section 6, selon les priorités | Smart playlist, lecture aléatoire, compteur d'abonnés, playlists collaboratives : ✅ faits (démo et API). Le reste : à faire |
@@ -629,7 +629,7 @@ Discogs ne fournit ni BPM ni tonalité. Plusieurs pistes existent, d'inégale qu
 - [Spotify Web Playback SDK](https://developer.spotify.com/documentation/web-playback-sdk)
 
 **BPM et tonalité**
-- [API Deezer — objet Track](https://developers.deezer.com/api/track)
+- [API Deezer — conditions d'utilisation](https://developers.deezer.com/termsofuse) (raison de son abandon)
 - [GetSongBPM API](https://getsongbpm.com/api)
 - [MetaBrainz — mise à jour après l'annonce de Spotify](https://blog.metabrainz.org/?p=12333)
 - [Fin de Spotify Audio Features (retour d'expérience)](https://dev.to/birrings/spotifys-audiofeatures-api-died-in-2024-heres-what-i-built-to-replace-it-3dn3)

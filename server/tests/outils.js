@@ -29,14 +29,14 @@ export const ENV = {
   LIMITE_CONNEXION_ADRESSE: '100000',
 }
 
-export async function preparer(env = {}, { envoyerDiscogs, envoyerYouTube } = {}) {
+export async function preparer(env = {}, { envoyerDiscogs, envoyerYouTube, envoyerBpm } = {}) {
   const dossier = mkdtempSync(join(tmpdir(), 'moodio-photos-'))
   const config = lireConfig({ ...ENV, UPLOADS_DIR: dossier, ...env })
   if (!config.mysql.database.endsWith('_test')) throw new Error('Refus : base de test attendue')
   const base = ouvrirBase(config)
   await base.migrate.rollback(undefined, true)
   await base.migrate.latest()
-  const app = await creerApp({ config, base, journal: false, envoyerDiscogs, envoyerYouTube })
+  const app = await creerApp({ config, base, journal: false, envoyerDiscogs, envoyerYouTube, envoyerBpm })
   return {
     app,
     base,

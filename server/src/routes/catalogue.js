@@ -2,7 +2,7 @@
 // catalogue.js — Le catalogue Discogs, et l'import d'une collection Discogs.
 //
 // Lecture (ouverte à tous, même aux visiteurs) :
-//   GET /catalogue/etat                  → { discogs: true | false }
+//   GET /catalogue/etat                  → { discogs, bpm } (true | false)
 //   GET /catalogue/recherche?q=          → disques (vinyles)
 //   GET /catalogue/suggestions?q=        → artistes, labels, disques
 //   GET /catalogue/disques/:id           → fiche complète
@@ -32,14 +32,15 @@ const recherche = (valeur) => {
   return q
 }
 
-export default async function catalogue(app, { base, catalogue: cat, securite }) {
+export default async function catalogue(app, { base, catalogue: cat, securite, bpm }) {
   // Les fiches publiques peuvent rester un peu en cache dans le navigateur
   const publique = (reponse, secondes = 300) => reponse.header('cache-control', `public, max-age=${secondes}`)
   const verifierActif = () => {
     if (!cat.actif) throw new ErreurApi(503, 'catalogue.erreurs.indisponible')
   }
 
-  app.get('/catalogue/etat', async () => ({ discogs: cat.actif }))
+  // bpm : GetSongBPM actif (le site affiche alors le lien demandé par GetSongBPM)
+  app.get('/catalogue/etat', async () => ({ discogs: cat.actif, bpm: Boolean(bpm?.actif) }))
 
   app.get('/catalogue/recherche', async (requete, reponse) => {
     verifierActif()
@@ -100,7 +101,7 @@ export default async function catalogue(app, { base, catalogue: cat, securite })
       const bilan = { trouves: 0, ajoutes: 0 }
       etat.bilan[liste] = bilan
       for (let page = 1; page <= PAGES_MAX; page++) {
-        const r = await cat.client.obtenir(chemin, { page, per_page: 100 }, { attenteMax: Infinity })
+        const r = await cat.client.obtenir(chemin, { page, per_page: 100 }, { fond: true })
         if (!r) throw new ErreurApi(404, 'discogs.erreurs.utilisateur')
         const elements = (liste === 'collection' ? r.releases : r.wants) ?? []
         const resumes = elements.filter((e) => e.basic_information?.id).map((e) => ({ resume: cat.versResume(e.basic_information), note: e.rating }))

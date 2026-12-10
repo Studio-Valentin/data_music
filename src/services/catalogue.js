@@ -13,6 +13,6 @@ export const { rechercherDisques, suggestions, getDisque, getDisques, getArtiste
 
 // Import Discogs : seulement avec le serveur (la clé Discogs y est gardée).
 const sansServeur = () => Promise.reject(new Error('discogs.erreurs.demo'))
-export const etatCatalogue = MODE_API ? api.etatCatalogue : async () => ({ discogs: false })
+export const etatCatalogue = MODE_API ? api.etatCatalogue : async () => ({ discogs: false, bpm: false })
 export const lancerImportDiscogs = MODE_API ? api.lancerImportDiscogs : sansServeur
 export const suivreImportDiscogs = MODE_API ? api.suivreImportDiscogs : sansServeur

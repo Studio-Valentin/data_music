@@ -17,17 +17,18 @@ import { appel } from './client'
 
 export const estDeDiscogs = (id) => /^\d+$/.test(String(id ?? ''))
 
-// Le serveur a-t-il une clé Discogs ? On le demande une fois.
+// Le serveur a-t-il une clé Discogs ? Et GetSongBPM ? On le demande une fois.
 let etat = null
-function discogsActif() {
+function lireEtat() {
   etat ??= appel('GET', '/catalogue/etat')
-    .then((r) => Boolean(r?.discogs))
+    .then((r) => ({ discogs: Boolean(r?.discogs), bpm: Boolean(r?.bpm) }))
     .catch(() => {
       etat = null // serveur injoignable : on redemandera la prochaine fois
-      return false
+      return { discogs: false, bpm: false }
     })
   return etat
 }
+const discogsActif = async () => (await lireEtat()).discogs
 
 // Une fiche introuvable donne null (comme dans la démo), pas une erreur.
 const ouNull = (promesse) =>
@@ -86,6 +87,6 @@ export const getLabel = entite('labels')
 export const getDisquesLabel = discographie('labels')
 
 // ---------- Import d'une collection Discogs ----------
-export const etatCatalogue = async () => ({ discogs: await discogsActif() })
+export const etatCatalogue = () => lireEtat()
 export const lancerImportDiscogs = (utilisateur, listes) => appel('POST', '/discogs/import', { utilisateur, listes })
 export const suivreImportDiscogs = () => appel('GET', '/discogs/import')

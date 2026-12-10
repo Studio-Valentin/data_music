@@ -15,7 +15,8 @@
 // =============================================================
 import { createHash } from 'node:crypto'
 import { ErreurApi, introuvable, requeteInvalide } from '../erreurs.js'
-import { choisirResultat, idPlaylist, normaliser, versMorceau } from './convertir.js'
+import { choisirResultat, idPlaylist, versMorceau } from './convertir.js'
+import { normaliser } from '../texte.js'
 
 const JOUR = 24 * 3600 * 1000
 export const DUREES = { trouvee: 29 * JOUR, introuvable: 7 * JOUR, verification: 25 * JOUR }

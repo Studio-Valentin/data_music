@@ -16,6 +16,8 @@
 // donnent une playlist « sur mesure » qu'on écoute directement
 // (▶ Écouter la sélection). Les filtres sont dans l'URL : le lien partagé
 // garde la sélection.
+// ANALYSER LA PLAYLIST (auteur et collaborateurs) : vinyles (Discogs), BPM et
+// tonalités (GetSongBPM) des morceaux incomplets, à accepter ou non.
 // SMART PLAYLIST (option de l'auteur) : les morceaux s'affichent, et se
 // jouent, dans un ordre calculé pour bien s'enchaîner (utils/enchainement.js).
 // L'ordre enregistré n'est pas touché : désactivée, la playlist reprend son
@@ -43,6 +45,7 @@ import { partagerLien } from '../utils/partage'
 import { signalerErreur } from '../utils/signaler'
 import CouverturePlaylist from '../components/CouverturePlaylist'
 import Collaborateurs from '../components/Collaborateurs'
+import AnalysePlaylist from '../components/AnalysePlaylist'
 import Egaliseur from '../components/Egaliseur'
 import PanneauFiltres from '../components/PanneauFiltres'
 import Chargement from '../components/Chargement'
@@ -375,6 +378,9 @@ export default function Playlist() {
           )}
         </div>
       </header>
+
+      {/* Retrouver vinyles, BPM et tonalités (auteur et collaborateurs) */}
+      {peutEditer && <AnalysePlaylist playlist={playlist} />}
 
       {/* Morceaux */}
       {playlist.morceaux.length === 0 ? (

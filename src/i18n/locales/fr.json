@@ -241,7 +241,8 @@
     "demo": "Prototype — catalogue et comptes sont des données de démonstration.",
     "discogs": "Avec l'API Discogs, la mention « Data provided by Discogs » sera affichée ici.",
     "api": "Prototype — le catalogue est une sélection de démonstration.",
-    "discogsNote": "Le catalogue et les pochettes viennent de Discogs, la base de données musicale collaborative."
+    "discogsNote": "Le catalogue et les pochettes viennent de Discogs, la base de données musicale collaborative.",
+    "bpm": "BPM et tonalités fournis par"
   },
   "username": {
     "libelle": "Nom d'utilisateur",
@@ -368,7 +369,8 @@
       "modifier": "BPM et tonalité de « {{titre}} » : {{valeur}}. Modifier",
       "sources": {
         "rekordbox": "Analysé par rekordbox",
-        "utilisateur": "Saisi par l'auteur de la playlist"
+        "utilisateur": "Saisi par l'auteur de la playlist",
+        "getsongbpm": "Fourni par GetSongBPM"
       },
       "erreurs": {
         "bpm": "Le BPM doit être un nombre entre 20 et 999.",
@@ -422,7 +424,39 @@
       "enregistree": "Description enregistrée.",
       "compteur": "{{n}} / {{max}} caractères"
     },
-    "sourceYouTube": "Source : YouTube"
+    "sourceYouTube": "Source : YouTube",
+    "analyse": {
+      "bouton": "Analyser la playlist",
+      "explication": "Retrouve sur Discogs le vinyle des morceaux qui n’en ont pas, ainsi que leur BPM et leur tonalité. Vous choisissez ensuite ce que vous gardez.",
+      "explicationDemo": "Démo : retrouve les vinyles parmi les disques de démonstration. Avec le serveur, Discogs, le BPM et la tonalité sont aussi cherchés.",
+      "enCours": "Analyse en cours : {{fait}} / {{total}} morceaux…",
+      "quitter": "Vous pouvez quitter la page : l’analyse continue, et ses résultats vous attendront ici.",
+      "titre": "Résultats de l’analyse",
+      "resume_one": "{{count}} morceau sur {{total}} peut être complété.",
+      "resume_other": "{{count}} morceaux sur {{total}} peuvent être complétés.",
+      "rien_one": "Rien de nouveau trouvé pour le morceau analysé.",
+      "rien_other": "Rien de nouveau trouvé pour les {{count}} morceaux analysés.",
+      "toutCocher": "Tout cocher",
+      "toutDecocher": "Tout décocher",
+      "bpm": "BPM et tonalité : {{valeur}}",
+      "sourceBpm": "BPM et tonalités fournis par",
+      "restants_one": "{{count}} autre morceau reste à analyser : relancez l’analyse après avoir appliqué.",
+      "restants_other": "{{count}} autres morceaux restent à analyser : relancez l’analyse après avoir appliqué.",
+      "appliquer_one": "Appliquer à {{count}} morceau",
+      "appliquer_other": "Appliquer à {{count}} morceaux",
+      "appliquer_zero": "Appliquer",
+      "ignorer": "Ignorer ces résultats",
+      "fermer": "Fermer",
+      "bilan": "Playlist mise à jour : {{vinyles}} vinyle(s) retrouvé(s), {{bpm}} BPM ou tonalité(s) ajouté(s).",
+      "doublons_one": "{{count}} vinyle était déjà dans la playlist : le morceau est resté tel quel.",
+      "doublons_other": "{{count}} vinyles étaient déjà dans la playlist : ces morceaux sont restés tels quels.",
+      "avertissements": {
+        "discogs": "Discogs n’a pas répondu : une partie des vinyles n’a pas été cherchée. Relancez plus tard.",
+        "bpm": "GetSongBPM n’a pas répondu : une partie des BPM n’a pas été cherchée. Relancez plus tard.",
+        "bpmLimite": "Limite de recherches de BPM atteinte pour le moment : relancez dans une heure pour la suite.",
+        "demo": "Démo : vinyles cherchés parmi les disques de démonstration, sans BPM ni tonalité."
+      }
+    }
   },
   "erreurs": {
     "injoignable": "Le serveur ne répond pas. Vérifiez votre connexion, puis réessayez.",
@@ -607,7 +641,7 @@
       },
       {
         "titre": "Services extérieurs",
-        "texte": "Les vidéos sont jouées par le lecteur intégré de YouTube et les pochettes sont chargées depuis Discogs : ces services reçoivent alors votre adresse IP, et le lecteur YouTube peut enregistrer des données dans votre navigateur. Les recherches de disques et de vidéos sont envoyées par notre serveur, sans votre identité."
+        "texte": "Les vidéos sont jouées par le lecteur intégré de YouTube et les pochettes sont chargées depuis Discogs : ces services reçoivent alors votre adresse IP, et le lecteur YouTube peut enregistrer des données dans votre navigateur. Les recherches de disques, de vidéos, de BPM et de tonalités sont envoyées par notre serveur (à Discogs, YouTube et GetSongBPM), sans votre identité."
       },
       {
         "titre": "YouTube",
@@ -623,5 +657,15 @@
         "texte": "Pour toute question, contactez la personne qui vous a transmis votre invitation."
       }
     ]
+  },
+  "analyse": {
+    "erreurs": {
+      "indisponible": "L’analyse n’est pas disponible pour le moment.",
+      "enCours": "Une analyse est déjà en cours : attendez qu’elle se termine.",
+      "occupe": "Plusieurs analyses sont en cours sur Moodio : réessayez dans quelques minutes.",
+      "expiree": "Ces résultats ne sont plus valables : relancez l’analyse.",
+      "bpmLimite": "Limite de recherches de BPM atteinte pour le moment.",
+      "bpmIndisponible": "GetSongBPM est indisponible pour le moment."
+    }
   }
 }

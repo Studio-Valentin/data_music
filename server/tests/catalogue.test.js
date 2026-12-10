@@ -109,7 +109,7 @@ const attendreImport = async (nav) => {
 
 test('sans clé Discogs : catalogue indisponible, le site garde la démo', async () => {
   const v = sansCle.nouveau()
-  assert.deepEqual((await v.appel('GET', '/catalogue/etat')).corps, { discogs: false })
+  assert.deepEqual((await v.appel('GET', '/catalogue/etat')).corps, { discogs: false, bpm: false })
   assert.equal((await v.appel('GET', '/catalogue/recherche?q=daft')).statut, 503)
   await assert.rejects(preparer({ DISCOGS_CONSUMER_KEY: 'seule' }), /vont ensemble/)
   // Réglages : interrupteur, jeton personnel, nom d'application
@@ -123,7 +123,7 @@ test('sans clé Discogs : catalogue indisponible, le site garde la démo', async
 
 test('recherche : vinyles convertis, puis servis depuis la copie', async () => {
   const v = t.nouveau() // un visiteur peut chercher
-  assert.deepEqual((await v.appel('GET', '/catalogue/etat')).corps, { discogs: true })
+  assert.deepEqual((await v.appel('GET', '/catalogue/etat')).corps, { discogs: true, bpm: false })
   const avant = appels.length
   const r = await v.appel('GET', '/catalogue/recherche?q=daft%20punk')
   assert.equal(r.statut, 200)
@@ -268,4 +268,34 @@ test('client : 60 demandes par minute au plus, un nouvel essai après un 429', a
   assert.equal(entetes.authorization, 'Discogs token=mon-jeton')
   const inactif = creerClientDiscogs({ ...reglages, actif: false })
   await assert.rejects(inactif.obtenir('/x'), (e) => e.code === 'catalogue.erreurs.indisponible')
+})
+
+test('client : l’arrière-plan laisse une réserve aux visiteurs, sans les bloquer', async () => {
+  let horloge = 0
+  const attentes = []
+  const envoyes = []
+  const client = creerClientDiscogs(
+    { actif: true, cle: 'k', secret: 's', adresse: 'https://api.discogs.test', agent: 'Moodio/test', parMinute: 6 },
+    {
+      maintenant: () => horloge,
+      // Une attente d'arrière-plan ne se termine que quand le test le décide
+      patienter: (ms) => new Promise((fin) => attentes.push({ ms, fin })),
+      envoyer: async (url) => (envoyes.push(url.pathname), reponse(200, {})),
+    },
+  )
+  // Réserve de 2 sur 6 : l'arrière-plan en envoie 4, puis patiente
+  for (let i = 0; i < 4; i++) await client.obtenir('/fond', {}, { fond: true })
+  const cinquieme = client.obtenir('/fond', {}, { fond: true })
+  await new Promise((r) => setTimeout(r, 10))
+  assert.equal(attentes.length, 1)
+  assert.equal(attentes[0].ms, 60000)
+  // Pendant ce temps, deux visiteurs passent tout de suite
+  await client.obtenir('/visiteur')
+  await client.obtenir('/visiteur')
+  assert.deepEqual(envoyes, ['/fond', '/fond', '/fond', '/fond', '/visiteur', '/visiteur'])
+  // Une minute plus tard, l'arrière-plan reprend
+  horloge += 60000
+  attentes[0].fin()
+  await cinquieme
+  assert.equal(envoyes.at(-1), '/fond')
 })

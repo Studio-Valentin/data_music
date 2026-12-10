@@ -7,6 +7,7 @@
 //   - chaîne « Artiste - Topic » (pistes mises en ligne par les labels) ;
 //   - sinon, la chaîne tient lieu d'artiste.
 // =============================================================
+import { normaliser, sansParentheses } from '../texte.js'
 
 // Mentions qui ne font pas partie du titre
 const BRUIT = /\s*[([][^)\]]*\b(official|officiel|clip|video|vidéo|audio|visuali[sz]er|lyrics?|hd|hq|4k)\b[^)\]]*[)\]]/giu
@@ -63,16 +64,6 @@ const decoder = (texte) =>
     const n = code[1] === 'x' || code[1] === 'X' ? parseInt(code.slice(2), 16) : Number(code.slice(1))
     return n <= 0x10ffff ? String.fromCodePoint(n) : tout
   })
-
-// Pour comparer : sans accents, sans ponctuation, en minuscules
-export const normaliser = (texte) =>
-  String(texte ?? '')
-    .normalize('NFD')
-    .replace(/\p{M}/gu, '')
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}]+/gu, ' ')
-    .trim()
-const sansParentheses = (texte) => String(texte ?? '').replace(/\s*[([].*?[)\]]\s*/g, ' ')
 
 // Parmi les résultats de recherche, le premier qui est bien CE morceau : le
 // titre de la vidéo contient celui du morceau, et l'artiste apparaît dans le
