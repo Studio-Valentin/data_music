@@ -4,7 +4,8 @@
 // Quand le catalogue vient de Discogs, leur conditions d'utilisation de
 // l'API demandent d'afficher « Data provided by Discogs », avec un lien
 // vers leur site : c'est ici, sur toutes les pages. GetSongBPM demande de
-// même un lien vers son site, en échange des BPM et tonalités.
+// même un lien vers son site, en échange des BPM et tonalités (« backlink »
+// déclaré chez GetSongBPM : https://moodio.edwrd.fr).
 // =============================================================
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
@@ -32,8 +33,9 @@ export default function PiedDePage() {
         <p>{t(MODE_API ? 'pied.api' : 'pied.demo')}</p>
       )}
       <p className="note-bas">{t(discogs ? 'pied.discogsNote' : 'pied.discogs')}</p>
-      {/* Lien demandé par GetSongBPM en échange de ses données (BPM, tonalités) */}
-      {bpm && (
+      {/* Lien demandé par GetSongBPM en échange de ses données (BPM, tonalités).
+          Toujours affiché avec le serveur : GetSongBPM le vérifie avant de donner la clé. */}
+      {(bpm || MODE_API) && (
         <p className="note-bas">
           {t('pied.bpm')}{' '}
           <a href="https://getsongbpm.com" target="_blank" rel="noreferrer">
