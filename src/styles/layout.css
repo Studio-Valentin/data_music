@@ -359,3 +359,6 @@ body { padding-bottom: calc(var(--hauteur-lecteur, 0px) + var(--hauteur-onglets,
 /* Cible du bouton « Explorer sans compte » : pas de cadre, et pas cachée sous l'en-tête collant */
 #catalogue { scroll-margin-top: 88px; }
 #catalogue:focus { outline: none; }
+/* Playlists publiques du moment (accueil visiteur) */
+.accueil__publiques { display: grid; gap: var(--esp-4); }
+.accueil__publiques .page__titre-section { margin: 0; }

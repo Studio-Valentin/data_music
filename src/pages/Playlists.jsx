@@ -4,7 +4,8 @@
 // - Bouton « Nouvelle playlist » : on la nomme, puis on arrive dessus
 // - Bouton « Importer » : playlist YouTube ou bibliothèque rekordbox
 // - Une carte par playlist : couverture, nom, nombre de morceaux,
-//   public / privé, nombre d'abonnés, et ▶ pour l'écouter directement
+//   public / privé, nombre d'abonnés, et un bouton pour l'écouter directement
+//   (voir components/CartePlaylist.jsx)
 // Ordre des sections :
 //   1. mes playlists créées dans Moodio (ou importées de YouTube), et au même
 //      niveau, les playlists collaboratives (d'autres membres m'y ont invité :
@@ -18,8 +19,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { usePlaylists } from '../context/PlaylistsContext'
 import useApparition from '../animations/useApparition'
-import CouverturePlaylist from '../components/CouverturePlaylist'
-import BoutonEcoute from '../components/BoutonEcoute'
+import CartePlaylist from '../components/CartePlaylist'
 import Chargement from '../components/Chargement'
 import { useAuth } from '../context/AuthContext'
 import { getPlaylistsSuivies, nePlusSuivrePlaylist } from '../services/social'
@@ -27,42 +27,6 @@ import useChargement from '../hooks/useChargement'
 import { signalerErreur } from '../utils/signaler'
 import Icone from '../components/Icone'
 
-// Une carte de playlist ; "auteur" : affiché pour la playlist d'un autre membre
-function CartePlaylist({ playlist: p, auteur }) {
-  const { t } = useTranslation()
-  return (
-    <li data-anim className="carte-playlist">
-      <div className="carte-playlist__visuel">
-        <CouverturePlaylist playlist={p} />
-        <BoutonEcoute morceaux={p.morceaux} titre={p.nom} playlistId={p.id} />
-      </div>
-      <Link to={`/playlist/${p.id}`} className="carte-playlist__nom">
-        {p.nom}
-      </Link>
-      <p className="carte__meta">
-        {auteur && (
-          <>
-            <Link to={`/u/${auteur}`}>@{auteur}</Link> ·{' '}
-          </>
-        )}
-        {t('playlists.nbMorceaux', { count: p.morceaux.length })}
-        {p.origine === 'youtube' && ' · YouTube'}
-        {!auteur && (
-          <>
-            {' · '}
-            {p.estPublique ? t('playlists.publique') : (
-              <>
-                <Icone nom="prive" taille={14} className="icone-texte" /> {t('playlists.privee')}
-              </>
-            )}
-          </>
-        )}
-        {p.collaborateurs?.length > 0 && ` · ${t('playlist.collaborateurs.type')}`}
-        {p.abonnes > 0 && ` · ${t('playlist.abonnes', { count: p.abonnes })}`}
-      </p>
-    </li>
-  )
-}
 export default function Playlists() {
   const { t } = useTranslation()
   const navigate = useNavigate()

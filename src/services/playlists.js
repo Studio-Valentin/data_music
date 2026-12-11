@@ -9,6 +9,7 @@ import { MODE_API } from './mode'
 export const {
   getMesPlaylists,
   getPlaylist,
+  getPlaylistsPubliques,
   creerPlaylist,
   renommerPlaylist,
   definirVisibilite,

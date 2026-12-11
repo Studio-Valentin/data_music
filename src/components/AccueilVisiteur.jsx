@@ -3,12 +3,19 @@
 // (maquette E1) : accroche, deux boutons, visuel vinyle + pochettes,
 // puis trois tuiles qui disent ce que fait Moodio.
 //
+// Ensuite, les PLAYLISTS PUBLIQUES DU MOMENT : celles que les membres ont
+// rendues publiques (avec un profil public), les plus récentes d'abord.
+// La section n'apparaît que s'il y en a.
+//
 // « Explorer sans compte » descend jusqu'au catalogue, affiché juste en
 // dessous par la page Recherche (ancre #catalogue).
 // =============================================================
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import Icone from './Icone'
+import CartePlaylist from './CartePlaylist'
+import useChargement from '../hooks/useChargement'
+import { getPlaylistsPubliques } from '../services/playlists'
 
 const TUILES = [
   { icone: 'importer', cle: 'importer' },
@@ -27,6 +34,9 @@ function PochetteDeco({ forme, className }) {
 
 export default function AccueilVisiteur() {
   const { t } = useTranslation()
+  // En cas de panne, la section disparaît simplement : elle est secondaire,
+  // et le catalogue juste en dessous signale déjà les erreurs.
+  const { donnees: publiques } = useChargement(() => getPlaylistsPubliques(8), [])
 
   // Descend au catalogue et y place le focus (clavier, lecteur d'écran).
   function explorer(e) {
@@ -78,6 +88,19 @@ export default function AccueilVisiteur() {
           </li>
         ))}
       </ul>
+
+      {publiques?.length > 0 && (
+        <section className="accueil__publiques" aria-labelledby="accueil-publiques">
+          <h2 id="accueil-publiques" className="page__titre-section">
+            {t('accueil.publiques')}
+          </h2>
+          <ul className="grille-playlists">
+            {publiques.map((p) => (
+              <CartePlaylist key={p.id} playlist={p} auteur={p.auteur.username} />
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   )
 }
