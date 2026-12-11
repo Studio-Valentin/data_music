@@ -3,10 +3,11 @@
 // Elle contient ce qui est commun à toutes les pages (en-tête,
 // pied de page) et décide quelle page afficher selon l'adresse (URL).
 // =============================================================
-import { lazy, Suspense } from 'react'
-import { Routes, Route, Navigate } from 'react-router-dom'
+import { lazy, Suspense, useEffect, useRef } from 'react'
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 
 import Header from './components/Header.jsx'
+import BarreOnglets from './components/BarreOnglets.jsx'
 import PiedDePage from './components/PiedDePage.jsx'
 import RouteProtegee from './components/RouteProtegee.jsx'
 import Recherche from './pages/Recherche.jsx'
@@ -31,11 +32,28 @@ import MessageGlobal from './components/MessageGlobal.jsx'
 const Styleguide = import.meta.env.DEV ? lazy(() => import('./pages/Styleguide.jsx')) : null
 
 export default function App() {
+  const { pathname } = useLocation()
+  const contenu = useRef(null)
+  const cheminAffiche = useRef(pathname)
+
+  // Changement de page : on remonte en haut et on place le focus sur le
+  // contenu. Sans cela, au clavier ou avec un lecteur d'écran, le focus
+  // resterait sur le lien cliqué dans l'en-tête et rien n'annoncerait la
+  // nouvelle page. Pas au premier chargement : le navigateur s'en charge.
+  useEffect(() => {
+    if (cheminAffiche.current === pathname) return
+    cheminAffiche.current = pathname
+    window.scrollTo(0, 0)
+    contenu.current?.focus({ preventScroll: true })
+  }, [pathname])
+
   return (
     <>
       <Header />
 
-      <main className="page-container">
+      {/* id="contenu" : cible du lien d'évitement. tabIndex={-1} : on peut y
+          placer le focus par le code, sans l'ajouter au parcours au clavier. */}
+      <main id="contenu" ref={contenu} tabIndex={-1} className="page-container">
         {/* <Routes> = table de correspondance "adresse → page" */}
         <Routes>
           {/* Seule page ouverte à tous : l'accueil (et la connexion, pour pouvoir entrer) */}
@@ -75,6 +93,7 @@ export default function App() {
 
       <PiedDePage />
       <MessageGlobal />
+      <BarreOnglets />
 
       {/* Le lecteur est en dehors de <Routes> : il reste affiché (et la
           musique continue) quand on change de page. */}

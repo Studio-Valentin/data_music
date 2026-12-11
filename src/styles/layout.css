@@ -4,59 +4,141 @@
    petit écran, puis on l'adapte aux grands écrans avec @media.
    ============================================================= */
 
-/* ---------- En-tête ---------- */
-.header {
-  display: flex;
-  flex-wrap: wrap;            /* passe à la ligne sur petits écrans */
-  align-items: center;
-  gap: var(--space-s) var(--space-m);
-  padding: var(--space-m);
-  border-bottom: 1px solid var(--color-border);
-  position: sticky;           /* reste visible pendant le défilement */
-  top: 0;
-  z-index: 10;
-  background: var(--color-bg);
-}
-.header__logo {
-  display: flex;
-  align-items: center;
-  gap: var(--space-s);
-  font-weight: 800;
-  color: var(--color-text);
+/* ---------- Lien d'évitement ----------
+   Hors de l'écran tant qu'il n'a pas le focus ; le premier Tab le fait
+   apparaître en haut à gauche. */
+.lien-evitement {
+  position: absolute;
+  left: var(--esp-2);
+  top: -100px;
+  z-index: var(--couche-toast);
+  padding: var(--esp-2) var(--esp-4);
+  border-radius: var(--rayon-plein);
+  background: var(--texte);
+  color: var(--sur-texte);
+  font-weight: 700;
   text-decoration: none;
 }
-/* Mini vinyle en CSS : un rond noir avec un centre coloré */
-.header__logo-disque {
-  width: 24px; height: 24px;
-  border-radius: 50%;
-  background: radial-gradient(circle, var(--accent) 0 25%, var(--color-vinyl) 26%);
+.lien-evitement:focus { top: var(--esp-2); }
+
+/* Le contenu reçoit le focus par le code (changement de page, lien
+   d'évitement) : pas de cadre, ce n'est pas un élément qu'on manipule. */
+#contenu:focus { outline: none; }
+
+/* ---------- En-tête ----------
+   Bureau (≥ 768 px) : logo · recherche · liens · langue · avatar, sur une
+   ligne de 64 px. Mobile : logo · loupe · avatar sur 56 px, la recherche se
+   déplie dessous, et les liens passent dans la barre d'onglets du bas. */
+.entete {
+  position: sticky;           /* reste visible pendant le défilement */
+  top: 0;
+  z-index: var(--couche-collant);
+  background: var(--surface);
+  border-bottom: 1px solid var(--trait);
 }
-.header__nav {
+.entete__interieur {
+  max-width: var(--largeur-contenu);
+  min-height: 64px;
+  margin: 0 auto;
+  /* max() : sur iPhone en paysage, on évite l'encoche (zones sûres) */
+  padding: 0 max(var(--marge-page), env(safe-area-inset-right, 0px)) 0 max(var(--marge-page), env(safe-area-inset-left, 0px));
   display: flex;
   align-items: center;
-  flex-wrap: wrap;            /* les liens passent à la ligne si la place manque */
-  gap: var(--space-s) var(--space-m);
-  margin-left: auto;          /* pousse la navigation à droite */
+  gap: var(--esp-4);
 }
-/* Sur mobile, la navigation prend toute la largeur, sous le logo */
-@media (max-width: 799px) {
-  .header__nav { flex-basis: 100%; margin-left: 0; }
-}
-.header__link { color: var(--color-muted); text-decoration: none; }
-.header__link.active { color: var(--color-accent); font-weight: 600; }
-.header__utilisateur {
-  max-width: 10ch;
-  overflow: hidden;
-  text-overflow: ellipsis;
+@media (min-width: 1024px) { .entete__interieur { gap: var(--esp-6); } }
+
+.entete__logo { flex: none; display: flex; color: var(--texte); border-radius: var(--rayon-option); }
+.entete__recherche { flex: 0 1 380px; min-width: 0; margin-right: auto; }
+
+.entete__nav { display: flex; align-self: stretch; gap: var(--esp-4); }
+@media (min-width: 1024px) { .entete__nav { gap: var(--esp-6); } }
+.entete__lien {
+  display: flex;
+  align-items: center;
+  padding: 0 2px;
+  margin-bottom: -1px;        /* le soulignement recouvre la bordure de l'en-tête */
+  border-bottom: 2px solid transparent;
+  color: var(--texte-doux);
+  text-decoration: none;
   white-space: nowrap;
-  font-weight: 600;
+}
+.entete__lien:hover { color: var(--texte); }
+.entete__lien[aria-current='page'] { color: var(--texte); font-weight: 700; border-bottom-color: var(--texte); }
+.entete__lien:focus-visible { outline-offset: -2px; }
+
+.entete__compte { flex: none; display: flex; align-items: center; justify-content: center; border-radius: var(--rayon-plein); text-decoration: none; }
+.entete__compte .avatar { width: 36px; height: 36px; font-size: var(--taille-petit); }
+.entete__compte[aria-current='page'] .avatar { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--texte); }
+.entete__visiteur { display: flex; align-items: center; gap: var(--esp-2); flex: none; }
+/* .entete devant : l'emporte sur `.btn { display: inline-flex }` (composants.css, chargé après) */
+.entete .entete__loupe { display: none; }
+
+/* Entre 768 et 1023 px, la place manque : la langue passe dans le pied de page */
+@media (max-width: 1023px) {
+  .entete__langue { display: none; }
 }
 
-/* Sur mobile, la barre de recherche prend toute la largeur, sous la navigation */
-.header .recherche { order: 3; flex-basis: 100%; }
-@media (min-width: 800px) {
-  .header .recherche { order: 0; flex-basis: auto; flex: 1; max-width: 480px; }
+@media (max-width: 767px) {
+  .entete__interieur {
+    min-height: 0;
+    flex-wrap: wrap;
+    gap: 0 var(--esp-1);
+    padding-right: max(var(--esp-1), env(safe-area-inset-right, 0px));
+  }
+  /* Le logo fixe la hauteur de la 1re ligne (56 px), même recherche dépliée */
+  .entete__logo { margin-right: auto; height: 56px; align-items: center; }
+  .entete__nav { display: none; }
+  .entete .entete__loupe { display: inline-flex; width: var(--cible-tactile); height: var(--cible-tactile); }
+  .entete__compte { width: var(--cible-tactile); height: var(--cible-tactile); }
+  .entete__compte .avatar { width: 32px; height: 32px; }
+  .entete__inscription { display: none; }       /* visiteur : « Se connecter » suffit */
+  .entete__visiteur { padding-right: var(--esp-2); }
+  /* La recherche occupe une 2e ligne, seulement quand elle est dépliée */
+  .entete__recherche { display: none; order: 3; flex: 1 0 100%; margin: 0; padding: 0 var(--esp-3) var(--esp-3) 0; }
+  .entete[data-recherche='ouverte'] .entete__recherche { display: block; }
 }
+
+/* ---------- Barre d'onglets (mobile, membres) ----------
+   Fixée en bas. Sa hauteur, zone sûre de l'iPhone comprise (la barre
+   d'accueil), est rangée dans --hauteur-onglets : la page et le lecteur
+   s'en servent pour ne pas passer dessous. */
+.barre-onglets { display: none; }
+@media (max-width: 767px) {
+  body:has(.barre-onglets) { --hauteur-onglets: calc(64px + env(safe-area-inset-bottom, 0px)); }
+  .barre-onglets {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    z-index: var(--couche-collant);
+    display: flex;
+    height: var(--hauteur-onglets);
+    padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+    background: var(--surface);
+    border-top: 1px solid var(--trait);
+  }
+}
+.barre-onglets__onglet {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: var(--esp-2) 0 0;
+  border: 0;
+  background: none;
+  color: var(--texte-doux);
+  font: inherit;
+  font-size: var(--taille-etiquette);
+  text-decoration: none;
+  cursor: pointer;
+}
+.barre-onglets__libelle { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.barre-onglets__onglet[aria-current='page'] { color: var(--texte); font-weight: 700; }
+/* Point d'accent sous l'onglet actif : un signal, pas du texte */
+.barre-onglets__onglet::after { content: ''; width: 4px; height: 4px; border-radius: var(--rayon-plein); }
+.barre-onglets__onglet[aria-current='page']::after { background: var(--accent); }
+.barre-onglets__onglet:focus-visible { outline-offset: -4px; border-radius: var(--rayon-option); }
 
 /* ---------- Contenu des pages ---------- */
 .page-container {
@@ -64,7 +146,7 @@
   width: 100%;
   max-width: 1200px;
   margin: 0 auto;
-  padding: var(--space-l) var(--space-m);
+  padding: var(--space-l) var(--marge-page);   /* mêmes marges que l'en-tête */
 }
 .page--etroite { max-width: 460px; margin: 0 auto; }
 .page__entete { margin-bottom: var(--space-l); }
@@ -123,13 +205,26 @@
 
 /* ---------- Pied de page ---------- */
 .pied {
-  padding: var(--space-l) var(--space-m);
-  border-top: 1px solid var(--color-border);
-  text-align: center;
-  color: var(--color-muted);
-  font-size: 0.9rem;
+  border-top: 1px solid var(--trait);
+  color: var(--texte-doux);
+  font-size: var(--taille-petit);
 }
-.pied p { margin: 0 0 var(--space-xs); }
+.pied__interieur {
+  max-width: var(--largeur-contenu);
+  margin: 0 auto;
+  padding: var(--esp-6) var(--marge-page);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-3) var(--esp-6);
+}
+.pied__marque { flex: none; }
+.pied__mentions { flex: 1 1 320px; display: grid; gap: var(--esp-1); }
+.pied p { margin: 0; }
+.pied .note-bas { font-size: inherit; }
+.pied__liens { display: flex; flex-wrap: wrap; gap: var(--esp-4); }
+.pied__langue { display: none; }
+@media (max-width: 1023px) { .pied__langue { display: block; } }
 
 /* ---------- Mon profil ---------- */
 .profil__identite { display: flex; align-items: center; gap: var(--space-l); flex-wrap: wrap; margin-bottom: var(--space-xl); }
@@ -146,11 +241,12 @@
 }
 .bienvenue__passer { margin-top: var(--space-l); text-align: center; }
 
-/* ---------- Place réservée au lecteur ----------
+/* ---------- Place réservée au lecteur et à la barre d'onglets ----------
    Le lecteur (fixé en bas) mesure sa hauteur et la range dans
-   --hauteur-lecteur : on ajoute cet espace sous la page pour qu'il
-   ne cache jamais le bas du contenu. */
-body { padding-bottom: var(--hauteur-lecteur, 0px); }
+   --hauteur-lecteur ; la barre d'onglets mobile range la sienne dans
+   --hauteur-onglets. On ajoute cet espace sous la page pour que rien
+   ne cache le bas du contenu. */
+body { padding-bottom: calc(var(--hauteur-lecteur, 0px) + var(--hauteur-onglets, 0px)); }
 
 /* ---------- Fiche disque : écoute ---------- */
 .fiche__ecoute { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-s); }

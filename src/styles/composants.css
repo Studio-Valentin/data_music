@@ -469,7 +469,6 @@ body.glissement-en-cours { user-select: none; -webkit-user-select: none; cursor:
 .avatar--moyenne { width: 48px; height: 48px; font-size: 1.1rem; }
 .avatar--grande { width: 112px; height: 112px; font-size: 2.6rem; }
 /* Dans le bouton "Mon profil", l'avatar mord un peu sur la marge gauche */
-.header__profil { padding-left: 6px; }
 
 /* ---------- Champ username : "@" devant + message d'état ---------- */
 .champ-username {
@@ -602,44 +601,58 @@ label.btn:has(input:focus-visible) { outline: var(--focus); outline-offset: 2px;
 .couverture__case { position: relative; display: grid; place-items: center; width: 100%; height: 100%; overflow: hidden; }
 .couverture__case img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 
-/* ---------- Lecteur (mini-lecteur centré en bas de l'écran) ----------
+/* ---------- Lecteur (carte fixée en bas de l'écran) ----------
    Le carré de gauche est la vidéo YouTube : 200 × 200 px, la plus petite
-   taille que YouTube autorise. Tout le reste est dessiné par nous.
-   La grille place chaque bloc par son nom ("areas") ; ces noms changent
-   selon la largeur de l'écran. */
+   taille que YouTube autorise, et elle reste toujours visible pendant la
+   lecture. Tout le reste est dessiné par nous.
+   La grille place chaque bloc par son nom (grid-template-areas) ; les noms
+   changent selon la largeur de l'écran.
+   Bureau :  [vidéo] titres ··········· outils
+             [vidéo] progression ···········
+             [vidéo] transport ······ réglages
+                     file d'attente (dépliée) */
 .lecteur {
   position: fixed;
-  z-index: 40;
-  left: 0; right: 0; bottom: var(--space-m);
-  width: min(640px, 100% - 2 * var(--space-m));
+  z-index: var(--couche-lecteur);
+  left: 0; right: 0;
+  /* Au-dessus de la barre d'onglets si elle existe, sinon de la zone sûre */
+  bottom: calc(var(--hauteur-onglets, env(safe-area-inset-bottom, 0px)) + var(--esp-4));
+  width: min(720px, 100% - 2 * var(--esp-4));
   margin-inline: auto;                    /* centré */
   display: grid;
-  grid-template-columns: 200px minmax(0, 1fr);
+  grid-template-columns: 200px minmax(0, 1fr) auto;
   grid-template-rows: auto auto 1fr auto auto;
   grid-template-areas:
-    "ecran infos"
-    "ecran proposer"
-    "ecran progression"
-    "ecran commandes"
-    "file file";
-  overflow: hidden;
-  background: color-mix(in srgb, var(--color-bg) 88%, transparent);
-  backdrop-filter: blur(14px);
-  border: 1px solid var(--color-border);
-  border-radius: calc(var(--radius) * 2);
-  box-shadow: 0 12px 32px rgb(0 0 0 / 0.28);
+    "ecran titres outils"
+    "ecran proposer proposer"
+    "ecran progression progression"
+    "ecran transport reglages"
+    "file file file";
+  gap: var(--esp-2) var(--esp-4);
+  padding: var(--esp-3);
+  background: var(--surface);
+  color: var(--texte);
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon-carte);
+  box-shadow: var(--elevation-2);
 }
-/* Le corps n'est qu'un regroupement : ses enfants se placent directement dans la grille */
-.lecteur__corps { display: contents; }
 
 /* Le carré vidéo ne descend jamais sous 200 × 200 px (exigence de YouTube) */
-.lecteur__ecran { grid-area: ecran; position: relative; width: 200px; height: 200px; background: #000; }
+.lecteur__ecran {
+  grid-area: ecran;
+  position: relative;
+  width: 200px; height: 200px;
+  border-radius: var(--rayon-champ);
+  overflow: hidden;
+  background: #000;               /* fond de la vidéo, quel que soit le thème */
+}
 .lecteur__video, .lecteur__video iframe { width: 100%; height: 100%; border: 0; display: block; }
+/* Messages (recherche, erreur, pas de vidéo) : seulement quand rien ne joue */
 .lecteur__message {
   position: absolute; inset: 0;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-s);
-  padding: var(--space-m);
-  text-align: center; font-size: 0.9rem;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--esp-2);
+  padding: var(--esp-4);
+  text-align: center; font-size: var(--taille-petit);
   color: #fff;
   background: rgb(0 0 0 / 0.82);
 }
@@ -654,125 +667,172 @@ label.btn:has(input:focus-visible) { outline: var(--focus); outline-offset: 2px;
 @keyframes lecteur-tourne { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .lecteur__spinner { animation: none; } }
 
-.lecteur__infos { grid-area: infos; display: flex; align-items: flex-start; gap: var(--space-s); padding: var(--space-m) var(--space-s) 0 var(--space-m); }
-.lecteur__titres { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.lecteur__titre { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lecteur__artiste { color: var(--color-muted); font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lecteur__fermer, .lecteur__file-retirer {
-  flex: none; font: inherit; color: var(--color-muted);
-  background: none; border: none; cursor: pointer; padding: 4px 8px; border-radius: 4px;
+/* Titres : égaliseur (signal d'accent quand ça joue), titre, artiste · disque */
+.lecteur__titres { grid-area: titres; display: flex; align-items: flex-start; gap: var(--esp-2); min-width: 0; padding-top: var(--esp-1); }
+.lecteur__titres > .egaliseur { margin-top: 5px; flex: none; }
+.lecteur__textes { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.lecteur__titre {
+  font-family: var(--police-titre); font-size: 1.125rem; font-weight: 500; line-height: 1.25;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
-.lecteur__fermer:hover, .lecteur__file-retirer:hover { color: var(--color-text); background: var(--color-surface); }
+.lecteur__artiste { color: var(--texte-doux); font-size: var(--taille-petit); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-/* Progression : la barre native est redessinée (piste fine, partie écoutée en accent).
-   Elle reste un <input type="range"> : clavier (flèches) et lecteurs d'écran fonctionnent. */
-.lecteur__progression {
-  grid-area: progression; align-self: center;
-  display: flex; align-items: center; gap: var(--space-s);
-  padding: 0 var(--space-m);
-  font-size: 0.75rem; color: var(--color-muted); font-variant-numeric: tabular-nums;
+/* Boutons ronds du lecteur (icône seule, aria-label obligatoire) */
+.lecteur__bouton {
+  flex: none;
+  min-width: 40px; height: 40px;
+  padding: 0;
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--esp-1);
+  font: inherit; color: var(--texte);
+  background: none; border: none; border-radius: var(--rayon-plein);
+  cursor: pointer;
+  transition: background var(--duree-rapide) var(--courbe);
 }
-.lecteur__progression input {
-  flex: 1; min-width: 0; height: 20px; margin: 0;
+.lecteur__bouton:hover:not(:disabled) { background: var(--surface-2); }
+.lecteur__bouton:disabled { opacity: 0.35; cursor: default; }
+/* Interrupteur actif (aléatoire, son coupé) : fond gris + contour noir */
+.lecteur__bouton[aria-pressed='true'] { background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--texte); }
+.lecteur__bouton--principal { width: 48px; height: 48px; background: var(--texte); color: var(--sur-texte); }
+.lecteur__bouton--principal:hover:not(:disabled) { background: var(--survol-fonce); }
+@media (pointer: coarse) {
+  .lecteur__bouton { min-width: var(--cible-tactile); height: var(--cible-tactile); }
+}
+.lecteur__file-bouton { padding-inline: var(--esp-2); font-size: var(--taille-petit); }
+
+/* Outils : +, corbeille, file d'attente, fermer */
+.lecteur__outils { grid-area: outils; display: flex; align-items: center; justify-content: flex-end; }
+.lecteur .menu-playlist__plus { width: 40px; height: 40px; }
+@media (pointer: coarse) { .lecteur .menu-playlist__plus { width: var(--cible-tactile); height: var(--cible-tactile); } }
+.lecteur__corbeille:hover:not(:disabled) { color: var(--danger); }
+
+/* Progression : la barre native est redessinée (piste fine, partie écoutée
+   en accent). Elle reste un <input type="range"> : clavier (flèches) et
+   lecteurs d'écran fonctionnent. Le volume reprend le même dessin, en noir. */
+.lecteur__progression { grid-area: progression; align-self: center; display: grid; gap: 2px; }
+.lecteur__temps { display: flex; justify-content: space-between; font-size: 0.6875rem; color: var(--texte-doux); }
+.lecteur__progression input, .lecteur__volume {
+  --remplissage: var(--accent);
+  width: 100%; min-width: 0; height: 20px; margin: 0;
   background: transparent; cursor: pointer;
   -webkit-appearance: none; appearance: none;
 }
+.lecteur__volume { --remplissage: var(--texte); width: 96px; }
 .lecteur__progression input:disabled { cursor: default; opacity: 0.5; }
-.lecteur__progression input::-webkit-slider-runnable-track {
-  height: 4px; border-radius: 2px;
-  background: linear-gradient(to right, var(--accent) var(--progres, 0%), var(--color-border) var(--progres, 0%));
+.lecteur__progression input::-webkit-slider-runnable-track, .lecteur__volume::-webkit-slider-runnable-track {
+  height: 4px; border-radius: var(--rayon-plein);
+  background: linear-gradient(to right, var(--remplissage) var(--progres, 0%), var(--trait) var(--progres, 0%));
 }
-.lecteur__progression input::-moz-range-track { height: 4px; border-radius: 2px; background: var(--color-border); }
-.lecteur__progression input::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--accent); }
-.lecteur__progression input::-webkit-slider-thumb {
+.lecteur__progression input::-moz-range-track, .lecteur__volume::-moz-range-track { height: 4px; border-radius: var(--rayon-plein); background: var(--trait); }
+.lecteur__progression input::-moz-range-progress, .lecteur__volume::-moz-range-progress { height: 4px; border-radius: var(--rayon-plein); background: var(--remplissage); }
+.lecteur__progression input::-webkit-slider-thumb, .lecteur__volume::-webkit-slider-thumb {
   -webkit-appearance: none; width: 12px; height: 12px; margin-top: -4px;
-  border: none; border-radius: 50%; background: var(--accent);
-  transform: scale(0); transition: transform 0.15s;
+  border: none; border-radius: 50%; background: var(--remplissage);
+  transform: scale(0); transition: transform var(--duree-rapide) var(--courbe);
 }
-.lecteur__progression input::-moz-range-thumb { width: 12px; height: 12px; border: none; border-radius: 50%; background: var(--accent); transform: scale(0); transition: transform 0.15s; }
-.lecteur__progression input:hover::-webkit-slider-thumb, .lecteur__progression input:focus-visible::-webkit-slider-thumb { transform: scale(1); }
-.lecteur__progression input:hover::-moz-range-thumb, .lecteur__progression input:focus-visible::-moz-range-thumb { transform: scale(1); }
+.lecteur__progression input::-moz-range-thumb, .lecteur__volume::-moz-range-thumb {
+  width: 12px; height: 12px; border: none; border-radius: 50%; background: var(--remplissage);
+  transform: scale(0); transition: transform var(--duree-rapide) var(--courbe);
+}
+.lecteur__progression input:hover::-webkit-slider-thumb, .lecteur__progression input:focus-visible::-webkit-slider-thumb,
+.lecteur__volume:hover::-webkit-slider-thumb, .lecteur__volume:focus-visible::-webkit-slider-thumb { transform: scale(1); }
+.lecteur__progression input:hover::-moz-range-thumb, .lecteur__progression input:focus-visible::-moz-range-thumb,
+.lecteur__volume:hover::-moz-range-thumb, .lecteur__volume:focus-visible::-moz-range-thumb { transform: scale(1); }
+/* Au doigt, pas de survol : le curseur rond reste visible */
 @media (hover: none) {
   .lecteur__progression input::-webkit-slider-thumb { transform: scale(1); }
   .lecteur__progression input::-moz-range-thumb { transform: scale(1); }
 }
-@media (prefers-reduced-motion: reduce) {
-  .lecteur__progression input::-webkit-slider-thumb, .lecteur__progression input::-moz-range-thumb { transition: none; }
-}
 
-.lecteur__commandes { grid-area: commandes; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); padding: 0 var(--space-m) var(--space-m); }
-.lecteur__bouton {
-  width: 40px; height: 40px;
-  display: grid; place-items: center;
-  font: inherit; font-size: 1.05rem; color: var(--color-text);
-  background: none; border: none; border-radius: 50%;
-  cursor: pointer;
-}
-.lecteur__bouton:hover:not(:disabled) { background: var(--color-surface); }
-.lecteur__bouton:disabled { opacity: 0.35; cursor: default; }
-.lecteur__bouton--principal { background: var(--color-accent); color: var(--color-accent-text); }
-.lecteur__bouton--principal:hover:not(:disabled) { background: var(--color-accent); filter: brightness(1.1); }
-/* Interrupteur actif (lecture aléatoire) : cerclé de la couleur d'accent */
-.lecteur__bouton--actif { box-shadow: inset 0 0 0 2px var(--color-accent); background: color-mix(in srgb, var(--color-accent) 18%, transparent); }
-.lecteur__volume { display: flex; align-items: center; gap: 2px; }
-.lecteur__volume input { width: 70px; accent-color: var(--color-accent); }
-@media (pointer: coarse) { .lecteur__volume input { display: none; } } /* iOS : niveau non réglable */
-.lecteur__file-bouton { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; }
+/* Transport et réglages */
+.lecteur__transport { grid-area: transport; display: flex; align-items: center; gap: var(--esp-2); }
+.lecteur__reglages { grid-area: reglages; display: flex; align-items: center; justify-content: flex-end; gap: var(--esp-1); }
+@media (pointer: coarse) { .lecteur__volume { display: none; } } /* iOS : niveau non réglable */
 
-/* File d'attente : s'étale sous le carré et les commandes */
-.lecteur__file { grid-area: file; list-style: none; margin: 0; padding: 0 var(--space-m); max-height: 180px; overflow-y: auto; border-top: 1px solid var(--color-border); }
-.lecteur__file-ligne { display: flex; align-items: center; }
+/* File d'attente : s'étale sous la vidéo et les commandes */
+.lecteur__file {
+  grid-area: file;
+  list-style: none; margin: 0; padding: var(--esp-2) 0 0;
+  max-height: 200px; overflow-y: auto;
+  border-top: 1px solid var(--trait);
+}
+.lecteur__file-ligne { display: flex; align-items: center; gap: var(--esp-1); }
 .lecteur__file-choix {
   flex: 1; min-width: 0;
-  display: flex; gap: var(--space-s); align-items: baseline;
-  padding: 6px 4px;
-  font: inherit; font-size: 0.9rem; text-align: left; color: inherit;
-  background: none; border: none; cursor: pointer;
+  display: flex; gap: var(--esp-2); align-items: baseline;
+  padding: var(--esp-2) var(--esp-1);
+  font: inherit; font-size: var(--taille-petit); text-align: left; color: inherit;
+  background: none; border: none; border-radius: var(--rayon-option); cursor: pointer;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.lecteur__file-choix:hover { color: var(--color-accent); }
-.lecteur__file-ligne--active .lecteur__file-choix { color: var(--accent-texte); font-weight: 600; }
-.lecteur__file-num { color: var(--color-muted); min-width: 1.5em; font-variant-numeric: tabular-nums; }
+.lecteur__file-choix:hover { background: var(--surface-2); }
+.lecteur__file-ligne--active .lecteur__file-choix { color: var(--accent-texte); font-weight: 700; }
+.lecteur__file .lecteur__bouton, .lecteur__file .menu-playlist__plus { min-width: 32px; width: 32px; height: 32px; color: var(--texte-doux); }
+.lecteur__file .lecteur__bouton:hover, .lecteur__file .menu-playlist__plus:hover { color: var(--texte); }
+@media (pointer: coarse) {
+  .lecteur__file .lecteur__bouton, .lecteur__file .menu-playlist__plus { min-width: 40px; width: 40px; height: 40px; }
+}
+.lecteur__file-num { color: var(--texte-doux); min-width: 1.5em; font-family: var(--police-chiffres); font-weight: 400; }
 
-.lecteur__proposer { grid-area: proposer; display: grid; gap: var(--space-xs); padding: var(--space-s) var(--space-m) 0; }
-.lecteur__proposer .champ { font-size: 0.85rem; }
-.lecteur__proposer-ligne { display: flex; gap: var(--space-xs); }
+/* « Proposer une vidéo » (quand le morceau n'en a pas) */
+.lecteur__proposer { grid-area: proposer; display: grid; gap: var(--esp-1); }
+.lecteur__proposer .champ { font-size: var(--taille-petit); }
+.lecteur__proposer-ligne { display: flex; gap: var(--esp-2); }
 .lecteur__proposer-ligne input { flex: 1; min-width: 0; }
+.lecteur__proposer a { display: inline-flex; align-items: center; gap: var(--esp-1); }
 
-/* Écran étroit (< 480 px) : le carré reste à gauche ; la progression passe dessous, sur toute la largeur */
-@media (max-width: 479px) {
-  /* À côté du carré : ✕ puis le titre. Sous la progression : les commandes. */
+/* Mobile (< 600 px) : la vidéo à gauche, titres / progression / transport
+   à droite ; dessous, réglages (sous la vidéo) et outils (à droite).
+   Trois colonnes : la vidéo occupe les deux premières (92 + 12 + 96 = 200 px),
+   ce qui laisse aux réglages une colonne de 92 px sous la vidéo. */
+@media (max-width: 599px) {
   .lecteur {
-    grid-template-rows: auto auto auto auto auto;
+    bottom: calc(var(--hauteur-onglets, env(safe-area-inset-bottom, 0px)) + var(--esp-2));
+    width: calc(100% - 2 * var(--esp-2));
+    grid-template-columns: 92px 96px minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto auto;
     grid-template-areas:
-      "ecran infos"
-      "proposer proposer"
+      "ecran ecran titres"
+      "ecran ecran progression"
+      "ecran ecran transport"
+      "reglages outils outils"
+      "proposer proposer proposer"
+      "file file file";
+    gap: var(--esp-1) var(--esp-3);
+    padding: var(--esp-2);
+  }
+  .lecteur__titres > .egaliseur { display: none; }
+  .lecteur__titre { font-size: var(--taille-texte); }
+  .lecteur__transport { justify-content: space-between; gap: 0; }
+  .lecteur__transport .lecteur__bouton:not(.lecteur__bouton--principal) { min-width: 40px; }
+  .lecteur__reglages { justify-content: flex-start; gap: 0; }
+  .lecteur__volume { display: none; }
+}
+/* Très étroit (< 380 px) : marges réduites pour garder 3 boutons à côté de la vidéo */
+@media (max-width: 379px) {
+  .lecteur {
+    width: calc(100% - 2 * var(--esp-1));
+    bottom: calc(var(--hauteur-onglets, env(safe-area-inset-bottom, 0px)) + var(--esp-1));
+    grid-template-columns: 94px 98px minmax(0, 1fr);
+    column-gap: var(--esp-2);
+    padding: 6px;
+  }
+}
+/* Minuscule (< 340 px) : une seule colonne, vidéo centrée au-dessus */
+@media (max-width: 339px) {
+  .lecteur {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-template-areas:
+      "ecran ecran"
+      "titres titres"
       "progression progression"
-      "commandes commandes"
+      "transport transport"
+      "reglages outils"
+      "proposer proposer"
       "file file";
   }
-  .lecteur__commandes { flex-wrap: nowrap; justify-content: space-between; gap: 0; padding: 0 var(--space-s) var(--space-s); }
-  .lecteur__commandes .lecteur__bouton { width: 46px; height: 46px; }
-  .lecteur__commandes .lecteur__bouton--principal { width: 58px; height: 58px; }
-  .lecteur__volume { order: -1; }                     /* son, précédent, lecture, suivant, aléatoire */
-  .lecteur__volume input { display: none; }
-  .lecteur__file-bouton { margin-left: 0; min-height: 40px; }
-  .lecteur__titre { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .lecteur__proposer { padding-top: var(--space-m); }
-  .lecteur__progression { padding-block: var(--space-s) var(--space-xs); }
-}
-/* Très étroit (< 360 px) : une seule colonne, carré centré au-dessus des commandes */
-@media (max-width: 359px) {
-  .lecteur {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: none;
-    grid-template-areas: "ecran" "infos" "progression" "commandes" "proposer" "file";
-  }
   .lecteur__ecran { justify-self: center; }
-  .lecteur__progression { padding-block: 0; }
-  .lecteur__commandes .lecteur__bouton { width: 40px; height: 40px; }
-  .lecteur__commandes .lecteur__bouton--principal { width: 48px; height: 48px; }
-  .lecteur__proposer { padding-top: 0; padding-bottom: var(--space-m); }
+  .lecteur__transport { justify-content: center; gap: var(--esp-4); }
 }
 
 /* ---------- BPM et tonalité ---------- */
@@ -870,27 +930,34 @@ label.btn:has(input:focus-visible) { outline: var(--focus); outline-offset: 2px;
 .playlist__ajoute-par { opacity: 0.8; }
 .menu-playlist__auteur { opacity: 0.7; font-size: 0.85em; }
 
-/* ---------- Lecteur : boutons + et corbeille à côté des titres ---------- */
-.lecteur__actions { display: flex; align-items: center; flex: none; }
-.lecteur__corbeille { display: grid; place-items: center; }
-.lecteur__corbeille:hover { color: var(--color-danger); }
-.lecteur__infos .menu-playlist__plus, .lecteur__file .menu-playlist__plus { width: 28px; height: 28px; }
+/* ---------- Menu « Ajouter à » ouvert depuis le lecteur ---------- */
 .menu-playlist__panneau--flottant { position: fixed; top: auto; right: auto; overflow-y: auto; }
-/* Téléphone : colonne étroite à côté du carré. Le titre garde la première
-   ligne (avec ✕) ; + et la corbeille passent en dessous. */
-@media (max-width: 479px) {
-  .lecteur__infos { flex-wrap: wrap; align-content: flex-start; row-gap: var(--space-xs); padding-top: var(--space-s); }
-  .lecteur__infos > .egaliseur { order: -2; align-self: center; }
-  .lecteur__fermer {
-    order: -1; margin-left: auto;
-    width: 44px; height: 44px; display: grid; place-items: center; padding: 0;
-    color: var(--color-text); background: var(--color-surface);
-    border: 1px solid var(--color-border); border-radius: 50%;
-  }
-  .lecteur__titres { flex: 1 1 100%; }
-  .lecteur__titres .lecteur__artiste { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-  .lecteur__actions { order: 1; flex-basis: 100%; }
+
+/* ---------- Bascule Collection / Wantlist (contrôle segmenté) ----------
+   Des liens dans une pastille grise ; l'actif (aria-current) ressort en blanc. */
+.segment {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  margin-bottom: var(--esp-4);
+  background: var(--surface-2);
+  border-radius: var(--rayon-plein);
 }
+.segment__option {
+  min-height: 34px;
+  padding: 0 var(--esp-4);
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--rayon-plein);
+  color: var(--texte-doux);
+  font-size: var(--taille-petit);
+  font-weight: 700;
+  text-decoration: none;
+  transition: background var(--duree-rapide) var(--courbe);
+}
+.segment__option:hover { color: var(--texte); }
+.segment__option[aria-current='page'] { background: var(--surface); color: var(--texte); box-shadow: var(--elevation-1); }
+@media (pointer: coarse) { .segment__option { min-height: 40px; } }
 
 /* ---------- Import d'une playlist YouTube ---------- */
 .import-youtube { margin-top: var(--space-xl, 2rem); display: grid; gap: var(--space-xs); }

@@ -10,6 +10,7 @@
 //   d'un compte Discogs (voir components/ImportDiscogs.jsx)
 // =============================================================
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
 import { useListes } from '../context/ListesContext'
 import { getDisques } from '../services/catalogue'
 import useChargement from '../hooks/useChargement'
@@ -63,6 +64,16 @@ export default function MaListe({ liste }) {
     <section ref={conteneur} className="page">
       <header className="page__entete profil__entete">
         <div>
+          {/* Bascule Collection / Wantlist : sur mobile, c'est le seul accès à
+              la Wantlist (l'onglet du bas mène à la Collection). Ce sont des
+              liens (chaque liste a son adresse) ; aria-current marque l'actif. */}
+          <nav className="segment" aria-label={t('nav.listes')}>
+            {['collection', 'wantlist'].map((nom) => (
+              <Link key={nom} to={`/${nom}`} className="segment__option" aria-current={nom === liste ? 'page' : undefined}>
+                {t(`listes.noms.${nom}`)}
+              </Link>
+            ))}
+          </nav>
           <h1 data-anim>
             {t(`listes.noms.${liste}`)} <span className="badge">{entrees.length}</span>
           </h1>

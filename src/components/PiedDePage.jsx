@@ -13,6 +13,8 @@ import { Link } from 'react-router-dom'
 import { MODE_API } from '../services/mode'
 import { etatCatalogue } from '../services/catalogue'
 import useChargement from '../hooks/useChargement'
+import { Asterisque } from './Logo.jsx'
+import LanguageSwitcher from './LanguageSwitcher.jsx'
 
 export default function PiedDePage() {
   const { t } = useTranslation()
@@ -21,35 +23,43 @@ export default function PiedDePage() {
   const bpm = Boolean(etat?.bpm)
   return (
     <footer className="pied">
-      {discogs ? (
-        <p>
-          {/* Mention demandée par Discogs : on la garde en anglais, telle quelle */}
-          Data provided by{' '}
-          <a href="https://www.discogs.com" target="_blank" rel="noreferrer">
-            Discogs
-          </a>
-          .
+      <div className="pied__interieur">
+        <Asterisque taille={18} className="pied__marque" />
+        <div className="pied__mentions">
+          {discogs ? (
+            <p>
+              {/* Mention demandée par Discogs : on la garde en anglais, telle quelle */}
+              Data provided by{' '}
+              <a href="https://www.discogs.com" target="_blank" rel="noreferrer">
+                Discogs
+              </a>
+              .
+            </p>
+          ) : (
+            <p>{t(MODE_API ? 'pied.api' : 'pied.demo')}</p>
+          )}
+          <p className="note-bas">{t(discogs ? 'pied.discogsNote' : 'pied.discogs')}</p>
+          {/* Lien demandé par GetSongBPM en échange de ses données (BPM, tonalités).
+              Toujours affiché avec le serveur : GetSongBPM le vérifie avant de donner la clé. */}
+          {(bpm || MODE_API) && (
+            <p className="note-bas">
+              {t('pied.bpm')}{' '}
+              <a href="https://getsongbpm.com" target="_blank" rel="noreferrer">
+                GetSongBPM
+              </a>
+            </p>
+          )}
+        </div>
+        <p className="pied__liens">
+          <Link to="/confidentialite">{t('legal.titre')}</Link>
+          {/* Page HTML simple, hors de React (lien déclaré à GetSongBPM) */}
+          <a href="/credits.html">{t('pied.credits')}</a>
         </p>
-      ) : (
-        <p>{t(MODE_API ? 'pied.api' : 'pied.demo')}</p>
-      )}
-      <p className="note-bas">{t(discogs ? 'pied.discogsNote' : 'pied.discogs')}</p>
-      {/* Lien demandé par GetSongBPM en échange de ses données (BPM, tonalités).
-          Toujours affiché avec le serveur : GetSongBPM le vérifie avant de donner la clé. */}
-      {(bpm || MODE_API) && (
-        <p className="note-bas">
-          {t('pied.bpm')}{' '}
-          <a href="https://getsongbpm.com" target="_blank" rel="noreferrer">
-            GetSongBPM
-          </a>
-        </p>
-      )}
-      <p className="note-bas">
-        <Link to="/confidentialite">{t('legal.titre')}</Link>
-        {' · '}
-        {/* Page HTML simple, hors de React (lien déclaré à GetSongBPM) */}
-        <a href="/credits.html">{t('pied.credits')}</a>
-      </p>
+        {/* Sur mobile, le choix de langue n'est pas dans l'en-tête : il est ici */}
+        <div className="pied__langue">
+          <LanguageSwitcher />
+        </div>
+      </div>
     </footer>
   )
 }

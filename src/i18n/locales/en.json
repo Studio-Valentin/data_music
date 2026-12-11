@@ -17,7 +17,14 @@
     "langue": "Change language",
     "collection": "Collection",
     "wantlist": "Wantlist",
-    "playlists": "Playlists"
+    "playlists": "Playlists",
+    "accueil": "Home",
+    "recherche": "Search",
+    "profilCourt": "Profile",
+    "inscription": "Sign up",
+    "logo": "Moodio, home",
+    "allerAuContenu": "Skip to content",
+    "listes": "Collection or wantlist"
   },
   "recherche": {
     "label": "Search for a record",

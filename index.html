@@ -4,8 +4,11 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <!-- Indispensable pour un affichage correct sur mobile -->
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Indispensable pour un affichage correct sur mobile.
+         viewport-fit=cover : la page s'étend sous l'encoche et la barre
+         d'accueil de l'iPhone ; le CSS garde les zones sûres libres
+         (env(safe-area-inset-*), voir layout.css). -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Moodio</title>
   </head>
   <body>
