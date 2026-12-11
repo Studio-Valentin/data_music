@@ -19,6 +19,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { createPortal } from 'react-dom'
 import { usePlaylists } from '../context/PlaylistsContext'
+import Icone from './Icone'
 
 const LARGEUR = 280 // largeur du menu (voir le CSS)
 
@@ -146,7 +147,7 @@ export default function MenuPlaylist({ morceaux, libelle, titre, flottant = fals
                         {p.nom}
                         {p.collaborative && p.auteur?.username && <span className="menu-playlist__auteur"> · @{p.auteur.username}</span>}
                       </span>
-                      <span className="menu-playlist__info">{contientTout(p) ? '✓' : p.morceaux.length}</span>
+                      <span className="menu-playlist__info">{contientTout(p) ? <Icone nom="valider" taille={16} /> : p.morceaux.length}</span>
                     </button>
                   </li>
                 ))}

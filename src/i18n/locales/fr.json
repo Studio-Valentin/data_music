@@ -4,7 +4,11 @@
     "aucunResultat": "Aucun disque ne correspond.",
     "bientot": "Bientôt",
     "annuler": "Annuler",
-    "enregistrer": "Enregistrer"
+    "enregistrer": "Enregistrer",
+    "supprimer": "Supprimer",
+    "retirer": "Retirer",
+    "quitter": "Quitter",
+    "fermer": "Fermer"
   },
   "nav": {
     "principale": "Navigation principale",

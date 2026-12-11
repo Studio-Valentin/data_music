@@ -10,6 +10,7 @@
 import { useId, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { gsap, useGSAP } from '../animations/gsapSetup'
+import Icone from './Icone'
 
 export default function NoteEtoiles({ note, onNoter }) {
   const { t } = useTranslation()
@@ -41,7 +42,7 @@ export default function NoteEtoiles({ note, onNoter }) {
             className="visuellement-cache"
           />
           <span aria-hidden="true" className={valeur <= note ? 'pleine' : ''}>
-            ★
+            <Icone nom={valeur <= note ? 'etoilePleine' : 'etoile'} taille={22} />
           </span>
           <span className="visuellement-cache">{t('note.etoiles', { count: valeur })}</span>
         </label>

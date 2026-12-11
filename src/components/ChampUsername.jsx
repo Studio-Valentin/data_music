@@ -14,8 +14,10 @@
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { USERNAME_MAX } from '../services/usernames'
+import Icone from './Icone'
 
-const ICONES = { ok: '✓', erreur: '✕', verif: '…', vide: '' }
+// Icône devant le message d'état (la vérification en cours n'en a pas)
+const ICONES = { ok: 'valider', erreur: 'fermer' }
 
 export default function ChampUsername({ valeur, onChange, verification, libelleCache = false }) {
   const { t } = useTranslation()
@@ -42,7 +44,7 @@ export default function ChampUsername({ valeur, onChange, verification, libelleC
         />
       </span>
       <small id={idMessage} aria-live="polite" className={`champ-username__etat champ-username__etat--${verification.etat}`}>
-        {ICONES[verification.etat] && <span aria-hidden="true">{ICONES[verification.etat]} </span>}
+        {ICONES[verification.etat] && <Icone nom={ICONES[verification.etat]} taille={14} />}
         {t(verification.code)}
       </small>
     </label>

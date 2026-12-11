@@ -21,6 +21,7 @@ import { CRITERES, TRIS, choisis, filtresActifs } from '../utils/filtres'
 import { normaliser } from '../utils/texte'
 import { grouperParGenre } from '../data/genres'
 import { nomDeNote } from '../utils/tonalite'
+import Icone from './Icone'
 
 // Au-delà de ce nombre de choix, on ajoute un champ de recherche dans la liste.
 const SEUIL_RECHERCHE = 8
@@ -115,7 +116,7 @@ export default function PanneauFiltres({
               {actifs.map(({ critere, valeur }) => (
                 <li key={`${critere}:${valeur}`}>
                   <button type="button" className="puce" onClick={() => basculer(critere, valeur)} aria-label={t('filtres.retirer', { valeur })}>
-                    {valeur} <span aria-hidden="true">✕</span>
+                    {valeur} <Icone nom="fermer" taille={14} />
                   </button>
                 </li>
               ))}
@@ -123,7 +124,7 @@ export default function PanneauFiltres({
                 <li key={p}>
                   <button type="button" className="puce" onClick={() => modifier({ [`${p}Min`]: '', [`${p}Max`]: '' })} aria-label={t('filtres.retirer', { valeur: t(`filtres.plages.${p}.titre`) })}>
                     {p === 'bpm' && 'BPM '}
-                    {filtres[`${p}Min`] || '…'}–{filtres[`${p}Max`] || '…'} <span aria-hidden="true">✕</span>
+                    {filtres[`${p}Min`] || '…'}–{filtres[`${p}Max`] || '…'} <Icone nom="fermer" taille={14} />
                   </button>
                 </li>
               ))}

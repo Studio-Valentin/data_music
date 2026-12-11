@@ -23,6 +23,7 @@ import Vignette from './Vignette.jsx'
 import { suggestions as chercherSuggestions } from '../services/catalogue'
 import { chercherMembres } from '../services/social'
 import { useAuth } from '../context/AuthContext'
+import Icone from './Icone'
 
 // Adresse de la fiche correspondant à chaque type de suggestion.
 const CHEMINS = { disque: '/disque/', artiste: '/artiste/', label: '/label/', membre: '/u/' }
@@ -193,7 +194,12 @@ export default function BarreRecherche() {
                     {/* La mention « Privé » est du texte : les lecteurs d'écran l'annoncent */}
                     <span className="suggestion__sous-titre">
                       {t('recherche.types.membre')}
-                      {!s.estPublic && ` · ${t('social.prive')} 🔒`}
+                      {!s.estPublic && (
+                        <>
+                          {` · ${t('social.prive')} `}
+                          <Icone nom="prive" taille={12} />
+                        </>
+                      )}
                     </span>
                     <span className="suggestion__titre">@{s.libelle}</span>
                   </>

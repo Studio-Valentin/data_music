@@ -4,7 +4,11 @@
     "aucunResultat": "No records match.",
     "bientot": "Soon",
     "annuler": "Cancel",
-    "enregistrer": "Save"
+    "enregistrer": "Save",
+    "supprimer": "Delete",
+    "retirer": "Remove",
+    "quitter": "Leave",
+    "fermer": "Close"
   },
   "nav": {
     "principale": "Main navigation",

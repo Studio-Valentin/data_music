@@ -15,6 +15,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import { useConfirmation } from '../context/ConfirmationContext'
 import { MODE_API } from '../services/mode'
 import { signalerErreur } from '../utils/signaler'
 import useApparition from '../animations/useApparition'
@@ -44,6 +45,7 @@ function Retour({ retour }) {
 
 export default function Profil() {
   const { t, i18n } = useTranslation()
+  const confirmer = useConfirmation()
   const navigate = useNavigate()
   const auth = useAuth()
   const { utilisateur } = auth
@@ -132,8 +134,8 @@ export default function Profil() {
 
   // ---------- Compte ----------
   async function confirmerSuppression() {
-    // window.confirm : boîte de dialogue native du navigateur (simple et accessible)
-    if (window.confirm(t('profil.compte.confirmerSuppression'))) {
+    // Fenêtre de confirmation du kit (voir ConfirmationContext.jsx)
+    if (await confirmer({ titre: t('profil.compte.confirmerSuppression'), action: t('profil.compte.supprimer'), danger: true })) {
       // On quitte d'abord la page protégée, sinon elle redirigerait vers /connexion
       navigate('/')
       await auth.supprimerCompte().catch((e) => signalerErreur(e.message))

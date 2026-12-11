@@ -5,6 +5,7 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import Avatar from './Avatar'
+import Icone from './Icone'
 
 export default function ListeMembres({ membres, action, vide }) {
   const { t } = useTranslation()
@@ -17,7 +18,7 @@ export default function ListeMembres({ membres, action, vide }) {
             <Avatar utilisateur={m} taille="moyenne" />
             <span>
               @{m.username}
-              {!m.estPublic && <span className="liste-membres__prive"> · 🔒 {t('social.prive')}</span>}
+              {!m.estPublic && <span className="liste-membres__prive"> · <Icone nom="prive" taille={14} /> {t('social.prive')}</span>}
             </span>
           </Link>
           {action?.(m)}
