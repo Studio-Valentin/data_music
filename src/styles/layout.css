@@ -87,7 +87,7 @@
   .entete .entete__loupe { display: inline-flex; width: var(--cible-tactile); height: var(--cible-tactile); }
   .entete__compte { width: var(--cible-tactile); height: var(--cible-tactile); }
   .entete__compte .avatar { width: 32px; height: 32px; }
-  .entete__inscription { display: none; }       /* visiteur : « Se connecter » suffit */
+  .entete .entete__inscription { display: none; } /* visiteur : « Connexion » suffit (.entete devant : l'emporte sur .btn) */
   .entete__visiteur { padding-right: var(--esp-2); }
   /* La recherche occupe une 2e ligne, seulement quand elle est dépliée */
   .entete__recherche { display: none; order: 3; flex: 1 0 100%; margin: 0; padding: 0 var(--esp-3) var(--esp-3) 0; }
