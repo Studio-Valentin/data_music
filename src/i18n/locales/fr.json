@@ -8,7 +8,8 @@
     "supprimer": "Supprimer",
     "retirer": "Retirer",
     "quitter": "Quitter",
-    "fermer": "Fermer"
+    "fermer": "Fermer",
+    "reessayer": "Réessayer"
   },
   "nav": {
     "principale": "Navigation principale",
@@ -30,7 +31,7 @@
     "placeholder": "Disque, artiste, label…",
     "bouton": "Lancer la recherche",
     "titreAccueil": "Explorer le catalogue",
-    "introAccueil": "Cherchez un vinyle, ajoutez-le à votre collection ou à votre wantlist.",
+    "introAccueil": "Cherche un vinyle, ajoute-le à ta collection ou à ta wantlist.",
     "resultatsPour": "Résultats pour « {{q}} »",
     "nombre_one": "{{count}} disque",
     "nombre_other": "{{count}} disques",
@@ -40,7 +41,8 @@
       "label": "Label",
       "membre": "Utilisateur"
     },
-    "placeholderMembre": "Disque, artiste, label… ou @membre"
+    "placeholderMembre": "Disque, artiste, label… ou @membre",
+    "suggestionsEnPanne": "Suggestions indisponibles pour le moment. Appuie sur Entrée pour lancer la recherche."
   },
   "filtres": {
     "titre": "Filtres",
@@ -147,7 +149,7 @@
       "onglet": "Créer un compte",
       "bouton": "Créer mon compte",
       "aide": "8 caractères minimum.",
-      "conditions": "En créant un compte, vous acceptez nos conditions :"
+      "conditions": "En créant un compte, tu acceptes nos conditions :"
     },
     "oubli": {
       "titre": "Mot de passe oublié",
@@ -157,7 +159,7 @@
       "envoye": "Si un compte existe pour {{email}}, un lien de réinitialisation vient d'être envoyé (simulation)."
     },
     "demo": {
-      "texte": "Pour tester, utilisez le compte de démonstration :",
+      "texte": "Pour tester, utilise le compte de démonstration :",
       "remplir": "Remplir automatiquement"
     },
     "erreurs": {
@@ -165,9 +167,9 @@
       "motDePasseCourt": "Le mot de passe doit contenir au moins 8 caractères.",
       "emailPris": "Un compte existe déjà avec cette adresse.",
       "identifiants": "E-mail ou mot de passe incorrect.",
-      "inconnue": "Une erreur est survenue. Réessayez.",
+      "inconnue": "Une erreur est survenue. Réessaie.",
       "ancienIncorrect": "Le mot de passe actuel est incorrect.",
-      "stockagePlein": "Le stockage du navigateur est plein : essayez une image plus légère.",
+      "stockagePlein": "Le stockage du navigateur est plein : essaie une image plus légère.",
       "motDePasseLong": "Le mot de passe est trop long : 200 caractères maximum.",
       "invitation": "Ce code d'invitation n'est pas valable.",
       "inscriptionFermee": "Les inscriptions sont fermées pour le moment."
@@ -186,27 +188,27 @@
       "bientot": "L'import depuis Discogs arrive bientôt."
     },
     "vide": {
-      "collection": "Votre collection est vide. Cherchez un disque et cliquez sur « + Collection ».",
-      "wantlist": "Votre wantlist est vide. Cherchez un disque et cliquez sur « + Wantlist »."
+      "collection": "Ta collection est vide. Cherche un disque et clique sur « + Collection ».",
+      "wantlist": "Ta wantlist est vide. Cherche un disque et clique sur « + Wantlist »."
     },
     "compte": {
       "titre": "Mon compte",
       "deconnexion": "Se déconnecter",
       "supprimer": "Supprimer mon compte",
-      "confirmerSuppression": "Supprimer définitivement votre compte, votre collection et votre wantlist ?",
+      "confirmerSuppression": "Supprimer définitivement ton compte, ta collection et ta wantlist ?",
       "exporter": "Télécharger mes données"
     },
     "intro": {
-      "collection": "Les disques que vous possédez, avec vos notes.",
-      "wantlist": "Les disques que vous cherchez."
+      "collection": "Les disques que tu possèdes, avec tes notes.",
+      "wantlist": "Les disques que tu cherches."
     },
     "motDePasse": {
       "titre": "Changer de mot de passe",
       "ancien": "Mot de passe actuel",
       "nouveau": "Nouveau mot de passe",
       "bouton": "Changer le mot de passe",
-      "succes": "Votre mot de passe a été modifié.",
-      "fournisseur": "Votre compte est connecté via {{fournisseur}} : le mot de passe se gère chez ce fournisseur."
+      "succes": "Ton mot de passe a été modifié.",
+      "fournisseur": "Ton compte est connecté via {{fournisseur}} : le mot de passe se gère chez ce fournisseur."
     },
     "photo": {
       "titre": "Photo de profil",
@@ -217,7 +219,7 @@
       "succes": "Photo de profil mise à jour.",
       "supprimee": "Photo de profil supprimée.",
       "erreurs": {
-        "format": "Format non pris en charge : choisissez un fichier JPG, PNG ou WebP.",
+        "format": "Format non pris en charge : choisis un fichier JPG, PNG ou WebP.",
         "poids": "Fichier trop lourd : 5 Mo maximum.",
         "illisible": "Impossible de lire cette image."
       }
@@ -232,18 +234,18 @@
       "libelle": "Profil public",
       "public": "Public",
       "prive": "Privé",
-      "explicationPublic": "Les autres membres peuvent voir votre profil, vos playlists publiques, votre collection et votre wantlist.",
-      "explicationPrive": "Votre profil apparaît dans la recherche avec la mention « Privé », mais son contenu n'est visible que par vous et par les abonnés que vous acceptez.",
-      "devenuPublic": "Votre profil est maintenant public.",
-      "devenuPrive": "Votre profil est maintenant privé."
+      "explicationPublic": "Les autres membres peuvent voir ton profil, tes playlists publiques, ta collection et ta wantlist.",
+      "explicationPrive": "Ton profil apparaît dans la recherche avec la mention « Privé », mais son contenu n'est visible que par toi et par les abonnés que tu acceptes.",
+      "devenuPublic": "Ton profil est maintenant public.",
+      "devenuPrive": "Ton profil est maintenant privé."
     },
     "partage": {
       "titre": "Partager mon profil",
-      "lien": "Lien de votre profil",
+      "lien": "Lien de ton profil",
       "bouton": "Partager",
       "copie": "Lien copié dans le presse-papiers.",
-      "echec": "Copie impossible : sélectionnez le lien et copiez-le à la main.",
-      "prive": "Votre profil est privé : les personnes qui reçoivent ce lien ne verront pas son contenu.",
+      "echec": "Copie impossible : sélectionne le lien et copie-le à la main.",
+      "prive": "Ton profil est privé : les personnes qui reçoivent ce lien ne verront pas son contenu.",
       "titreLien": "@{{username}} sur Moodio"
     }
   },
@@ -261,7 +263,7 @@
     "etats": {
       "verification": "Vérification…",
       "disponible": "Disponible !",
-      "actuel": "C'est votre nom actuel.",
+      "actuel": "C'est ton nom actuel.",
       "tropCourt": "Trop court : 3 caractères minimum.",
       "tropLong": "Trop long : 20 caractères maximum.",
       "caracteres": "Seuls les lettres minuscules, les chiffres, « _ » et « . » sont autorisés.",
@@ -270,11 +272,11 @@
     }
   },
   "bienvenue": {
-    "titre": "Choisissez votre nom d'utilisateur",
-    "intro": "C'est votre nom public sur Moodio : les autres membres vous trouveront grâce à lui, et il servira d'adresse à votre profil.",
+    "titre": "Choisis ton nom d'utilisateur",
+    "intro": "C'est ton nom public sur Moodio : les autres membres te trouveront grâce à lui, et il servira d'adresse à ton profil.",
     "valider": "Valider",
     "passer": "Passer cette étape",
-    "passerAide": "Un nom générique vous sera attribué (ex. username01). Vous pourrez le modifier à tout moment depuis votre profil."
+    "passerAide": "Un nom générique te sera attribué (ex. username01). Tu pourras le modifier à tout moment depuis ton profil."
   },
   "lecteur": {
     "titre": "Lecteur",
@@ -293,20 +295,20 @@
     "ecouterDisque": "Écouter le disque",
     "etats": {
       "recherche": "Recherche de la vidéo…",
-      "erreur": "Le lecteur YouTube ne peut pas être chargé. Vérifiez votre connexion.",
+      "erreur": "Le lecteur YouTube ne peut pas être chargé. Vérifie ta connexion.",
       "aucuneVideo": "Pas d'écoute disponible pour ce morceau.",
       "videoIllisible": "Cette vidéo n'est plus disponible (supprimée ou bloquée).",
-      "limite": "Limite de recherches YouTube atteinte pour aujourd'hui. Vous pouvez proposer un lien."
+      "limite": "Limite de recherches YouTube atteinte pour aujourd'hui. Tu peux proposer un lien."
     },
     "proposer": {
-      "libelle": "Vous connaissez une vidéo de ce morceau ? Collez son lien YouTube :",
+      "libelle": "Tu connais une vidéo de ce morceau ? Colle son lien YouTube :",
       "bouton": "Proposer",
       "chercher": "Chercher ce morceau sur YouTube"
     },
     "erreurs": {
       "chargement": "Le lecteur YouTube ne peut pas être chargé.",
       "lienInvalide": "Ce lien n'est pas un lien de vidéo YouTube.",
-      "connexion": "Connectez-vous pour proposer une vidéo."
+      "connexion": "Connecte-toi pour proposer une vidéo."
     },
     "aleatoire": "Lecture aléatoire",
     "aleatoireActif": "Lecture aléatoire : activée",
@@ -319,12 +321,12 @@
   },
   "playlists": {
     "titre": "Mes playlists",
-    "intro": "Rassemblez des morceaux trouvés sur Moodio, écoutez-les et partagez-les.",
+    "intro": "Rassemble des morceaux trouvés sur Moodio, écoute-les et partage-les.",
     "nouvelle": "Nouvelle playlist",
     "nom": "Nom de la playlist",
     "nomPlaceholder": "Ex. Warm-up trip-hop",
     "creer": "Créer",
-    "vide": "Vous n'avez pas encore de playlist. Créez-en une, ou ajoutez un morceau depuis une fiche disque (bouton + à côté de chaque morceau).",
+    "vide": "Tu n'as pas encore de playlist. Crées-en une, ou ajoute un morceau depuis une fiche disque (bouton + à côté de chaque morceau).",
     "nbMorceaux_one": "{{count}} morceau",
     "nbMorceaux_other": "{{count}} morceaux",
     "publique": "Publique",
@@ -342,7 +344,7 @@
       "creee": "Playlist « {{nom}} » créée."
     },
     "erreurs": {
-      "nomVide": "Donnez un nom à la playlist.",
+      "nomVide": "Donne un nom à la playlist.",
       "nomLong": "Nom trop long : 60 caractères maximum.",
       "introuvable": "Cette playlist est introuvable.",
       "stockage": "Le stockage du navigateur est plein.",
@@ -362,9 +364,9 @@
     "publiqueLibelle": "Playlist publique",
     "devenuePublique": "La playlist est maintenant publique.",
     "devenuePrivee": "La playlist est maintenant privée.",
-    "profilPrive": "Votre profil est privé : cette playlist ne sera visible par les autres que si vous rendez aussi votre profil public.",
+    "profilPrive": "Ton profil est privé : cette playlist ne sera visible par les autres que si tu rends aussi ton profil public.",
     "confirmerSuppression": "Supprimer définitivement la playlist « {{nom}} » ?",
-    "vide": "Cette playlist est vide. Ajoutez des morceaux depuis une fiche disque (bouton + à côté de chaque morceau).",
+    "vide": "Cette playlist est vide. Ajoute des morceaux depuis une fiche disque (bouton + à côté de chaque morceau).",
     "videAutre": "Cette playlist est vide.",
     "retirer": "Retirer « {{titre}} » de la playlist",
     "deplacer": "Déplacer « {{titre}} » (flèches haut et bas)",
@@ -395,7 +397,7 @@
       "explication": "Les morceaux sont classés pour bien s'enchaîner : tonalités voisines sur la roue Camelot, BPM proches. Désactivée, la playlist reprend son ordre d'origine (celui de l'import).",
       "activee": "Smart playlist activée : les morceaux sont classés pour bien s'enchaîner.",
       "desactivee": "Smart playlist désactivée : l'ordre d'origine est revenu.",
-      "note": "Smart playlist activée : l'ordre est calculé. Désactivez-la pour réordonner à la main.",
+      "note": "Smart playlist activée : l'ordre est calculé. Désactive-la pour réordonner à la main.",
       "noteAutre": "Smart playlist : les morceaux sont classés pour bien s'enchaîner.",
       "sansDonnees": "Les morceaux sans BPM ni tonalité restent à la fin.",
       "enchainement": "Enchaînement avec le morceau précédent : {{qualite}}",
@@ -412,20 +414,21 @@
       "titre": "Collaborateurs",
       "aucun": "aucun pour l'instant",
       "inviter": "Inviter",
-      "choisir": "Parmi vos abonnés",
-      "explication": "Un collaborateur peut ajouter, retirer et réordonner les morceaux. Le nom, la visibilité et l'option smart restent à vous.",
-      "aucunAbonne": "Aucun abonné à inviter. Seuls vos abonnés peuvent devenir collaborateurs.",
+      "choisir": "Parmi tes abonnés",
+      "explication": "Un collaborateur peut ajouter, retirer et réordonner les morceaux. Le nom, la visibilité et l'option smart restent à toi.",
+      "aucunAbonne": "Aucun abonné à inviter. Seuls tes abonnés peuvent devenir collaborateurs.",
       "invite": "@{{username}} peut maintenant compléter cette playlist.",
       "retirer": "Retirer @{{username}} des collaborateurs",
       "retire": "@{{username}} ne collabore plus à cette playlist.",
       "confirmerRetrait": "Retirer @{{username}} des collaborateurs ? Ses morceaux restent dans la playlist.",
       "quitter": "Quitter cette playlist",
-      "confirmerDepart": "Quitter la playlist « {{nom}} » ? Vos morceaux y restent.",
+      "confirmerDepart": "Quitter la playlist « {{nom}} » ? Tes morceaux y restent.",
       "ajoutePar": "ajouté par @{{username}}",
       "erreurs": {
-        "pasAbonne": "Seuls vos abonnés peuvent être invités.",
+        "pasAbonne": "Seuls tes abonnés peuvent être invités.",
         "auteur": "L'auteur ne peut pas quitter sa propre playlist."
-      }
+      },
+      "inviterMenu": "Inviter un collaborateur"
     },
     "description": {
       "libelle": "Description de la playlist",
@@ -438,10 +441,10 @@
     "sourceYouTube": "Source : YouTube",
     "analyse": {
       "bouton": "Analyser la playlist",
-      "explication": "Retrouve sur Discogs le vinyle des morceaux qui n’en ont pas, ainsi que leur BPM et leur tonalité. Vous choisissez ensuite ce que vous gardez.",
+      "explication": "Retrouve sur Discogs le vinyle des morceaux qui n’en ont pas, ainsi que leur BPM et leur tonalité. Tu choisis ensuite ce que tu gardes.",
       "explicationDemo": "Démo : retrouve les vinyles parmi les disques de démonstration. Avec le serveur, Discogs, le BPM et la tonalité sont aussi cherchés.",
       "enCours": "Analyse en cours : {{fait}} / {{total}} morceaux…",
-      "quitter": "Vous pouvez quitter la page : l’analyse continue, et ses résultats vous attendront ici.",
+      "quitter": "Tu peux quitter la page : l’analyse continue, et ses résultats t’attendront ici.",
       "titre": "Résultats de l’analyse",
       "resume_one": "{{count}} morceau sur {{total}} peut être complété.",
       "resume_other": "{{count}} morceaux sur {{total}} peuvent être complétés.",
@@ -451,8 +454,8 @@
       "toutDecocher": "Tout décocher",
       "bpm": "BPM et tonalité : {{valeur}}",
       "sourceBpm": "BPM et tonalités fournis par",
-      "restants_one": "{{count}} autre morceau reste à analyser : relancez l’analyse après avoir appliqué.",
-      "restants_other": "{{count}} autres morceaux restent à analyser : relancez l’analyse après avoir appliqué.",
+      "restants_one": "{{count}} autre morceau reste à analyser : relance l’analyse après avoir appliqué.",
+      "restants_other": "{{count}} autres morceaux restent à analyser : relance l’analyse après avoir appliqué.",
       "appliquer_one": "Appliquer à {{count}} morceau",
       "appliquer_other": "Appliquer à {{count}} morceaux",
       "appliquer_zero": "Appliquer",
@@ -462,47 +465,50 @@
       "doublons_one": "{{count}} vinyle était déjà dans la playlist : le morceau est resté tel quel.",
       "doublons_other": "{{count}} vinyles étaient déjà dans la playlist : ces morceaux sont restés tels quels.",
       "avertissements": {
-        "discogs": "Discogs n’a pas répondu : une partie des vinyles n’a pas été cherchée. Relancez plus tard.",
-        "bpm": "GetSongBPM n’a pas répondu : une partie des BPM n’a pas été cherchée. Relancez plus tard.",
-        "bpmLimite": "Limite de recherches de BPM atteinte pour le moment : relancez dans une heure pour la suite.",
+        "discogs": "Discogs n’a pas répondu : une partie des vinyles n’a pas été cherchée. Relance plus tard.",
+        "bpm": "GetSongBPM n’a pas répondu : une partie des BPM n’a pas été cherchée. Relance plus tard.",
+        "bpmLimite": "Limite de recherches de BPM atteinte pour le moment : relance dans une heure pour la suite.",
         "demo": "Démo : vinyles cherchés parmi les disques de démonstration, sans BPM ni tonalité."
       }
-    }
+    },
+    "plusActions": "Plus d'actions",
+    "ecouteAleatoire": "Écoute aléatoire"
   },
   "erreurs": {
-    "injoignable": "Le serveur ne répond pas. Vérifiez votre connexion, puis réessayez.",
+    "injoignable": "Le serveur ne répond pas. Vérifie ta connexion, puis réessaie.",
     "reessayer": "Réessayer",
-    "session": "Votre session a expiré : reconnectez-vous.",
-    "serveur": "Le serveur a rencontré un problème. Réessayez.",
+    "session": "Ta session a expiré : reconnecte-toi.",
+    "serveur": "Le serveur a rencontré un problème. Réessaie.",
     "requete": "Cette demande n'est pas valide.",
     "introuvable": "Introuvable.",
-    "origine": "Demande refusée : ouvrez le site depuis son adresse officielle.",
-    "csrf": "Votre session a changé : rechargez la page.",
-    "tropDeTentatives": "Trop de tentatives. Patientez quelques minutes, puis réessayez.",
-    "surcharge": "Le serveur est très sollicité. Réessayez dans un instant.",
+    "origine": "Demande refusée : ouvre le site depuis son adresse officielle.",
+    "csrf": "Ta session a changé : recharge la page.",
+    "tropDeTentatives": "Trop de tentatives. Patiente quelques minutes, puis réessaie.",
+    "surcharge": "Le serveur est très sollicité. Réessaie dans un instant.",
     "tropGros": "C'est trop volumineux.",
-    "limite": "Vous avez atteint le nombre maximum autorisé.",
-    "indisponible": "Cette fonction n'est pas encore disponible."
+    "limite": "Tu as atteint le nombre maximum autorisé.",
+    "indisponible": "Cette fonction n'est pas encore disponible.",
+    "chargement": "Impossible d'afficher cette page"
   },
   "importer": {
     "titre": "Importer des playlists",
     "etapes": {
-      "fichier": "Importez vos playlists depuis rekordbox, avec leurs BPM et leurs tonalités, ou depuis YouTube.",
-      "choix": "Cochez les playlists à importer.",
-      "apercu": "Vérifiez avant d'importer : décochez les morceaux dont vous ne voulez pas, et confirmez les vinyles retrouvés.",
-      "apercuYoutube": "Vérifiez avant d'importer : décochez les morceaux dont vous ne voulez pas."
+      "fichier": "Importe tes playlists depuis rekordbox, avec leurs BPM et leurs tonalités, ou depuis YouTube.",
+      "choix": "Coche les playlists à importer.",
+      "apercu": "Vérifie avant d'importer : décoche les morceaux dont tu ne veux pas, et confirme les vinyles retrouvés.",
+      "apercuYoutube": "Vérifie avant d'importer : décoche les morceaux dont tu ne veux pas."
     },
-    "deposer": "Déposez ici votre fichier rekordbox.xml",
-    "ouChoisir": "ou touchez pour le choisir",
+    "deposer": "Dépose ici ton fichier rekordbox.xml",
+    "ouChoisir": "ou touche pour le choisir",
     "comment": "Dans rekordbox (sur ordinateur) : Fichier › Exporter la collection au format XML.",
-    "prive": "Le fichier est lu sur votre appareil. Les chemins de vos fichiers ne sont ni envoyés ni conservés.",
+    "prive": "Le fichier est lu sur ton appareil. Les chemins de tes fichiers ne sont ni envoyés ni conservés.",
     "youtube": {
       "titre": "Depuis YouTube",
       "libelle": "Lien d'une playlist YouTube",
       "bouton": "Lire la playlist",
       "aide": "La playlist doit être publique (ou « non répertoriée »). 1 000 vidéos au plus.",
       "demo": "Version de démonstration : n'importe quel lien de playlist affiche un exemple.",
-      "conditions": "En important, vous acceptez les conditions de YouTube.",
+      "conditions": "En important, tu acceptes les conditions de YouTube.",
       "retour": "Choisir une autre playlist",
       "ignores_one": "{{count}} vidéo ignorée (privée, supprimée, en double ou au-delà de 1 000).",
       "ignores_other": "{{count}} vidéos ignorées (privées, supprimées, en double ou au-delà de 1 000)."
@@ -523,17 +529,17 @@
       "sur": "Trouvé en vinyle",
       "averifier": "À vérifier"
     },
-    "fini_one": "{{count}} playlist importée. Elle est privée : vous pouvez la rendre publique quand vous voulez.",
-    "fini_other": "{{count}} playlists importées. Elles sont privées : vous pouvez les rendre publiques quand vous voulez.",
+    "fini_one": "{{count}} playlist importée. Elle est privée : tu peux la rendre publique quand tu veux.",
+    "fini_other": "{{count}} playlists importées. Elles sont privées : tu peux les rendre publiques quand tu veux.",
     "erreurs": {
       "format": "Ce fichier n'est pas un export XML de rekordbox.",
       "vide": "Ce fichier ne contient aucune playlist avec des morceaux.",
       "poids": "Fichier trop lourd : 100 Mo maximum.",
       "lecture": "Impossible de lire ce fichier.",
-      "collectionAbsente": "Les playlists de ce fichier renvoient à des morceaux absents de sa collection. Dans rekordbox, utilisez Fichier › Exporter la collection au format XML."
+      "collectionAbsente": "Les playlists de ce fichier renvoient à des morceaux absents de sa collection. Dans rekordbox, utilise Fichier › Exporter la collection au format XML."
     },
-    "sansMorceaux_one": "{{count}} playlist n'apparaît pas : ses morceaux ne sont pas dans la collection de ce fichier. Dans rekordbox, utilisez Fichier › Exporter la collection au format XML pour tout exporter.",
-    "sansMorceaux_other": "{{count}} playlists n'apparaissent pas : leurs morceaux ne sont pas dans la collection de ce fichier. Dans rekordbox, utilisez Fichier › Exporter la collection au format XML pour tout exporter."
+    "sansMorceaux_one": "{{count}} playlist n'apparaît pas : ses morceaux ne sont pas dans la collection de ce fichier. Dans rekordbox, utilise Fichier › Exporter la collection au format XML pour tout exporter.",
+    "sansMorceaux_other": "{{count}} playlists n'apparaissent pas : leurs morceaux ne sont pas dans la collection de ce fichier. Dans rekordbox, utilise Fichier › Exporter la collection au format XML pour tout exporter."
   },
   "social": {
     "utilisateur": "Utilisateur",
@@ -547,10 +553,10 @@
     "demandeEnvoyee": "Demande envoyée",
     "annulerDemande": "Cliquer pour annuler la demande",
     "seDesabonner": "Se désabonner",
-    "profilPrive": "Ce profil est privé 🔒",
-    "profilPriveTexte": "Abonnez-vous pour voir ses playlists, sa collection et sa wantlist. Votre demande devra être acceptée.",
-    "profilPriveAttente": "Votre demande est envoyée : vous verrez ce profil dès qu’elle sera acceptée.",
-    "moi": "C'est votre profil, tel que les autres le voient.",
+    "profilPrive": "Ce profil est privé",
+    "profilPriveTexte": "Abonne-toi pour voir ses playlists, sa collection et sa wantlist. Ta demande devra être acceptée.",
+    "profilPriveAttente": "Ta demande est envoyée : tu verras ce profil dès qu’elle sera acceptée.",
+    "moi": "C'est ton profil, tel que les autres le voient.",
     "modifierProfil": "Modifier mon profil",
     "onglets": {
       "playlists": "Playlists",
@@ -574,11 +580,11 @@
       "voir": "Voir mon profil public"
     },
     "suivre": "Suivre la playlist",
-    "suivie": "Playlist suivie ✓",
+    "suivie": "Playlist suivie",
     "nePlusSuivre": "Ne plus suivre",
     "copierDans": "Copier les morceaux dans…",
-    "suivieMessage": "Elle apparaît maintenant dans vos playlists, et suivra les changements de son auteur.",
-    "plusSuivieMessage": "Vous ne suivez plus cette playlist.",
+    "suivieMessage": "Elle apparaît maintenant dans tes playlists, et suivra les changements de son auteur.",
+    "plusSuivieMessage": "Tu ne suis plus cette playlist.",
     "suivies": {
       "titre": "Playlists suivies",
       "indisponible": "Indisponible",
@@ -594,15 +600,15 @@
   "catalogue": {
     "voirSurDiscogs": "Voir sur Discogs",
     "erreurs": {
-      "indisponible": "Le catalogue Discogs ne répond pas pour le moment. Réessayez dans un instant.",
-      "occupe": "Beaucoup de recherches en ce moment : réessayez dans une minute."
+      "indisponible": "Le catalogue Discogs ne répond pas pour le moment. Réessaie dans un instant.",
+      "occupe": "Beaucoup de recherches en ce moment : réessaie dans une minute."
     }
   },
   "discogs": {
     "indisponible": "L'import Discogs n'est pas disponible pour le moment.",
-    "pseudo": "Votre nom d'utilisateur Discogs",
+    "pseudo": "Ton nom d'utilisateur Discogs",
     "quoi": "Listes à importer",
-    "public": "Seules les listes PUBLIQUES peuvent être lues (sur Discogs : Paramètres › Confidentialité). Les disques déjà présents ne sont pas ajoutés deux fois ; vos notes Discogs sont reprises.",
+    "public": "Seules les listes PUBLIQUES peuvent être lues (sur Discogs : Paramètres › Confidentialité). Les disques déjà présents ne sont pas ajoutés deux fois ; tes notes Discogs sont reprises.",
     "importer": "Importer",
     "enCours_one": "Import en cours… ({{count}} page lue)",
     "enCours_other": "Import en cours… ({{count}} pages lues)",
@@ -615,7 +621,7 @@
     "erreurs": {
       "pseudo": "Ce nom d'utilisateur Discogs n'est pas valide.",
       "utilisateur": "Aucun compte Discogs ne porte ce nom.",
-      "prive": "Cette liste est privée sur Discogs. Rendez-la publique (Paramètres › Confidentialité), puis réessayez.",
+      "prive": "Cette liste est privée sur Discogs. Rends-la publique (Paramètres › Confidentialité), puis réessaie.",
       "enCours": "Un import est déjà en cours.",
       "demo": "L'import Discogs n'existe pas en mode démo."
     }
@@ -623,16 +629,16 @@
   "youtube": {
     "erreurs": {
       "lien": "Ce lien n'est pas un lien de playlist YouTube.",
-      "introuvable": "Playlist introuvable. Vérifiez qu’elle est publique.",
+      "introuvable": "Playlist introuvable. Vérifie qu’elle est publique.",
       "vide": "Aucune vidéo lisible dans cette playlist.",
-      "quota": "YouTube a atteint sa limite pour aujourd’hui. Réessayez demain.",
-      "indisponible": "YouTube est indisponible pour le moment. Réessayez plus tard."
+      "quota": "YouTube a atteint sa limite pour aujourd’hui. Réessaie demain.",
+      "indisponible": "YouTube est indisponible pour le moment. Réessaie plus tard."
     }
   },
   "legal": {
     "titre": "Confidentialité et conditions",
     "intro": "Moodio est un site personnel, ouvert sur invitation, sans publicité ni mesure d’audience.",
-    "demo": "Version de démonstration : vos données restent dans votre navigateur.",
+    "demo": "Version de démonstration : tes données restent dans ton navigateur.",
     "liens": {
       "youtube": "Conditions d’utilisation de YouTube",
       "google": "Règles de confidentialité de Google"
@@ -640,43 +646,65 @@
     "sections": [
       {
         "titre": "Ce que Moodio enregistre",
-        "texte": "Votre adresse e-mail, une empreinte de votre mot de passe (jamais le mot de passe lui-même), et ce que vous ajoutez : username, photo, collection, wantlist, playlists, abonnements et vidéos proposées."
+        "texte": "Ton adresse e-mail, une empreinte de ton mot de passe (jamais le mot de passe lui-même), et ce que tu ajoutes : username, photo, collection, wantlist, playlists, abonnements et vidéos proposées."
       },
       {
         "titre": "Qui peut le voir",
-        "texte": "Votre adresse e-mail n’est jamais montrée aux autres membres. Vous choisissez si votre profil et chacune de vos playlists sont publics ou privés."
+        "texte": "Ton adresse e-mail n’est jamais montrée aux autres membres. Tu choisis si ton profil et chacune de tes playlists sont publics ou privés."
       },
       {
         "titre": "Cookies et navigateur",
-        "texte": "Un cookie vous garde connecté. Votre navigateur retient aussi vos préférences (langue, volume, lecture aléatoire). Moodio ne dépose aucun cookie publicitaire."
+        "texte": "Un cookie te garde connecté. Ton navigateur retient aussi tes préférences (volume, lecture aléatoire). Moodio ne dépose aucun cookie publicitaire."
       },
       {
         "titre": "Services extérieurs",
-        "texte": "Les vidéos sont jouées par le lecteur intégré de YouTube et les pochettes sont chargées depuis Discogs : ces services reçoivent alors votre adresse IP, et le lecteur YouTube peut enregistrer des données dans votre navigateur. Les recherches de disques, de vidéos, de BPM et de tonalités sont envoyées par notre serveur (à Discogs, YouTube et GetSongBPM), sans votre identité."
+        "texte": "Les vidéos sont jouées par le lecteur intégré de YouTube et les pochettes sont chargées depuis Discogs : ces services reçoivent alors ton adresse IP, et le lecteur YouTube peut enregistrer des données dans ton navigateur. Les recherches de disques, de vidéos, de BPM et de tonalités sont envoyées par notre serveur (à Discogs, YouTube et GetSongBPM), sans ton identité."
       },
       {
         "titre": "YouTube",
-        "texte": "Moodio utilise les services de l’API YouTube pour trouver des vidéos et importer des playlists. En utilisant Moodio, vous acceptez les conditions d’utilisation de YouTube. Moodio n’accède jamais à votre compte YouTube ou Google. Les informations obtenues de YouTube sont revérifiées ou effacées au bout de 30 jours.",
+        "texte": "Moodio utilise les services de l’API YouTube pour trouver des vidéos et importer des playlists. En utilisant Moodio, tu acceptes les conditions d’utilisation de YouTube. Moodio n’accède jamais à ton compte YouTube ou Google. Les informations obtenues de YouTube sont revérifiées ou effacées au bout de 30 jours.",
         "liensYouTube": true
       },
       {
-        "titre": "Vos droits",
-        "texte": "Depuis « Mon profil », vous pouvez télécharger vos données ou supprimer votre compte avec tout ce qu’il contient. Des copies de sauvegarde peuvent conserver ces données quelque temps après la suppression."
+        "titre": "Tes droits",
+        "texte": "Depuis « Mon profil », tu peux télécharger tes données ou supprimer ton compte avec tout ce qu’il contient. Des copies de sauvegarde peuvent conserver ces données quelque temps après la suppression."
       },
       {
         "titre": "Contact",
-        "texte": "Pour toute question, contactez la personne qui vous a transmis votre invitation."
+        "texte": "Pour toute question, contacte la personne qui t’a transmis ton invitation."
       }
     ]
   },
   "analyse": {
     "erreurs": {
       "indisponible": "L’analyse n’est pas disponible pour le moment.",
-      "enCours": "Une analyse est déjà en cours : attendez qu’elle se termine.",
-      "occupe": "Plusieurs analyses sont en cours sur Moodio : réessayez dans quelques minutes.",
-      "expiree": "Ces résultats ne sont plus valables : relancez l’analyse.",
+      "enCours": "Une analyse est déjà en cours : attends qu’elle se termine.",
+      "occupe": "Plusieurs analyses sont en cours sur Moodio : réessaie dans quelques minutes.",
+      "expiree": "Ces résultats ne sont plus valables : relance l’analyse.",
       "bpmLimite": "Limite de recherches de BPM atteinte pour le moment.",
       "bpmIndisponible": "GetSongBPM est indisponible pour le moment."
     }
+  },
+  "accueil": {
+    "etiquette": "PLAYLISTS & DISQUES",
+    "titre": "Tes disques et tes playlists, au même endroit.",
+    "intro": "Retrouve le vinyle de chaque morceau d’une playlist YouTube ou rekordbox, écoute, range, et suis d’autres diggers.",
+    "explorer": "Explorer sans compte",
+    "catalogue": "Le catalogue",
+    "tuiles": {
+      "importer": {
+        "titre": "Du morceau au disque",
+        "texte": "Importe une playlist YouTube ou rekordbox : Moodio retrouve le maxi ou l’album, son pressage et sa face."
+      },
+      "enchainer": {
+        "titre": "Des sets qui s’enchaînent",
+        "texte": "BPM et tonalité Camelot pour chaque morceau, et une smart playlist qui propose le meilleur ordre."
+      },
+      "diggers": {
+        "titre": "Entre diggers",
+        "texte": "Suis des membres, copie leurs trouvailles, crée des playlists à plusieurs."
+      }
+    },
+    "publiques": "Playlists publiques du moment"
   }
 }

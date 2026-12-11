@@ -119,6 +119,30 @@ export async function getPlaylist(playlistId, userId) {
   return visible ? { ...pourAffichage(playlist), auteur, suivie: estSuivie(userId, playlistId), collaborative: collaborateur } : null
 }
 
+// Playlists publiques du moment (accueil visiteur) : même règle que le
+// serveur. Publique, auteur au profil public, non vide ; les plus récemment
+// modifiées d'abord ; 4 morceaux pour la couverture et le total à part.
+// (En démo, il n'y en a qu'une fois les membres fictifs créés.)
+export async function getPlaylistsPubliques(limite = 8) {
+  await attendre(120)
+  return toutes()
+    .filter((p) => p.estPublique && p.morceaux.length > 0)
+    .map((p) => ({ p, auteur: profilPublicDe(p.proprietaireId) }))
+    .filter(({ auteur }) => auteur?.estPublic && auteur.username)
+    .sort((a, b) => b.p.modifieLe.localeCompare(a.p.modifieLe))
+    .slice(0, limite)
+    .map(({ p, auteur }) => ({
+      id: p.id,
+      nom: p.nom,
+      description: p.description ?? null,
+      origine: p.origine,
+      modifieLe: p.modifieLe,
+      auteur: { username: auteur.username },
+      nbMorceaux: p.morceaux.length,
+      morceaux: p.morceaux.slice(0, 4),
+    }))
+}
+
 // ---------- Création, modification, suppression ----------
 
 export async function creerPlaylist(userId, nom, morceauxInitiaux = [], origine = 'creee') {

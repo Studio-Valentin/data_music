@@ -1,12 +1,15 @@
 // =============================================================
 // Collaborateurs.jsx — Les membres qui complètent une playlist avec son auteur.
 //
-// - L'AUTEUR voit la liste, retire un collaborateur (✕) et en invite un
+// - L'AUTEUR voit la liste, retire un collaborateur (croix) et en invite un
 //   nouveau parmi SES ABONNÉS (ils ont déjà choisi de le suivre).
+//   « Inviter un collaborateur » est dans le menu ⋯ de la page : elle
+//   ouvre le formulaire par la référence (ref) de ce composant :
+//   refCollaborateurs.current.inviter().
 // - Un COLLABORATEUR voit la liste et peut quitter la playlist.
 // - Les autres voient seulement qui y participe.
 // =============================================================
-import { useState } from 'react'
+import { useImperativeHandle, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../context/AuthContext'
@@ -15,7 +18,7 @@ import { usePlaylists } from '../context/PlaylistsContext'
 import { getAbonnes } from '../services/social'
 import Icone from './Icone'
 
-export default function Collaborateurs({ playlist, estProprietaire, estCollaborateur }) {
+export default function Collaborateurs({ ref, playlist, estProprietaire, estCollaborateur }) {
   const { t } = useTranslation()
   const confirmer = useConfirmation()
   const navigate = useNavigate()
@@ -27,8 +30,13 @@ export default function Collaborateurs({ playlist, estProprietaire, estCollabora
   const liste = playlist.collaborateurs ?? []
   const signaler = (type, cle, options) => setMessage({ type, texte: t(cle, options) })
 
-  // Ni auteur, ni collaborateur, et personne d'invité : rien à montrer
-  if (!estProprietaire && liste.length === 0) return null
+  // La page peut ouvrir le formulaire d'invitation (menu ⋯).
+  // (React 19 : `ref` est une prop comme une autre.)
+  useImperativeHandle(ref, () => ({ inviter: ouvrirInvitation }))
+
+  // Personne d'invité et pas de formulaire ouvert : rien à montrer
+  // (l'invitation se lance depuis le menu ⋯).
+  if (liste.length === 0 && abonnes === null && !message) return null
 
   async function ouvrirInvitation() {
     setMessage(null)
@@ -96,12 +104,6 @@ export default function Collaborateurs({ playlist, estProprietaire, estCollabora
         </ul>
       )}
 
-      {/* Inviter : un username est nécessaire pour avoir des abonnés */}
-      {estProprietaire && utilisateur?.username && abonnes === null && (
-        <button type="button" className="btn btn--petit" onClick={ouvrirInvitation}>
-          ＋ {t('playlist.collaborateurs.inviter')}
-        </button>
-      )}
       {estProprietaire && abonnes !== null && (
         <form className="collaborateurs__invitation" onSubmit={inviter}>
           {abonnes.length === 0 ? (
@@ -109,7 +111,8 @@ export default function Collaborateurs({ playlist, estProprietaire, estCollabora
           ) : (
             <label className="champ">
               <span>{t('playlist.collaborateurs.choisir')}</span>
-              <select value={choix} onChange={(e) => setChoix(e.target.value)}>
+              {/* eslint-disable-next-line jsx-a11y/no-autofocus -- ouvert à la demande depuis le menu ⋯ */}
+              <select autoFocus value={choix} onChange={(e) => setChoix(e.target.value)}>
                 <option value="">—</option>
                 {abonnes.map((m) => (
                   <option key={m.username} value={m.username}>

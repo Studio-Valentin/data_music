@@ -85,3 +85,38 @@ test('listes et vidéos : chacun les siennes', async () => {
   assert.equal((await alice.appel('GET', '/videos?morceau=m1')).corps.videoId, 'FGBhQbmPwH8')
   assert.equal((await alice.appel('GET', '/listes')).corps.collection.length, 1)
 })
+
+test('playlists publiques du moment : seulement publique + profil public, non vide', async () => {
+  const carol = t.nouveau()
+  await carol.inscrire('carol@exemple.fr')
+  await carol.appel('PUT', '/profil/username', { username: 'carol' })
+  await alice.appel('PATCH', '/profil', { estPublic: true })
+  await carol.appel('PATCH', '/profil', { estPublic: false })
+  const creer = async (n, nom, morceaux, publique) => {
+    const p = (await n.appel('POST', '/playlists', { nom, morceaux })).corps
+    if (publique) await n.appel('PATCH', '/playlists/' + p.id, { estPublique: true })
+    return p
+  }
+  const visible = await creer(alice, 'Visible', [1, 2, 3, 4, 5, 6].map(morceau), true)
+  await creer(alice, 'Privée', [morceau(1)], false)
+  await creer(alice, 'Vide', [], true)
+  await creer(carol, 'Profil privé', [morceau(1)], true)
+
+  const reponse = await visiteur.appel('GET', '/playlists/publiques')
+  assert.equal(reponse.statut, 200)
+  const noms = reponse.corps.map((p) => p.nom)
+  assert.ok(noms.includes('Visible'))
+  for (const cachee of ['Privée', 'Vide', 'Profil privé']) assert.ok(!noms.includes(cachee), cachee)
+  // La plus récemment modifiée d'abord, 4 morceaux pour la couverture, le vrai total à part
+  const p = reponse.corps.find((x) => x.id === visible.id)
+  assert.equal(p.nbMorceaux, 6)
+  assert.deepEqual(p.morceaux.map((m) => m.titre), ['Titre 1', 'Titre 2', 'Titre 3', 'Titre 4'])
+  assert.deepEqual(p.auteur, { username: 'alice' })
+  assert.ok(!JSON.stringify(reponse.corps).includes('@exemple.fr'))
+  // Limite demandée, bornée
+  assert.equal((await visiteur.appel('GET', '/playlists/publiques?limite=1')).corps.length, 1)
+  assert.ok((await visiteur.appel('GET', '/playlists/publiques?limite=999')).corps.length <= 24)
+  // Le profil redevient privé : ses playlists disparaissent de la liste
+  await alice.appel('PATCH', '/profil', { estPublic: false })
+  assert.ok(!(await visiteur.appel('GET', '/playlists/publiques')).corps.some((x) => x.id === visible.id))
+})

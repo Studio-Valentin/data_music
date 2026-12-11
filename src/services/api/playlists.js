@@ -20,6 +20,8 @@ export async function getPlaylist(id) {
   }
 }
 
+// Playlists publiques du moment (accueil) : ouvert aux visiteurs.
+export const getPlaylistsPubliques = (limite = 8) => appel('GET', `/playlists/publiques?limite=${limite}`)
 export const creerPlaylist = (_userId, nom, morceaux = [], origine = 'creee') => appel('POST', '/playlists', { nom, morceaux, origine })
 export const renommerPlaylist = (_userId, id, nom) => appel('PATCH', chemin(id), { nom })
 export const definirVisibilite = (_userId, id, estPublique) => appel('PATCH', chemin(id), { estPublique: Boolean(estPublique) })

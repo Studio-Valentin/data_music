@@ -3,7 +3,7 @@
 //
 // Trois cas :
 //   - c'est MA playlist : je peux la renommer, la rendre publique ou
-//     privée, la partager, la supprimer, et gérer ses morceaux
+//     privée, la partager, la supprimer (actions rangées dans le menu ⋯), et gérer ses morceaux
 //     (retirer, réordonner par glisser-déposer : souris, doigt ou clavier) ;
 //     j'invite aussi des collaborateurs (parmi mes abonnés) ;
 //   - j'y COLLABORE (l'auteur m'a invité) : je gère ses morceaux comme
@@ -11,10 +11,10 @@
 //   - c'est la playlist d'un autre : visible seulement si elle ET le
 //     profil de son auteur sont publics, en lecture seule (même sans
 //     compte, via un lien partagé).
-// Dans les deux cas : ▶ pour tout écouter ou écouter un morceau, et des
+// Dans les deux cas : « Tout écouter » ou écouter un morceau, et des
 // FILTRES (genre, style, année…) comme dans Collection / Wantlist : ils
 // donnent une playlist « sur mesure » qu'on écoute directement
-// (▶ Écouter la sélection). Les filtres sont dans l'URL : le lien partagé
+// (« Écouter la sélection »). Les filtres sont dans l'URL : le lien partagé
 // garde la sélection.
 // ANALYSER LA PLAYLIST (auteur et collaborateurs) : vinyles (Discogs), BPM et
 // tonalités (GetSongBPM) des morceaux incomplets, à accepter ou non.
@@ -50,6 +50,9 @@ import AnalysePlaylist from '../components/AnalysePlaylist'
 import Egaliseur from '../components/Egaliseur'
 import PanneauFiltres from '../components/PanneauFiltres'
 import Chargement from '../components/Chargement'
+import MenuActions from '../components/MenuActions'
+import Icone from '../components/Icone'
+import EtatErreur from '../components/EtatErreur'
 
 const DESCRIPTION_MAX = 200
 // Tris proposés : l'ordre choisi par l'auteur d'abord.
@@ -80,7 +83,7 @@ export default function Playlist() {
   // le contexte (et se met à jour toute seule).
   const mienne = mesPlaylists.trouver(id)
   // Sinon, on demande au service si on a le droit de la voir.
-  const { donnees: autre, chargement, erreur } = useChargement(
+  const { donnees: autre, chargement, erreur, recharger } = useChargement(
     () => (mienne ? Promise.resolve(null) : getPlaylist(id, utilisateur?.id)),
     [id, Boolean(mienne), utilisateur?.id],
   )
@@ -95,6 +98,7 @@ export default function Playlist() {
   const [description, setDescription] = useState(null) // null = pas en cours, sinon le texte saisi
   const [message, setMessage] = useState(null) // { type, texte }
   const [annonce, setAnnonce] = useState('') // lu par les lecteurs d'écran après un déplacement
+  const refCollaborateurs = useRef(null) // pour ouvrir l'invitation depuis le menu ⋯
   const aFocaliser = useRef(null) // poignée à garder sous le clavier après un déplacement
   // Ordre provisoire affiché juste après un déplacement, le temps que la
   // sauvegarde revienne (évite que la ligne « saute » à son ancienne place).
@@ -155,7 +159,7 @@ export default function Playlist() {
   }, [morceaux])
 
   if (mesPlaylists.chargement || (!playlist && chargement)) return <Chargement />
-  if (!playlist && erreur) return <p className="etat-vide">{t(erreur.message)}</p>
+  if (!playlist && erreur) return <EtatErreur erreur={erreur} recharger={recharger} />
   if (!playlist) {
     // Visiteur : c'est peut-être sa playlist privée → on lui propose de se connecter.
     if (!utilisateur) return <Navigate to={`/connexion?retour=${encodeURIComponent(location.pathname)}`} replace />
@@ -232,6 +236,28 @@ export default function Playlist() {
     if (resultat === 'echec') signaler('erreur', 'profil.partage.echec')
   }
 
+  // Actions du menu ⋯ (dans l'ordre affiché). La lecture aléatoire est un
+  // interrupteur : le même que celui du lecteur, coché quand il est actif.
+  const actionsSecondaires = [
+    { cle: 'aleatoire', libelle: t('playlist.ecouteAleatoire'), icone: 'aleatoire', coche: lecteur.aleatoire, onChoisir: lecteur.basculerAleatoire },
+    ...(estProprietaire
+      ? [
+          { cle: 'renommer', libelle: t('playlist.renommer'), icone: 'modifier', onChoisir: () => setRenommage(playlist.nom) },
+          {
+            cle: 'description',
+            libelle: t(playlist.description ? 'playlist.description.modifier' : 'playlist.description.ajouter'),
+            icone: 'fichier',
+            onChoisir: () => setDescription(playlist.description ?? ''),
+          },
+          // Inviter : un username est nécessaire pour avoir des abonnés
+          ...(utilisateur?.username
+            ? [{ cle: 'inviter', libelle: t('playlist.collaborateurs.inviterMenu'), icone: 'abonnes', onChoisir: () => refCollaborateurs.current?.inviter() }]
+            : []),
+          { cle: 'supprimer', libelle: t('playlist.supprimer'), icone: 'supprimer', danger: true, separe: true, onChoisir: supprimer },
+        ]
+      : []),
+  ]
+
   return (
     <section ref={conteneur} className="page">
       {/* En-tête : couverture, nom, auteur, actions */}
@@ -239,7 +265,11 @@ export default function Playlist() {
         <CouverturePlaylist playlist={playlist} taille="grande" />
         <div className="playlist__identite">
           <p className="playlist__type">
-            {t('playlist.type')} · {playlist.estPublique ? t('playlists.publique') : `🔒 ${t('playlists.privee')}`}
+            {t('playlist.type')} · {playlist.estPublique ? t('playlists.publique') : (
+              <>
+                <Icone nom="prive" taille={14} className="icone-texte" /> {t('playlists.privee')}
+              </>
+            )}
             {collaborative && ` · ${t('playlist.collaborateurs.type')}`}
           </p>
 
@@ -309,40 +339,29 @@ export default function Playlist() {
             {playlist.abonnes > 0 && <> · {t('playlist.abonnes', { count: playlist.abonnes })}</>}
           </p>
 
+          {/* Actions : les deux principales en clair (tout écouter, partager),
+              les autres dans le menu ⋯ juste à droite. */}
           <div className="playlist__actions">
             {/* Avec des filtres, on écoute la sélection (dans l'ordre affiché) */}
             <button type="button" className="btn btn--plein" disabled={affiches.length === 0} onClick={() => lecteur.lire(affiches, undefined, { playlistId: playlist.id })}>
-              ▶ {filtre ? t('playlist.ecouterSelection', { count: affiches.length }) : t('playlist.toutEcouter')}
-            </button>
-            {/* Lecture aléatoire : le même interrupteur que dans le lecteur */}
-            <button type="button" className="btn" aria-pressed={lecteur.aleatoire} onClick={lecteur.basculerAleatoire}>
-              🔀 {t('lecteur.aleatoireCourt')}
+              <Icone nom="lecture" taille={18} />
+              {filtre ? t('playlist.ecouterSelection', { count: affiches.length }) : t('playlist.toutEcouter')}
             </button>
             <button type="button" className="btn" onClick={partager}>
+              <Icone nom="partager" taille={18} />
               {t('profil.partage.bouton')}
             </button>
             {/* Playlist d'un autre membre : la suivre, ou copier ses morceaux chez moi */}
             {!peutEditer && utilisateur && (
               <>
                 <button type="button" className="btn" aria-pressed={suivie} onClick={basculerSuivi}>
+                  {suivie && <Icone nom="valider" taille={18} />}
                   {suivie ? t('social.suivie') : t('social.suivre')}
                 </button>
                 {playlist.morceaux.length > 0 && <MenuPlaylist morceaux={playlist.morceaux} libelle={t('social.copierDans')} />}
               </>
             )}
-            {estProprietaire && (
-              <>
-                <button type="button" className="btn" onClick={() => setRenommage(playlist.nom)}>
-                  {t('playlist.renommer')}
-                </button>
-                <button type="button" className="btn" onClick={() => setDescription(playlist.description ?? '')} aria-expanded={description !== null}>
-                  {t(playlist.description ? 'playlist.description.modifier' : 'playlist.description.ajouter')}
-                </button>
-                <button type="button" className="btn btn--danger" onClick={supprimer}>
-                  {t('playlist.supprimer')}
-                </button>
-              </>
-            )}
+            <MenuActions libelle={t('playlist.plusActions')} actions={actionsSecondaires} />
           </div>
 
           {estProprietaire && (
@@ -371,7 +390,7 @@ export default function Playlist() {
           )}
           {!estProprietaire && smart && <p className="note-bas">{t('playlist.smart.noteAutre')}</p>}
 
-          <Collaborateurs playlist={playlist} estProprietaire={estProprietaire} estCollaborateur={peutEditer && !estProprietaire} />
+          <Collaborateurs ref={refCollaborateurs} playlist={playlist} estProprietaire={estProprietaire} estCollaborateur={peutEditer && !estProprietaire} />
 
           {message && (
             <p className={`message message--${message.type}`} role={message.type === 'erreur' ? 'alert' : 'status'}>
@@ -443,7 +462,7 @@ export default function Playlist() {
                             clavier(e, i, affiches.length)
                           }}
                         >
-                          <span aria-hidden="true">⠿</span>
+                          <Icone nom="deplacer" taille={18} />
                         </button>
                       )}
                       <button
@@ -454,7 +473,7 @@ export default function Playlist() {
                       >
                         <span className="tracklist__position">{enCours ? <Egaliseur actif={joue} /> : i + 1}</span>
                         <span className="tracklist__icone" aria-hidden="true">
-                          {joue ? '⏸' : '▶'}
+                          <Icone nom={joue ? 'pause' : 'lecture'} taille={18} />
                         </span>
                       </button>
                       <span className="tracklist__titre">
@@ -480,7 +499,7 @@ export default function Playlist() {
                       <BadgeBpm morceau={m} onModifier={peutEditer ? (v) => mesPlaylists.modifierBpm(playlist.id, m.id, v) : undefined} />
                       {peutEditer && (
                         <button type="button" className="playlist__retirer" onClick={() => mesPlaylists.retirerMorceau(playlist.id, m.id).catch((err) => signalerErreur(err.message))} aria-label={t('playlist.retirer', { titre: m.titre })}>
-                          ✕
+                          <Icone nom="fermer" taille={16} />
                         </button>
                       )}
                     </li>

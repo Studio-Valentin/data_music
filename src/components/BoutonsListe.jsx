@@ -64,7 +64,8 @@ export default function BoutonsListe({ idDisque, compact = false }) {
             title={t(present ? `listes.retirerDe.${liste}` : `listes.ajouterA.${liste}`)}
             onClick={(e) => basculer(liste, e)}
           >
-            <Icone nom={present ? 'valider' : 'ajouter'} taille={16} /> {t(`listes.noms.${liste}`)}
+            <Icone nom={present ? 'valider' : 'ajouter'} taille={16} />
+            {t(`listes.noms.${liste}`)}
           </button>
         )
       })}

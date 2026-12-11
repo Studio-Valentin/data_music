@@ -137,6 +137,47 @@ export default async function playlists(app, { config, base, securite }) {
     return liste.map((p) => (p.proprietaireId === moi ? p : { ...p, auteur: { username: noms.get(p.proprietaireId) }, collaborative: true }))
   })
 
+  // ---------- Playlists publiques du moment (accueil) ----------
+  // Ouvert à tous, même sans compte. On ne montre que ce qu'un visiteur a
+  // déjà le droit de voir (règle peutVoirPlaylist) : une playlist PUBLIQUE
+  // dont l'auteur a un profil PUBLIC. Les playlists vides sont écartées.
+  // « Du moment » : les plus récemment modifiées d'abord.
+  // Pour chacune : nom, auteur (username seul), nombre de morceaux et les
+  // 4 premiers morceaux (pour la couverture), pas toute la liste.
+  app.get('/playlists/publiques', async (requete) => {
+    const limite = Math.min(24, Math.max(1, Number.parseInt(requete.query.limite, 10) || 8))
+    const lignes = await base('playlists as p')
+      .join('utilisateurs as u', 'u.id', 'p.proprietaire_id')
+      .where({ 'p.est_publique': true, 'u.est_public': true })
+      .whereNotNull('u.username')
+      .whereExists(base('playlist_morceaux as m').whereRaw('m.playlist_id = p.id').select('m.playlist_id'))
+      .orderBy([{ column: 'p.modifiee_le', order: 'desc' }, { column: 'p.id' }])
+      .limit(limite)
+      .select('p.id', 'p.nom', 'p.description', 'p.origine', 'p.modifiee_le', 'u.username')
+    if (!lignes.length) return []
+    const ids = lignes.map((l) => l.id)
+    const nombres = new Map(
+      (await base('playlist_morceaux').whereIn('playlist_id', ids).groupBy('playlist_id').select('playlist_id').count({ n: '*' })).map((l) => [l.playlist_id, Number(l.n)]),
+    )
+    // Les 4 premiers morceaux de chaque playlist (numérotés dans l'ordre de la playlist)
+    const numerotes = base('playlist_morceaux')
+      .whereIn('playlist_id', ids)
+      .select('*', base.raw('ROW_NUMBER() OVER (PARTITION BY playlist_id ORDER BY rang) AS numero'))
+    const premiers = await base.from(numerotes.as('x')).where('numero', '<=', 4).orderBy([{ column: 'playlist_id' }, { column: 'numero' }])
+    const parPlaylist = new Map(ids.map((id) => [id, []]))
+    for (const m of premiers) parPlaylist.get(m.playlist_id).push(versMorceau(m))
+    return lignes.map((l) => ({
+      id: l.id,
+      nom: l.nom,
+      description: l.description ?? null,
+      origine: l.origine,
+      modifieLe: l.modifiee_le,
+      auteur: { username: l.username },
+      nbMorceaux: nombres.get(l.id) ?? 0,
+      morceaux: parPlaylist.get(l.id),
+    }))
+  })
+
   app.get('/playlists/:id', async (requete) => {
     const lecteurId = requete.utilisateur?.id ?? null
     const id = v.uuid(requete.params.id)

@@ -22,6 +22,7 @@ import GrilleDisques from '../components/GrilleDisques'
 import NoteEtoiles from '../components/NoteEtoiles'
 import Chargement from '../components/Chargement'
 import ImportDiscogs from '../components/ImportDiscogs'
+import EtatErreur from '../components/EtatErreur'
 
 export default function MaListe({ liste }) {
   const { t } = useTranslation()
@@ -33,7 +34,7 @@ export default function MaListe({ liste }) {
   // On récupère les fiches complètes des disques de la liste.
   // La clé "ids" change dès qu'un disque est ajouté ou retiré → rechargement.
   const ids = entrees.map((e) => e.id)
-  const { donnees, chargement } = useChargement(() => getDisques(ids), [ids.join(',')])
+  const { donnees, chargement, erreur, recharger } = useChargement(() => getDisques(ids), [ids.join(',')])
   // On ne garde que les disques encore présents (évite un "flash" après un retrait).
   const disques = (donnees ?? []).filter((d) => ids.includes(d.id))
 
@@ -92,7 +93,9 @@ export default function MaListe({ liste }) {
           reinitialiser={reinitialiser}
           tris={trisDisponibles}
         />
-        {chargement && disques.length === 0 && entrees.length > 0 ? (
+        {erreur ? (
+          <EtatErreur erreur={erreur} recharger={recharger} />
+        ) : chargement && disques.length === 0 && entrees.length > 0 ? (
           <Chargement />
         ) : (
           <GrilleDisques disques={affiches} rendreExtra={extra} messageVide={t(`profil.vide.${liste}`)} />

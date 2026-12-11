@@ -20,6 +20,8 @@ import { appliquerFiltres, extraireOptions, trier } from '../utils/filtres'
 import PanneauFiltres from './PanneauFiltres'
 import GrilleDisques from './GrilleDisques'
 import Chargement from './Chargement'
+import Icone from './Icone'
+import EtatErreur from './EtatErreur'
 
 // Tris proposés dans une discographie (du plus récent au plus ancien par défaut).
 const TRIS_DISCO = ['anneeDesc', 'anneeAsc', 'titre']
@@ -28,8 +30,8 @@ export default function FicheEntite({ type, id, chargerEntite, chargerDisques })
   const { t, i18n } = useTranslation()
   const { filtres, modifier, reinitialiser } = useFiltresUrl()
 
-  const { donnees: entite, chargement } = useChargement(() => chargerEntite(id), [id])
-  const { donnees: disques } = useChargement(() => chargerDisques(id), [id])
+  const { donnees: entite, chargement, erreur, recharger } = useChargement(() => chargerEntite(id), [id])
+  const { donnees: disques, erreur: erreurDisques, recharger: rechargerDisques } = useChargement(() => chargerDisques(id), [id])
 
   const tri = filtres.tri || 'anneeDesc'
   const liste = disques ?? []
@@ -37,6 +39,7 @@ export default function FicheEntite({ type, id, chargerEntite, chargerDisques })
   const conteneur = useApparition([chargement, affiches.length, tri])
 
   if (chargement) return <Chargement />
+  if (erreur) return <EtatErreur erreur={erreur} recharger={recharger} />
   if (!entite) return <p className="etat-vide">{t(`${type}.introuvable`)}</p>
 
   // Démo : description en français et en anglais. Discogs : un seul texte, en anglais.
@@ -57,7 +60,7 @@ export default function FicheEntite({ type, id, chargerEntite, chargerDisques })
         {entite.discogs && (
           <p data-anim className="note-bas">
             <a href={entite.discogs} target="_blank" rel="noreferrer">
-              {t('catalogue.voirSurDiscogs')} ↗
+              {t('catalogue.voirSurDiscogs')} <Icone nom="externe" taille={14} className="icone-texte" />
             </a>
           </p>
         )}
@@ -76,7 +79,7 @@ export default function FicheEntite({ type, id, chargerEntite, chargerDisques })
           criteres={type === 'label' ? ['genre', 'style', 'format', 'artiste'] : ['genre', 'style', 'format', 'label']}
           tris={TRIS_DISCO}
         />
-        <GrilleDisques disques={affiches} />
+        {erreurDisques ? <EtatErreur erreur={erreurDisques} recharger={rechargerDisques} /> : <GrilleDisques disques={affiches} />}
       </div>
     </section>
   )

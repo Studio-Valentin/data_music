@@ -49,6 +49,7 @@ export default function BarreRecherche() {
   const [resultats, setResultats] = useState([])
   const [ouvert, setOuvert] = useState(false)
   const [actif, setActif] = useState(-1) // index de la suggestion surlignée
+  const [enPanne, setEnPanne] = useState(false) // suggestions impossibles à charger
   const liste = useRef(null)
 
   // Si la recherche de l'URL change (ex. bouton Retour), on resynchronise le champ.
@@ -71,9 +72,17 @@ export default function BarreRecherche() {
     let annule = false
     const minuteur = setTimeout(async () => {
       const versSuggestion = (m) => ({ type: 'membre', id: m.username, libelle: m.username, estPublic: m.estPublic, photo: m.photo })
-      const r = modeMembre ? (await chercherMembres(texte.trim()).catch(() => [])).map(versSuggestion) : await chercherSuggestions(texte).catch(() => [])
+      // Une panne n'est plus silencieuse : on le signale sous le champ.
+      let r = []
+      let panne = false
+      try {
+        r = modeMembre ? (await chercherMembres(texte.trim())).map(versSuggestion) : await chercherSuggestions(texte)
+      } catch {
+        panne = true
+      }
       if (!annule) {
         setResultats(r)
+        setEnPanne(panne)
         setActif(-1)
       }
     }, 200)
@@ -173,6 +182,12 @@ export default function BarreRecherche() {
           <line x1="16.5" y1="16.5" x2="21" y2="21" />
         </svg>
       </button>
+
+      {ouvert && assezLong && enPanne && (
+        <p className="recherche__suggestions recherche__panne" role="status">
+          {t('recherche.suggestionsEnPanne')}
+        </p>
+      )}
 
       {visible && (
         <ul ref={liste} id={idListe} role="listbox" className="recherche__suggestions">

@@ -2,11 +2,12 @@
 // useChargement.js — Appeler un service et suivre son état.
 //
 // Usage :
-//   const { donnees, chargement, erreur } = useChargement(() => getDisque(id), [id])
+//   const { donnees, chargement, erreur, recharger } = useChargement(() => getDisque(id), [id])
 //
 // - chargement : true pendant l'attente (pour afficher "Chargement…")
 // - donnees    : le résultat une fois arrivé
 // - erreur     : renseignée si l'appel a échoué
+// - recharger  : relance l'appel (bouton « Réessayer » de <EtatErreur>)
 // Le second paramètre (dépendances) indique quand relancer l'appel :
 // ici, à chaque fois que "id" change.
 //
@@ -20,6 +21,8 @@ import { useEffect, useState } from 'react'
 
 export default function useChargement(fonction, dependances) {
   const [etat, setEtat] = useState({ donnees: null, chargement: true, erreur: null })
+  // Chaque essai a un numéro : l'augmenter relance l'effet ci-dessous.
+  const [essai, setEssai] = useState(0)
 
   useEffect(() => {
     let annule = false // si la page change avant la réponse, on ignore celle-ci
@@ -30,7 +33,7 @@ export default function useChargement(fonction, dependances) {
     return () => {
       annule = true
     }
-  }, dependances)
+  }, [...dependances, essai])
 
-  return etat
+  return { ...etat, recharger: () => setEssai((n) => n + 1) }
 }
