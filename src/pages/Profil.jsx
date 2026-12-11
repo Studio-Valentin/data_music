@@ -28,6 +28,8 @@ import Reseau from '../components/Reseau'
 import ListeMembres from '../components/ListeMembres'
 import { accepterDemande, getDemandes, getProfilPublic, refuserDemande } from '../services/social'
 import useChargement from '../hooks/useChargement'
+import Icone from '../components/Icone'
+import EtatErreur from '../components/EtatErreur'
 
 // Petit composant local : message de succès ou d'erreur sous une section.
 function Retour({ retour }) {
@@ -109,7 +111,7 @@ export default function Profil() {
   // ---------- Abonnés, abonnements et demandes ----------
   const [versionReseau, setVersionReseau] = useState(0)
   const { donnees: monProfil } = useChargement(() => getProfilPublic(utilisateur.username), [utilisateur.username, utilisateur.estPublic, versionReseau])
-  const { donnees: demandes } = useChargement(() => getDemandes(), [utilisateur.estPublic, versionReseau])
+  const { donnees: demandes, erreur: erreurDemandes, recharger: rechargerDemandes } = useChargement(() => getDemandes(), [utilisateur.estPublic, versionReseau])
   async function repondre(action, username) {
     try {
       await action(username)
@@ -158,7 +160,13 @@ export default function Profil() {
             {t('profil.membreDepuis', { date: new Date(utilisateur.creeLe).toLocaleDateString(i18n.language) })}
           </p>
           <span className={`badge ${utilisateur.estPublic ? 'badge--accent' : ''}`}>
-            {utilisateur.estPublic ? t('profil.visibilite.public') : `🔒 ${t('profil.visibilite.prive')}`}
+            {utilisateur.estPublic ? (
+              t('profil.visibilite.public')
+            ) : (
+              <>
+                <Icone nom="prive" taille={14} /> {t('profil.visibilite.prive')}
+              </>
+            )}
           </span>
         </div>
       </header>
@@ -246,7 +254,9 @@ export default function Profil() {
         <Link to={`/u/${utilisateur.username}`} className="btn btn--lien">
           {t('social.reseau.voir')}
         </Link>
-        {(demandes?.length > 0 || !utilisateur.estPublic) && (
+        {/* Demandes impossibles à charger : on le dit (et non « aucune demande ») */}
+        {erreurDemandes && <EtatErreur erreur={erreurDemandes} recharger={rechargerDemandes} titre={t('social.demandes.titre')} />}
+        {!erreurDemandes && (demandes?.length > 0 || !utilisateur.estPublic) && (
           <>
             <h3>{t('social.demandes.titre')}</h3>
             <ListeMembres

@@ -272,8 +272,9 @@ body { padding-bottom: calc(var(--hauteur-lecteur, 0px) + var(--hauteur-onglets,
 .playlist__description-form textarea { font: inherit; padding: var(--space-s); border: 1px solid var(--color-border); border-radius: 6px; background: var(--color-surface); color: var(--color-text); resize: vertical; }
 .playlist__description-boutons { display: flex; gap: var(--space-s); align-items: center; }
 .playlist__compteur--trop { color: var(--color-danger); }
-.playlist__type { margin: 0; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-muted); }
-.playlist__actions { display: flex; flex-wrap: wrap; gap: var(--space-s); }
+.playlist__type { margin: 0; font-family: var(--police-chiffres); font-size: var(--taille-etiquette); text-transform: uppercase; letter-spacing: 0.06em; color: var(--texte-doux); }
+.playlist__identite h1 { font-size: clamp(1.75rem, 1rem + 2.5vw, 2.75rem); font-weight: 500; letter-spacing: -0.02em; line-height: 1.05; }
+.playlist__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-2); margin-top: var(--esp-2); }
 .playlist__visibilite { justify-self: start; }
 .playlist__renommer { display: flex; flex-wrap: wrap; gap: var(--space-s); align-items: center; }
 .playlist__renommer input {
@@ -306,3 +307,55 @@ body { padding-bottom: calc(var(--hauteur-lecteur, 0px) + var(--hauteur-onglets,
 @media (max-width: 599px) {
   .couverture--grande { width: 120px; font-size: 2rem; }
 }
+
+/* ---------- Accueil visiteur (maquette E1) ----------
+   --e : échelle du visuel (1 sur grand écran, réduit sur mobile). */
+.accueil { display: grid; gap: var(--esp-12); padding-top: var(--esp-6); margin-bottom: var(--esp-16); }
+.accueil__hero { display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-8) var(--esp-12); }
+.accueil__texte { flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
+.accueil__etiquette {
+  align-self: flex-start;
+  display: inline-flex; align-items: center; gap: var(--esp-2);
+  padding: 5px 12px;
+  border: 1px solid var(--texte);
+  border-radius: var(--rayon-plein);
+  font-family: var(--police-chiffres);
+  font-size: var(--taille-etiquette);
+  letter-spacing: 0.06em;
+}
+.accueil__point { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+.accueil__titre { margin: 0; font-size: clamp(2.25rem, 1.2rem + 3.6vw, 3.75rem); font-weight: 500; line-height: 1.04; letter-spacing: -0.025em; }
+.accueil__intro { margin: 0; max-width: 520px; color: var(--texte-doux); font-size: clamp(1rem, 0.9rem + 0.4vw, 1.125rem); }
+.accueil__boutons { display: flex; flex-wrap: wrap; gap: var(--esp-2); }
+
+/* Visuel décoratif : un vinyle qui sort de deux pochettes. Les couleurs des
+   pochettes sont celles des pochettes d'exemple du kit. */
+.accueil__visuel { --e: 1; position: relative; flex: none; width: calc(480px * var(--e)); height: calc(400px * var(--e)); margin-inline: auto; }
+@media (max-width: 767px) { .accueil__visuel { --e: 0.625; } }
+.accueil__vinyle {
+  position: absolute;
+  left: calc(200px * var(--e)); top: calc(70px * var(--e));
+  width: calc(280px * var(--e)); height: calc(280px * var(--e));
+  display: grid; place-items: center;
+  border-radius: 50%;
+  background: var(--vinyle);
+  /* Sillons : anneaux plus ou moins sombres */
+  box-shadow: inset 0 0 0 calc(28px * var(--e)) #1c1c1c, inset 0 0 0 calc(56px * var(--e)) #111, inset 0 0 0 calc(62px * var(--e)) #222;
+}
+.accueil__rond { width: 30%; height: 30%; border-radius: 50%; background: var(--accent); }
+.accueil__pochette { position: absolute; display: grid; place-items: center; overflow: hidden; border-radius: var(--rayon-pastille); box-shadow: 0 12px 32px rgb(0 0 0 / 0.18); }
+.accueil__pochette--1 { left: 0; top: calc(60px * var(--e)); width: calc(280px * var(--e)); height: calc(280px * var(--e)); transform: rotate(-6deg); background: #f2d7a6; }
+.accueil__pochette--2 { left: calc(210px * var(--e)); top: 0; width: calc(210px * var(--e)); height: calc(210px * var(--e)); transform: rotate(4deg); background: #e3d0da; }
+.accueil__pochette--rond .accueil__forme { width: 56%; height: 56%; border-radius: 50%; background: #111; }
+.accueil__pochette--carre .accueil__forme { width: 40%; height: 40%; background: #6b2f4a; transform: rotate(45deg); }
+
+.accueil__tuiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--esp-4) var(--esp-6); }
+.accueil__tuile { display: flex; flex-direction: column; gap: 10px; padding: var(--esp-6); background: var(--surface); border: 1px solid var(--trait); border-radius: var(--rayon-carte); }
+.accueil__tuile-titre { margin: var(--esp-1) 0 0; font-size: var(--taille-titre-2); font-weight: 500; }
+.accueil__tuile-texte { margin: 0; color: var(--texte-doux); }
+
+/* Titre du catalogue sous la présentation (h2, même allure qu'un titre de page) */
+.page__titre-section { margin: 0 0 var(--esp-2); font-size: var(--taille-titre-1); font-weight: 500; }
+/* Cible du bouton « Explorer sans compte » : pas de cadre, et pas cachée sous l'en-tête collant */
+#catalogue { scroll-margin-top: 88px; }
+#catalogue:focus { outline: none; }

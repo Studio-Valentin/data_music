@@ -114,14 +114,16 @@ export default function MenuPlaylist({ morceaux, libelle, titre, flottant = fals
     <div ref={racine} className="menu-playlist">
       <button
         type="button"
-        className={libelle ? 'btn btn--petit' : 'menu-playlist__plus'}
+        className={libelle ? 'btn' : 'menu-playlist__plus'}
         aria-expanded={ouvert}
         aria-controls={idMenu}
         aria-label={libelle ? undefined : t('playlists.menu.ajouterTitre', { titre })}
         title={libelle ? undefined : t('playlists.menu.titre')}
         onClick={() => (ouvert ? fermer() : ouvrir())}
       >
-        {libelle ?? '+'}
+        {/* Avec un libellé : « + Ajouter à une playlist » ; sans : le + seul */}
+        <Icone nom="ajouter" taille={libelle ? 18 : 20} />
+        {libelle}
       </button>
 
       {ouvert && placer(
@@ -155,7 +157,7 @@ export default function MenuPlaylist({ morceaux, libelle, titre, flottant = fals
 
               {nouvelle === null ? (
                 <button type="button" className="menu-playlist__choix menu-playlist__choix--nouvelle" onClick={() => setNouvelle('')}>
-                  ＋ {t('playlists.nouvelle')}
+                  <Icone nom="ajouter" taille={16} /> {t('playlists.nouvelle')}
                 </button>
               ) : (
                 <form className="menu-playlist__form" onSubmit={creerEtAjouter}>

@@ -17,6 +17,7 @@ import { lancerAnalyse, suivreAnalyse } from '../services/playlists'
 import { etatCatalogue } from '../services/catalogue'
 import { MODE_API } from '../services/mode'
 import useChargement from '../hooks/useChargement'
+import Icone from './Icone'
 
 const SUIVI_MS = 1500
 
@@ -107,7 +108,8 @@ export default function AnalysePlaylist({ playlist }) {
       {(!etat || ['erreur', 'aucun', 'applique'].includes(etat.etat)) && (
         <div className="analyse__depart">
           <button type="button" className="btn" onClick={lancer}>
-            🔎 {t('playlist.analyse.bouton')}
+            <Icone nom="recherche" taille={18} />
+            {t('playlist.analyse.bouton')}
           </button>
           <p className="note-bas" id="analyse-titre">
             {t(MODE_API ? 'playlist.analyse.explication' : 'playlist.analyse.explicationDemo')}
@@ -157,7 +159,7 @@ export default function AnalysePlaylist({ playlist }) {
                       <label className="case import-vinyle">
                         <input type="checkbox" checked={Boolean(choix[p.morceauId]?.vinyle)} onChange={() => basculer(p.morceauId, 'vinyle')} />
                         <span>
-                          💿 {t(`importer.niveaux.${p.vinyle.niveau}`)} : {p.vinyle.disqueTitre} — {p.vinyle.artistes} ({p.vinyle.position}, {p.vinyle.pisteTitre}
+                          <Icone nom="disque" taille={14} className="icone-texte" /> {t(`importer.niveaux.${p.vinyle.niveau}`)} : {p.vinyle.disqueTitre} — {p.vinyle.artistes} ({p.vinyle.position}, {p.vinyle.pisteTitre}
                           {p.vinyle.annee ? `, ${p.vinyle.annee}` : ''})
                         </span>
                       </label>
@@ -165,7 +167,9 @@ export default function AnalysePlaylist({ playlist }) {
                     {p.bpm && (
                       <label className="case import-vinyle">
                         <input type="checkbox" checked={Boolean(choix[p.morceauId]?.bpm)} onChange={() => basculer(p.morceauId, 'bpm')} />
-                        <span>🎚 {t('playlist.analyse.bpm', { valeur: valeurBpm(p.bpm) })}</span>
+                        <span>
+                          <Icone nom="filtre" taille={14} className="icone-texte" /> {t('playlist.analyse.bpm', { valeur: valeurBpm(p.bpm) })}
+                        </span>
                       </label>
                     )}
                   </li>

@@ -45,6 +45,12 @@
 .btn--danger:hover:not(:disabled) { background: var(--danger); border-color: var(--danger); filter: brightness(0.92); }
 .btn--petit { min-height: 32px; padding: 0 12px; font-size: var(--taille-petit); }
 .btn--grand { min-height: 48px; padding: 0 24px; font-size: 1rem; }
+/* Bouton avec une icône en tête : un peu moins de marge côté icône (son
+   dessin a déjà du vide autour), la marge normale après le texte. Ainsi
+   l'icône et le texte paraissent à égale distance des bords. */
+.btn:not(.btn--icone):has(> svg:first-child) { padding-left: 14px; }
+.btn--petit:not(.btn--icone):has(> svg:first-child),
+.boutons-liste--compact .btn:has(> svg:first-child) { padding-left: 10px; padding-right: 14px; }
 .btn--icone { padding: 0; width: 40px; }
 .btn--icone.btn--petit { width: 32px; }
 .btn--icone.btn--grand { width: 48px; }
@@ -128,6 +134,7 @@
   box-shadow: var(--elevation-2);
   z-index: var(--couche-menu);
 }
+.recherche__panne { padding: var(--esp-3); color: var(--texte-doux); font-size: var(--taille-petit); }
 .suggestion {
   display: flex;
   align-items: center;
@@ -229,7 +236,10 @@
 .carte__meta { color: var(--color-muted); font-size: 0.8rem; }
 
 .boutons-liste { display: flex; flex-wrap: wrap; gap: var(--space-s); }
-.boutons-liste--compact .btn { padding: 4px 8px; font-size: 0.8rem; }
+/* Sur les cartes : boutons compacts qui s'étirent sur la largeur de la
+   carte (côte à côte s'il y a la place, sinon l'un sous l'autre, alignés). */
+.boutons-liste--compact .btn { flex: 1 1 auto; min-height: 32px; font-size: var(--taille-petit); gap: 6px; }
+@media (pointer: coarse) { .boutons-liste--compact .btn { min-height: 40px; } }
 
 /* ---------- Filtres ---------- */
 .filtres { background: var(--surface); border: 1px solid var(--trait); border-radius: var(--rayon-carte); padding: var(--esp-4); }
@@ -522,15 +532,18 @@ label.btn:has(input:focus-visible) { outline: var(--focus); outline-offset: 2px;
 /* ---------- Menu « + Ajouter à une playlist » ---------- */
 .menu-playlist { position: relative; flex: none; }
 .menu-playlist__plus {
-  width: 2em; height: 2em;
-  font: inherit; font-size: 1.1rem; line-height: 1;
-  color: var(--color-muted);
+  width: 36px; height: 36px;
+  display: inline-grid; place-items: center;
+  padding: 0;
+  color: var(--texte-doux);
   background: none;
   border: 1px solid transparent;
-  border-radius: 50%;
+  border-radius: var(--rayon-plein);
   cursor: pointer;
+  transition: background var(--duree-rapide) var(--courbe);
 }
-.menu-playlist__plus:hover, .menu-playlist__plus[aria-expanded='true'] { color: var(--color-accent); border-color: var(--color-border); }
+.menu-playlist__plus:hover, .menu-playlist__plus[aria-expanded='true'] { color: var(--texte); background: var(--surface-2); }
+@media (pointer: coarse) { .menu-playlist__plus { width: var(--cible-tactile); height: var(--cible-tactile); } }
 .menu-playlist__panneau {
   position: absolute;
   right: 0;
@@ -981,3 +994,47 @@ label.btn:has(input:focus-visible) { outline: var(--focus); outline-offset: 2px;
 .confirmation__titre { margin: 0; font-size: var(--taille-titre-2); }
 .confirmation__texte { margin: 0; color: var(--texte-doux); }
 .confirmation__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--esp-2); margin-top: var(--esp-3); }
+
+/* ---------- Icône dans une ligne de texte ---------- */
+.icone-texte { display: inline; vertical-align: -0.15em; }
+
+/* ---------- Menu « ⋯ » (plus d'actions) ---------- */
+.menu-actions { position: relative; display: inline-flex; }
+.menu-actions__liste {
+  position: absolute;
+  right: 0;
+  top: calc(100% + var(--esp-1));
+  z-index: var(--couche-menu);
+  min-width: 240px;
+  max-width: calc(100vw - 2 * var(--marge-page));
+  margin: 0;
+  padding: var(--esp-1);
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon-champ);
+  box-shadow: var(--elevation-2);
+}
+/* Bouton trop près du bord gauche : le menu s'ouvre vers la droite */
+.menu-actions__liste--gauche { right: auto; left: 0; }
+.menu-actions__separe { margin-top: var(--esp-1); padding-top: var(--esp-1); border-top: 1px solid var(--trait); }
+.menu-actions__action {
+  width: 100%;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  gap: var(--esp-3);
+  padding: 0 var(--esp-3);
+  border: 0;
+  border-radius: var(--rayon-option);
+  background: none;
+  color: var(--texte);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.menu-actions__action:hover, .menu-actions__action:focus-visible { background: var(--surface-2); }
+.menu-actions__action:focus-visible { outline-offset: -2px; }
+.menu-actions__action--danger { color: var(--danger); }
+.menu-actions__libelle { flex: 1; }
+@media (pointer: coarse) { .menu-actions__action { min-height: var(--cible-tactile); } }

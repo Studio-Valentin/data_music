@@ -23,6 +23,8 @@ import GrilleDisques from '../components/GrilleDisques'
 import CouverturePlaylist from '../components/CouverturePlaylist'
 import BoutonEcoute from '../components/BoutonEcoute'
 import Chargement from '../components/Chargement'
+import Icone from '../components/Icone'
+import EtatErreur from '../components/EtatErreur'
 
 const ONGLETS = ['playlists', 'collection', 'wantlist']
 
@@ -64,11 +66,11 @@ export default function ProfilPublic() {
   const [version, setVersion] = useState(0) // +1 = recharger après un abonnement
   const [onglet, setOnglet] = useState('playlists')
   const [message, setMessage] = useState(null)
-  const { donnees: profil, chargement, erreur } = useChargement(() => getProfilPublic(username), [username, utilisateur?.id, version])
+  const { donnees: profil, chargement, erreur, recharger } = useChargement(() => getProfilPublic(username), [username, utilisateur?.id, version])
   const conteneur = useApparition([Boolean(profil), username])
 
   if (chargement && !profil) return <Chargement />
-  if (erreur) return <p className="etat-vide">{t(erreur.message)}</p>
+  if (erreur) return <EtatErreur erreur={erreur} recharger={recharger} />
   if (!profil) return <p className="etat-vide">{t('social.erreurs.introuvable')}</p>
 
   async function partager() {
@@ -107,7 +109,9 @@ export default function ProfilPublic() {
 
       {!profil.contenuVisible ? (
         <div data-anim className="profil-public__prive">
-          <h2>{t('social.profilPrive')}</h2>
+          <h2>
+            <Icone nom="prive" taille={22} className="icone-texte" /> {t('social.profilPrive')}
+          </h2>
           <p>{profil.relation === 'en_attente' ? t('social.profilPriveAttente') : t('social.profilPriveTexte')}</p>
         </div>
       ) : (

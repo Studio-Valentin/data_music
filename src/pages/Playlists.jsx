@@ -25,6 +25,7 @@ import { useAuth } from '../context/AuthContext'
 import { getPlaylistsSuivies, nePlusSuivrePlaylist } from '../services/social'
 import useChargement from '../hooks/useChargement'
 import { signalerErreur } from '../utils/signaler'
+import Icone from '../components/Icone'
 
 // Une carte de playlist ; "auteur" : affiché pour la playlist d'un autre membre
 function CartePlaylist({ playlist: p, auteur }) {
@@ -46,7 +47,16 @@ function CartePlaylist({ playlist: p, auteur }) {
         )}
         {t('playlists.nbMorceaux', { count: p.morceaux.length })}
         {p.origine === 'youtube' && ' · YouTube'}
-        {!auteur && ` · ${p.estPublique ? t('playlists.publique') : `🔒 ${t('playlists.privee')}`}`}
+        {!auteur && (
+          <>
+            {' · '}
+            {p.estPublique ? t('playlists.publique') : (
+              <>
+                <Icone nom="prive" taille={14} className="icone-texte" /> {t('playlists.privee')}
+              </>
+            )}
+          </>
+        )}
         {p.collaborateurs?.length > 0 && ` · ${t('playlist.collaborateurs.type')}`}
         {p.abonnes > 0 && ` · ${t('playlist.abonnes', { count: p.abonnes })}`}
       </p>
@@ -101,7 +111,8 @@ export default function Playlists() {
         </div>
         <div data-anim className="playlists__actions">
           <button type="button" className="btn btn--plein" onClick={() => setNom('')} aria-expanded={nom !== null}>
-            ＋ {t('playlists.nouvelle')}
+            <Icone nom="ajouter" taille={18} />
+            {t('playlists.nouvelle')}
           </button>
           <Link to="/playlists/importer" className="btn">
             {t('playlists.import.bouton')}
@@ -157,7 +168,7 @@ export default function Playlists() {
               ) : (
                 <li key={p.id} data-anim className="carte-playlist">
                   <span className="couverture couverture--moyenne carte-playlist__indisponible" aria-hidden="true">
-                    🔒
+                    <Icone nom="prive" taille={28} />
                   </span>
                   <p className="carte-playlist__nom">{t('social.suivies.indisponible')}</p>
                   <p className="carte__meta">

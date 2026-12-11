@@ -28,6 +28,14 @@ const TRAITS = {
   valider: <path d="M5 12.5l4.5 4.5L19 7.5" />,
   supprimer: <path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12" />,
   modifier: <path d="M4 20h4L19 9l-4-4L4 16z" />,
+  // « Plus d'actions » : trois points pleins (menu ⋯)
+  options: (
+    <g fill="currentColor" stroke="none">
+      <circle cx="5.5" cy="12" r="1.6" />
+      <circle cx="12" cy="12" r="1.6" />
+      <circle cx="18.5" cy="12" r="1.6" />
+    </g>
+  ),
   partager: <path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6" />,
   importer: <path d="M12 4v11M8 11l4 4 4-4M5 19h14" />,
   plus: (

@@ -8,7 +8,8 @@
     "supprimer": "Delete",
     "retirer": "Remove",
     "quitter": "Leave",
-    "fermer": "Close"
+    "fermer": "Close",
+    "reessayer": "Try again"
   },
   "nav": {
     "principale": "Main navigation",
@@ -40,7 +41,8 @@
       "label": "Label",
       "membre": "User"
     },
-    "placeholderMembre": "Record, artist, label… or @member"
+    "placeholderMembre": "Record, artist, label… or @member",
+    "suggestionsEnPanne": "Suggestions are unavailable right now. Press Enter to search."
   },
   "filtres": {
     "titre": "Filters",
@@ -425,7 +427,8 @@
       "erreurs": {
         "pasAbonne": "Only your followers can be invited.",
         "auteur": "The author cannot leave their own playlist."
-      }
+      },
+      "inviterMenu": "Invite a collaborator"
     },
     "description": {
       "libelle": "Playlist description",
@@ -467,7 +470,9 @@
         "bpmLimite": "BPM search limit reached for now: try again in an hour for the rest.",
         "demo": "Demo: vinyls searched among the demo records, without BPM or key."
       }
-    }
+    },
+    "plusActions": "More actions",
+    "ecouteAleatoire": "Shuffle play"
   },
   "erreurs": {
     "injoignable": "The server is not responding. Check your connection, then try again.",
@@ -482,7 +487,8 @@
     "surcharge": "The server is very busy. Try again in a moment.",
     "tropGros": "This is too large.",
     "limite": "You have reached the maximum allowed.",
-    "indisponible": "This feature is not available yet."
+    "indisponible": "This feature is not available yet.",
+    "chargement": "This page couldn't be loaded"
   },
   "importer": {
     "titre": "Import playlists",
@@ -547,7 +553,7 @@
     "demandeEnvoyee": "Request sent",
     "annulerDemande": "Click to cancel the request",
     "seDesabonner": "Unfollow",
-    "profilPrive": "This profile is private 🔒",
+    "profilPrive": "This profile is private",
     "profilPriveTexte": "Follow to see their playlists, collection and wantlist. Your request must be accepted.",
     "profilPriveAttente": "Your request has been sent: you will see this profile once it is accepted.",
     "moi": "This is your profile, as others see it.",
@@ -574,7 +580,7 @@
       "voir": "See my public profile"
     },
     "suivre": "Follow playlist",
-    "suivie": "Following ✓",
+    "suivie": "Following",
     "nePlusSuivre": "Unfollow",
     "copierDans": "Copy tracks to…",
     "suivieMessage": "It now appears in your playlists, and will follow its author’s changes.",
@@ -648,7 +654,7 @@
       },
       {
         "titre": "Cookies and browser",
-        "texte": "One cookie keeps you signed in. Your browser also remembers your preferences (language, volume, shuffle). Moodio sets no advertising cookie."
+        "texte": "One cookie keeps you signed in. Your browser also remembers your preferences (volume, shuffle). Moodio sets no advertising cookie."
       },
       {
         "titre": "External services",
@@ -677,6 +683,27 @@
       "expiree": "These results are no longer valid: run the analysis again.",
       "bpmLimite": "BPM search limit reached for now.",
       "bpmIndisponible": "GetSongBPM is unavailable right now."
+    }
+  },
+  "accueil": {
+    "etiquette": "PLAYLISTS & RECORDS",
+    "titre": "Your records and playlists, in one place.",
+    "intro": "Find the vinyl behind every track of a YouTube or rekordbox playlist, listen, sort, and follow other diggers.",
+    "explorer": "Explore without an account",
+    "catalogue": "The catalogue",
+    "tuiles": {
+      "importer": {
+        "titre": "From track to record",
+        "texte": "Import a YouTube or rekordbox playlist: Moodio finds the 12\" or the album, its pressing and its side."
+      },
+      "enchainer": {
+        "titre": "Sets that flow",
+        "texte": "BPM and Camelot key for every track, and a smart playlist that suggests the best order."
+      },
+      "diggers": {
+        "titre": "Among diggers",
+        "texte": "Follow members, copy their finds, build playlists together."
+      }
     }
   }
 }

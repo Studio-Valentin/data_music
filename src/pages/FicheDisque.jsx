@@ -21,6 +21,8 @@ import MenuPlaylist from '../components/MenuPlaylist'
 import { useLecteur } from '../context/LecteurContext'
 import { morceauxDuDisque } from '../utils/morceaux'
 import Chargement from '../components/Chargement'
+import Icone from '../components/Icone'
+import EtatErreur from '../components/EtatErreur'
 
 export default function FicheDisque() {
   const { id } = useParams() // l'identifiant lu dans l'adresse
@@ -29,10 +31,11 @@ export default function FicheDisque() {
   const { estDans, noteDe, noter } = useListes()
   const lecteur = useLecteur()
 
-  const { donnees: disque, chargement } = useChargement(() => getDisque(id), [id])
+  const { donnees: disque, chargement, erreur, recharger } = useChargement(() => getDisque(id), [id])
   const conteneur = useApparition([chargement])
 
   if (chargement) return <Chargement />
+  if (erreur) return <EtatErreur erreur={erreur} recharger={recharger} />
   if (!disque) return <p className="etat-vide">{t('disque.introuvable')}</p>
 
   // Tableau "étiquette → valeur" pour la liste d'informations.
@@ -97,7 +100,7 @@ export default function FicheDisque() {
           {disque.discogs && (
             <p data-anim className="note-bas">
               <a href={disque.discogs} target="_blank" rel="noreferrer">
-                {t('catalogue.voirSurDiscogs')} ↗
+                {t('catalogue.voirSurDiscogs')} <Icone nom="externe" taille={14} className="icone-texte" />
               </a>
             </p>
           )}
@@ -105,9 +108,10 @@ export default function FicheDisque() {
           {/* Écoute et playlists : tout le disque d'un coup */}
           <div data-anim className="fiche__ecoute">
             <button type="button" className="btn btn--plein" onClick={() => lecteur.lire(morceauxDuDisque(disque))}>
-              ▶ {t('lecteur.ecouterDisque')}
+              <Icone nom="lecture" taille={18} />
+              {t('lecteur.ecouterDisque')}
             </button>
-            <MenuPlaylist morceaux={morceauxDuDisque(disque)} libelle={`+ ${t('playlists.menu.ajouterDisque')}`} />
+            <MenuPlaylist morceaux={morceauxDuDisque(disque)} libelle={t('playlists.menu.ajouterDisque')} />
           </div>
 
           {/* La note n'est proposée que si le disque est dans la collection */}

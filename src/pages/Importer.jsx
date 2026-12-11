@@ -20,6 +20,7 @@ import useChargement from '../hooks/useChargement'
 import { lireFichierRekordbox, playlistsDe } from '../utils/rekordbox'
 import { preparerCatalogue, relierAuVinyle, trouverVinyle } from '../utils/vinyle'
 import useApparition from '../animations/useApparition'
+import Icone from '../components/Icone'
 
 const LIGNES = 100 // morceaux affichés par playlist dans l'aperçu (les autres sont importés aussi)
 
@@ -30,7 +31,9 @@ function Branche({ noeud, choisies, basculer }) {
     return (
       <li>
         <details open>
-          <summary>📁 {noeud.nom}</summary>
+          <summary>
+            <Icone nom="dossier" taille={16} className="icone-texte" /> {noeud.nom}
+          </summary>
           <ul className="import-arbre">
             {noeud.enfants.map((e, i) => (
               <Branche key={i} noeud={e} choisies={choisies} basculer={basculer} />
@@ -172,7 +175,7 @@ export default function Importer() {
     <ul className="import-creees">
       {creees.map((p) => (
         <li key={p.id}>
-          ✓ <Link to={`/playlist/${p.id}`}>{p.nom}</Link> — {t('playlists.nbMorceaux', { count: p.morceaux.length })}
+          <Icone nom="valider" taille={16} className="icone-texte" /> <Link to={`/playlist/${p.id}`}>{p.nom}</Link> — {t('playlists.nbMorceaux', { count: p.morceaux.length })}
         </li>
       ))}
     </ul>
@@ -226,7 +229,7 @@ export default function Importer() {
             {t('importer.comment')}
           </p>
           <p data-anim className="note-bas">
-            🔒 {t('importer.prive')}
+            <Icone nom="prive" taille={14} className="icone-texte" /> {t('importer.prive')}
           </p>
 
           {etatYT?.youtube && (
@@ -303,7 +306,7 @@ export default function Importer() {
                       <label className="case import-vinyle">
                         <input type="checkbox" checked={l.relier} onChange={() => changer(p.id, i, { relier: !l.relier })} />
                         <span>
-                          💿 {t(`importer.niveaux.${l.vinyle.niveau}`)} : {l.vinyle.disque.title} ({l.vinyle.piste.position}, {l.vinyle.piste.title})
+                          <Icone nom="disque" taille={14} className="icone-texte" /> {t(`importer.niveaux.${l.vinyle.niveau}`)} : {l.vinyle.disque.title} ({l.vinyle.piste.position}, {l.vinyle.piste.title})
                         </span>
                       </label>
                     )}
