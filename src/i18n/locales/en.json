@@ -706,5 +706,11 @@
       }
     },
     "publiques": "Public playlists right now"
+  },
+  "theme": {
+    "titre": "Theme",
+    "clair": "Light",
+    "sombre": "Dark",
+    "systeme": "Auto"
   }
 }

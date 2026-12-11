@@ -12,7 +12,8 @@
     "build": "vite build",
     "lint": "oxlint",
     "contrastes": "node scripts/contrastes.mjs",
-    "preview": "vite preview --host"
+    "preview": "vite preview --host",
+    "icones": "node scripts/icones.mjs"
   },
   "dependencies": {
     "@fontsource-variable/space-grotesk": "^5.3.1",

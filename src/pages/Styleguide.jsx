@@ -60,15 +60,21 @@ function lireJeton(nom) {
 const NOMS = [...COULEURS, ...MOUVEMENT, ...COUCHES].map(([nom]) => nom)
 const lireTout = () => Object.fromEntries(NOMS.map((nom) => [nom, lireJeton(nom)]))
 
-// Relit les jetons quand l'appareil change de thème ou de réglage
-// d'animations, pour que la page reste juste sans recharger.
+// Relit les jetons quand le thème change (attribut data-theme de
+// <html>) ou quand l'appareil change de réglage d'animations, pour que
+// la page reste juste sans recharger.
 function useJetons() {
   const [valeurs, setValeurs] = useState(lireTout)
   useEffect(() => {
-    const requetes = ['(prefers-color-scheme: dark)', '(prefers-reduced-motion: reduce)'].map((q) => window.matchMedia(q))
     const relire = () => setValeurs(lireTout())
-    requetes.forEach((r) => r.addEventListener('change', relire))
-    return () => requetes.forEach((r) => r.removeEventListener('change', relire))
+    const animations = window.matchMedia('(prefers-reduced-motion: reduce)')
+    animations.addEventListener('change', relire)
+    const observateur = new MutationObserver(relire)
+    observateur.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
+    return () => {
+      animations.removeEventListener('change', relire)
+      observateur.disconnect()
+    }
   }, [])
   return valeurs
 }
