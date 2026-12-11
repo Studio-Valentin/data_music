@@ -10,7 +10,10 @@ import { BrowserRouter } from 'react-router-dom'
 // pour que les textes soient prêts dès le premier affichage.
 import './i18n'
 
-// Styles globaux, puis mise en page, puis composants
+// Polices et jetons du design system d'abord (tout le reste s'en sert),
+// puis styles globaux, mise en page, composants.
+import './styles/polices.css'
+import './styles/tokens.css'
 import './styles/index.css'
 import './styles/layout.css'
 import './styles/composants.css'

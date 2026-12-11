@@ -1,0 +1,110 @@
+/* =============================================================
+   styleguide.css — Mise en page de la page /styleguide (outil de
+   développement, jamais livré en production). N'utilise que les
+   jetons : c'est aussi un test que les jetons suffisent.
+   ============================================================= */
+
+.guide {
+  width: 100%;
+  max-width: var(--largeur-contenu);
+  margin: 0 auto;
+  padding: var(--esp-8) var(--marge-page) var(--esp-16);
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-12);
+}
+
+.guide__entete h1 { font-size: var(--taille-affichage); letter-spacing: -0.02em; }
+.guide__intro { color: var(--texte-doux); max-width: 60ch; margin: 0; }
+.guide code { font-family: var(--police-chiffres); font-size: var(--taille-petit); }
+
+.guide__section { display: flex; flex-direction: column; gap: var(--esp-4); }
+.guide__section h2 { margin: 0; }
+
+/* Deux sections côte à côte sur grand écran, l'une sous l'autre sinon */
+.guide__deux { display: grid; gap: var(--esp-12); }
+@media (min-width: 1024px) {
+  .guide__deux { grid-template-columns: 1fr 1fr; }
+}
+
+/* ---------- Couleurs ---------- */
+.guide__couleurs {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; gap: var(--esp-4);
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+}
+.guide__couleur {
+  display: flex; flex-direction: column; gap: var(--esp-1);
+  padding: var(--esp-3);
+  background: var(--surface);
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon-carte);
+}
+.guide__nuance {
+  height: 64px; margin-bottom: var(--esp-2);
+  border-radius: var(--rayon-option);
+  border: 1px solid var(--trait);
+}
+.guide__role, .guide__legende { color: var(--texte-doux); font-size: var(--taille-petit); }
+.guide__valeur { font-size: var(--taille-etiquette); color: var(--texte-doux); }
+
+/* ---------- Typographie ---------- */
+.guide__typos { display: flex; flex-direction: column; gap: var(--esp-4); }
+.guide__typo { display: grid; gap: var(--esp-1) var(--esp-6); align-items: baseline; }
+@media (min-width: 768px) {
+  .guide__typo { grid-template-columns: 260px 1fr; }
+}
+.guide__typo--affichage { font: 500 var(--taille-affichage) / 1.1 var(--police-titre); letter-spacing: -0.02em; }
+.guide__typo--titre-1 { font: 500 var(--taille-titre-1) / 1.15 var(--police-titre); letter-spacing: -0.015em; }
+.guide__typo--titre-2 { font: 500 var(--taille-titre-2) / 1.2 var(--police-titre); letter-spacing: -0.01em; }
+.guide__typo--texte { font-size: var(--taille-texte); }
+.guide__typo--fort { font-size: var(--taille-texte); font-weight: 700; }
+.guide__typo--petit { font-size: var(--taille-petit); }
+.guide__typo--chiffres { font-size: var(--taille-petit); }
+
+/* ---------- Mesures (espaces, rayons, élévations, cibles) ---------- */
+.guide__rangee { display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-6); }
+.guide__rangee--bas { align-items: flex-end; }
+.guide__mesure { display: inline-flex; flex-direction: column; align-items: center; gap: var(--esp-2); }
+.guide__carre { display: block; background: var(--texte); border-radius: 2px; }
+.guide__forme {
+  display: block; width: 64px; height: 44px;
+  background: var(--surface);
+  border: 1px solid var(--texte);
+}
+.guide__forme--large { width: 96px; height: 52px; border-color: var(--trait); border-radius: 12px; }
+.guide__cible {
+  display: block; width: var(--cible); height: var(--cible);
+  border: 1px dashed var(--accent); border-radius: var(--rayon-plein);
+}
+.guide__cible--tactile { width: var(--cible-tactile); height: var(--cible-tactile); }
+
+.guide__liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--esp-2); }
+
+/* ---------- Démo de mouvement ---------- */
+.guide__piste {
+  position: relative; overflow: hidden;
+  width: 100%; height: 56px; padding: 0 var(--esp-4);
+  display: flex; align-items: center; justify-content: flex-end;
+  border: 1px solid var(--trait-champ); border-radius: var(--rayon-plein);
+  background: var(--surface); cursor: pointer;
+  font-weight: 700;
+}
+.guide__disque {
+  position: absolute; left: 8px; top: 8px;
+  width: 40px; height: 40px; border-radius: 50%;
+  background: radial-gradient(circle, var(--accent) 0 22%, var(--vinyle) 23%);
+  transition: transform var(--duree-lente) var(--courbe);
+}
+.guide__piste:hover .guide__disque,
+.guide__piste:focus-visible .guide__disque { transform: translateX(160px) rotate(270deg); }
+
+/* ---------- Bouton témoin (le vrai composant arrive avec la PR suivante) ---------- */
+.guide__bouton {
+  height: 40px; padding: 0 18px;
+  border: 0; border-radius: var(--rayon-plein);
+  background: var(--texte); color: var(--sur-texte);
+  font-weight: 700; cursor: pointer;
+  transition: background var(--duree-rapide) var(--courbe);
+}
+.guide__bouton:hover { background: var(--survol-fonce); }

@@ -1,0 +1,28 @@
+/* =============================================================
+   polices.css — Les 3 polices du site, hébergées par Moodio.
+
+   Pourquoi pas Google Fonts en direct ? Chaque visite enverrait
+   l'adresse IP du visiteur à Google (problème RGPD). Les paquets
+   @fontsource contiennent les fichiers .woff2 : Vite les copie dans
+   le site au moment du build, ils sont donc servis par notre serveur.
+
+   Chaque fichier découpe la police par alphabet (latin, latin
+   étendu…) avec `unicode-range` : le navigateur ne télécharge que
+   les morceaux dont la page a besoin (le latin, en pratique).
+   `font-display: swap` (réglage par défaut des paquets) affiche le
+   texte tout de suite avec une police système, puis bascule.
+
+   Licences : SIL Open Font License, libres pour un site web.
+   ============================================================= */
+
+/* Titres : Space Grotesk, en version "variable" (un seul fichier
+   pour toutes les graisses de 300 à 700). */
+@import '@fontsource-variable/space-grotesk/wght.css';
+
+/* Texte : Lato, normal (400) et gras (700). */
+@import '@fontsource/lato/400.css';
+@import '@fontsource/lato/700.css';
+
+/* Chiffres et étiquettes : DM Mono (BPM, durées, « 8A »). */
+@import '@fontsource/dm-mono/400.css';
+@import '@fontsource/dm-mono/500.css';

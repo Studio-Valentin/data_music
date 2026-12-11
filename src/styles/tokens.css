@@ -1,0 +1,142 @@
+/* =============================================================
+   tokens.css — Les "jetons" du design system Moodio (kit B3).
+
+   Un jeton est une valeur nommée par son RÔLE, pas par son aspect :
+   on écrit var(--texte-doux) plutôt que #626260. Pour changer le
+   style du site, on change le jeton ici, une seule fois.
+
+   Référence visuelle : artifact « Moodio - pistes de logo »,
+   pages « Kit Moodio » (K1 à K10) et « Maquettes ».
+
+   Règles du kit à garder en tête :
+   - noir et blanc d'abord ; la couleur SIGNALE (focus, morceau en
+     cours, alerte) et ne décore jamais ;
+   - la seule palette décorative est la roue Camelot (pastilles
+     « 8A »), toujours accompagnée de son texte ;
+   - tout petit texte respecte un contraste d'au moins 4,5:1
+     (vérifié par `npm run contrastes`).
+   ============================================================= */
+
+:root {
+  /* ---------- Couleurs : thème clair (par défaut) ---------- */
+  --fond: #fafaf9;            /* fond de page */
+  --surface: #ffffff;         /* cartes, champs, menus */
+  --surface-2: #f2f2f1;       /* survol, élément sélectionné, squelette */
+  --trait: #e3e3e1;           /* séparateurs, bordures de carte (décoratif) */
+  --trait-champ: #8a8a87;     /* bordure d'un champ ou d'un bouton secondaire (3:1 minimum) */
+  --texte: #111111;           /* texte principal, bouton principal */
+  --texte-doux: #626260;      /* texte secondaire (5,9:1 sur le fond) */
+  --sur-texte: #ffffff;       /* texte posé sur un fond --texte (bouton principal) */
+  --survol-fonce: #33332f;    /* bouton principal survolé */
+  --accent: #d84d35;          /* SIGNAL : focus, en cours, progression (4,0:1 → pas pour un petit texte) */
+  --accent-texte: #b8402b;    /* accent quand il colore un texte (5,3:1) */
+  --danger: #b23a26;          /* erreur, suppression */
+  --succes: #1f7a4d;          /* confirmation */
+  --vinyle: #111111;          /* le disque noir qui sort des pochettes */
+
+  /* ---------- Typographie ----------
+     Trois familles, hébergées par le site (voir polices.css). */
+  --police-titre: 'Space Grotesk Variable', 'Space Grotesk', system-ui, sans-serif;
+  --police-texte: 'Lato', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --police-chiffres: 'DM Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  /* Échelle (px convertis en rem : 1rem = 16px) */
+  --taille-affichage: 2.5rem;   /* 40 · grand titre d'accueil */
+  --taille-titre-1: 1.75rem;    /* 28 · titre de page (24 sur mobile) */
+  --taille-titre-2: 1.25rem;    /* 20 · titre de section */
+  --taille-texte: 0.9375rem;    /* 15 · texte courant */
+  --taille-petit: 0.8125rem;    /* 13 · légendes, métadonnées, chiffres */
+  --taille-etiquette: 0.75rem;  /* 12 · étiquettes en capitales (DM Mono) */
+  --interligne: 1.45;
+
+  /* ---------- Espacement : base 4 ---------- */
+  --esp-1: 4px;
+  --esp-2: 8px;
+  --esp-3: 12px;
+  --esp-4: 16px;
+  --esp-6: 24px;
+  --esp-8: 32px;
+  --esp-12: 48px;
+  --esp-16: 64px;
+
+  /* ---------- Rayons ---------- */
+  --rayon-pastille: 4px;   /* pastille Camelot, petit badge */
+  --rayon-option: 8px;     /* option de menu, vignette */
+  --rayon-champ: 10px;     /* champ de saisie */
+  --rayon-carte: 16px;     /* carte, panneau, lecteur */
+  --rayon-plein: 999px;    /* bouton, tag, avatar */
+
+  /* ---------- Élévation : 4 niveaux ---------- */
+  --elevation-0: none;                              /* à plat */
+  --elevation-1: 0 2px 8px rgb(0 0 0 / 0.08);       /* survol */
+  --elevation-2: 0 8px 24px rgb(0 0 0 / 0.12);      /* menu, lecteur */
+  --elevation-3: 0 20px 48px rgb(0 0 0 / 0.2);      /* fenêtre */
+
+  /* ---------- Mouvement ----------
+     Mis à 0 plus bas si l'appareil demande moins d'animations. */
+  --duree-rapide: 120ms;   /* survol, pression */
+  --duree: 200ms;          /* menus, toasts, interrupteurs */
+  --duree-lente: 320ms;    /* feuilles, lecteur, apparition des cartes */
+  --courbe: cubic-bezier(0.2, 0.8, 0.2, 1);   /* sortie douce, partout */
+
+  /* ---------- Couches (z-index) ---------- */
+  --couche-contenu: 0;
+  --couche-collant: 10;    /* en-tête, barre d'onglets */
+  --couche-lecteur: 40;
+  --couche-menu: 50;       /* suggestions, « Ajouter à » */
+  --couche-fenetre: 60;    /* confirmation, feuille de filtres */
+  --couche-toast: 70;
+
+  /* ---------- Mise en page et cibles ----------
+     Points de rupture (pas de variables dans @media en CSS : on les
+     écrit en dur, avec ces valeurs) : mobile < 768 · tablette 768–1023
+     · bureau 1024–1279 · large ≥ 1280. */
+  --largeur-contenu: 1200px;
+  --marge-page: var(--esp-4);      /* 16 sur mobile, élargie plus bas */
+  --cible-tactile: 44px;           /* zone de clic minimale au doigt */
+  --cible: 32px;                   /* zone de clic minimale à la souris */
+  --focus: 2px solid var(--accent);   /* anneau de focus clavier */
+
+  color-scheme: light;
+}
+
+/* Thème sombre automatique, selon le réglage de l'appareil.
+   (Un bouton clair / sombre / système viendra plus tard.) */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fond: #0e0e0e;
+    --surface: #161616;
+    --surface-2: #222222;
+    --trait: #2a2a2a;
+    --trait-champ: #77776f;
+    --texte: #f5f5f4;
+    --texte-doux: #a3a3a0;
+    --sur-texte: #0e0e0e;
+    --survol-fonce: #d6d6d3;
+    --accent: #f0654c;
+    --accent-texte: #f0654c;
+    --danger: #ff8a75;
+    --succes: #5cc592;
+    --vinyle: #000000;
+    --elevation-1: 0 2px 8px rgb(0 0 0 / 0.4);
+    --elevation-2: 0 8px 24px rgb(0 0 0 / 0.5);
+    --elevation-3: 0 20px 48px rgb(0 0 0 / 0.6);
+    color-scheme: dark;
+  }
+}
+
+@media (min-width: 768px) {
+  :root { --marge-page: var(--esp-6); }
+}
+@media (min-width: 1024px) {
+  :root { --marge-page: var(--esp-8); }
+}
+
+/* « Réduire les animations » : toutes les durées tombent à zéro. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duree-rapide: 0ms;
+    --duree: 0ms;
+    --duree-lente: 0ms;
+  }
+}

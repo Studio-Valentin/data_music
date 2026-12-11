@@ -1,57 +1,50 @@
 /* =============================================================
-   index.css — Base du site : variables et styles globaux.
-   Les "variables CSS" (--nom) centralisent les couleurs, espacements…
-   Modifier une variable ici la change partout sur le site.
+   index.css — Base du site : styles globaux.
 
    Organisation des styles :
-     index.css      → variables + base (ce fichier)
+     polices.css    → les 3 polices, hébergées par le site
+     tokens.css     → les jetons du design system (couleurs, tailles…)
+     index.css      → base globale (ce fichier)
      layout.css     → grandes zones : en-tête, pages, grilles
      composants.css → éléments réutilisables : boutons, cartes, filtres…
    ============================================================= */
 
+/* ---------- Anciennes variables (transition) ----------
+   Les composants actuels utilisent encore ces noms. Ils pointent
+   maintenant vers les jetons du kit, ce qui donne au site entier les
+   couleurs et la typo de B3. Chaque composant restylé passera aux
+   nouveaux noms ; ce bloc disparaîtra quand plus personne ne s'en sert.
+
+   Dans B3, l'ancien "accent violet" se partage en deux :
+   - bouton principal et état actif → noir (--texte) ;
+   - signal (focus, en cours, progression) → orange (--accent),
+     appliqué directement dans les règles concernées. */
 :root {
-  /* Couleurs */
-  --color-bg: #ffffff;
-  --color-surface: #f6f5f9;      /* fond des blocs et cartes */
-  --color-text: #1a1a1a;
-  --color-muted: #6b6b6b;
-  --color-accent: #5b3cc4;
-  --color-accent-text: #ffffff;  /* texte posé sur la couleur d'accent */
-  --color-border: #e2e2e2;
-  --color-danger: #c0392b;
-  --color-success: #1e8449;
-  --color-star: #f0a500;
-  --color-vinyl: #111111;
+  --color-bg: var(--fond);
+  --color-surface: var(--surface-2);
+  --color-text: var(--texte);
+  --color-muted: var(--texte-doux);
+  --color-accent: var(--texte);
+  --color-accent-text: var(--sur-texte);
+  --color-border: var(--trait);
+  --color-danger: var(--danger);
+  --color-success: var(--succes);
+  --color-star: var(--texte);          /* étoiles noires : l'or était illisible (2,1:1) */
+  --color-vinyl: var(--vinyle);
 
-  /* Typographie */
-  --font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-family: var(--police-texte);
 
-  /* Espacements */
-  --space-xs: 4px;
-  --space-s: 8px;
-  --space-m: 16px;
-  --space-l: 32px;
-  --space-xl: 48px;
+  --space-xs: var(--esp-1);
+  --space-s: var(--esp-2);
+  --space-m: var(--esp-4);
+  --space-l: var(--esp-8);
+  --space-xl: var(--esp-12);
+  /* Ces deux noms étaient utilisés sans être définis : on les rattache. */
+  --space-md: var(--space-m);
+  --space-lg: var(--space-l);
 
-  --radius: 8px;
-  --shadow: 0 2px 12px rgb(0 0 0 / 0.08);
-}
-
-/* Mode sombre automatique, selon le réglage de l'appareil */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-bg: #121212;
-    --color-surface: #1d1c22;
-    --color-text: #f2f2f2;
-    --color-muted: #a0a0a0;
-    --color-accent: #9d85ff;
-    --color-accent-text: #121212;
-    --color-border: #2c2c2c;
-    --color-danger: #ff6b5b;
-    --color-success: #4cd17f;
-    --color-vinyl: #000000;
-    --shadow: 0 2px 12px rgb(0 0 0 / 0.4);
-  }
+  --radius: var(--rayon-option);
+  --shadow: var(--elevation-1);
 }
 
 /* box-sizing: border-box → le padding est inclus dans la largeur des éléments */
@@ -59,23 +52,56 @@
 
 body {
   margin: 0;
-  font-family: var(--font-family);
-  background: var(--color-bg);
-  color: var(--color-text);
-  line-height: 1.5;
+  font-family: var(--police-texte);
+  font-size: var(--taille-texte);
+  line-height: var(--interligne);
+  background: var(--fond);
+  color: var(--texte);
+  /* Lissage des polices sur Mac : texte clair sur fond sombre plus net */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 /* Le contenu principal pousse le pied de page en bas de l'écran */
 #root { min-height: 100vh; display: flex; flex-direction: column; }
 
-h1, h2, h3 { line-height: 1.2; margin: 0 0 var(--space-s); }
-h1 { font-size: clamp(1.6rem, 4vw, 2.4rem); }
-h2 { font-size: 1.25rem; }
+/* Titres en Space Grotesk, légèrement resserrés */
+h1, h2, h3 {
+  font-family: var(--police-titre);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  margin: 0 0 var(--esp-2);
+}
+h1 { font-size: clamp(1.5rem, 1.1rem + 1.6vw, var(--taille-titre-1)); }
+h2 { font-size: var(--taille-titre-2); }
+h3 { font-size: 1rem; }
 
-a { color: var(--color-accent); }
+/* Les liens prennent la couleur du texte et restent soulignés :
+   on les reconnaît sans dépendre de la couleur. */
+a { color: inherit; text-underline-offset: 0.15em; }
+
+/* Boutons et champs : même police que le texte (sinon le navigateur
+   met la sienne). */
+button, input, select, textarea { font: inherit; color: inherit; }
+
+/* Chiffres (BPM, durées) : chasse fixe, ils restent alignés en colonne */
+.chiffres { font-family: var(--police-chiffres); font-variant-numeric: tabular-nums; }
+
+/* Étiquette en capitales : « PLAYLIST · PUBLIQUE » */
+.etiquette {
+  font-family: var(--police-chiffres);
+  font-size: var(--taille-etiquette);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--texte-doux);
+}
 
 /* Contour visible au clavier (accessibilité), discret à la souris */
-:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+:focus-visible { outline: var(--focus); outline-offset: 2px; }
+
+/* Texte sélectionné à la souris */
+::selection { background: color-mix(in srgb, var(--accent) 25%, transparent); }
 
 /* Cache un élément à l'écran mais le laisse lisible par les lecteurs d'écran */
 .visuellement-cache {
@@ -84,4 +110,16 @@ a { color: var(--color-accent); }
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
+}
+
+/* « Réduire les animations » : on coupe aussi les animations et
+   transitions écrites sans jeton (filet de sécurité). Les animations
+   GSAP vérifient ce réglage de leur côté. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

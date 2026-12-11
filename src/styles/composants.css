@@ -73,7 +73,7 @@
 }
 .recherche:hover,
 .recherche:focus-within { border-color: var(--color-accent); }
-.recherche:focus-within { outline: 2px solid var(--color-accent); outline-offset: 1px; }
+.recherche:focus-within { outline: var(--focus); outline-offset: 1px; }
 .recherche__champ {
   flex: 1;
   min-width: 0;
@@ -167,7 +167,7 @@
   inset: 3%;
   border-radius: 50%;
   background:
-    radial-gradient(circle, var(--color-accent) 0 15%, var(--color-vinyl) 16% 17%, transparent 18%),
+    radial-gradient(circle, var(--accent) 0 15%, var(--color-vinyl) 16% 17%, transparent 18%),
     repeating-radial-gradient(circle, #1b1b1b 0 2px, #0d0d0d 2px 4px);
 }
 
@@ -194,7 +194,7 @@
   opacity: 0; transform: scale(0.85);
   transition: opacity 0.2s, transform 0.2s;
 }
-.bouton-ecoute--joue { box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-accent) 45%, transparent), 0 6px 20px rgb(0 0 0 / 0.35); }
+.bouton-ecoute--joue { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 45%, transparent), 0 6px 20px rgb(0 0 0 / 0.35); }
 .bouton-ecoute .egaliseur { height: 10px; }
 .bouton-ecoute .egaliseur__barre { background: currentColor; }
 .bouton-ecoute__attente { width: 26px; height: 26px; border-radius: 50%; border: 3px solid color-mix(in srgb, currentColor 30%, transparent); border-top-color: currentColor; animation: lecteur-tourne 0.8s linear infinite; }
@@ -281,7 +281,7 @@
 .etoiles__etoile span.pleine { color: var(--color-star); }
 .etoiles__etoile span { display: inline-block; } /* nécessaire pour l'animation d'échelle */
 /* Contour visible quand l'étoile est atteinte au clavier */
-.etoiles__etoile:has(input:focus-visible) { outline: 2px solid var(--color-accent); border-radius: 4px; }
+.etoiles__etoile:has(input:focus-visible) { outline: var(--focus); border-radius: 4px; }
 
 /* ---------- Blocs de la fiche disque ---------- */
 .bloc { margin-bottom: var(--space-l); }
@@ -298,7 +298,7 @@
   border-radius: 4px;
 }
 .tracklist__ligne:hover { background: var(--color-surface); }
-.tracklist__ligne--active .tracklist__titre { color: var(--color-accent); font-weight: 600; }
+.tracklist__ligne--active .tracklist__titre { color: var(--accent-texte); font-weight: 600; }
 /* Glisser-déposer d'une playlist (voir useGlisserDeposer.js) */
 .tracklist__ligne--mobile { cursor: grab; }               /* à la souris : toute la ligne se saisit */
 .tracklist__ligne--saisie {
@@ -367,7 +367,7 @@ body.glissement-en-cours { user-select: none; -webkit-user-select: none; cursor:
   width: 40px; height: 40px;
   border-radius: 50%;
   background:
-    radial-gradient(circle, var(--color-accent) 0 18%, transparent 19%),
+    radial-gradient(circle, var(--accent) 0 18%, transparent 19%),
     conic-gradient(#333 0 25%, #111 0 50%, #333 0 75%, #111 0); /* reflets pour voir la rotation */
 }
 
@@ -397,7 +397,7 @@ body.glissement-en-cours { user-select: none; -webkit-user-select: none; cursor:
   border-radius: var(--radius);
   background: var(--color-bg);
 }
-.champ-username:focus-within { outline: 2px solid var(--color-accent); outline-offset: 1px; }
+.champ-username:focus-within { outline: var(--focus); outline-offset: 1px; }
 .champ-username__arobase { padding-left: 10px; color: var(--color-muted); }
 .champ .champ-username input { border: none; outline: none; background: transparent; flex: 1; min-width: 0; padding-left: 4px; }
 .champ-username__etat { color: var(--color-muted); }
@@ -433,7 +433,7 @@ body.glissement-en-cours { user-select: none; -webkit-user-select: none; cursor:
 }
 .interrupteur[aria-checked='true'] .interrupteur__piste { background: var(--color-accent); }
 .interrupteur[aria-checked='true'] .interrupteur__bouton { transform: translateX(20px); }
-.interrupteur:focus-visible .interrupteur__piste { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.interrupteur:focus-visible .interrupteur__piste { outline: var(--focus); outline-offset: 2px; }
 .interrupteur:disabled { opacity: 0.6; cursor: wait; }
 @media (prefers-reduced-motion: reduce) {
   .interrupteur__piste, .interrupteur__bouton { transition: none; }
@@ -441,12 +441,12 @@ body.glissement-en-cours { user-select: none; -webkit-user-select: none; cursor:
 
 .badge--accent { background: var(--color-accent); color: var(--color-accent-text); }
 /* Bouton "fichier" : contour visible quand le champ caché reçoit le focus clavier */
-label.btn:has(input:focus-visible) { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+label.btn:has(input:focus-visible) { outline: var(--focus); outline-offset: 2px; }
 .btn--attente { opacity: 0.6; pointer-events: none; }
 
 /* ---------- Égaliseur (morceau en cours) ---------- */
 .egaliseur { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; }
-.egaliseur__barre { width: 3px; height: 100%; background: var(--color-accent); transform-origin: bottom; transform: scaleY(0.4); }
+.egaliseur__barre { width: 3px; height: 100%; background: var(--accent); transform-origin: bottom; transform: scaleY(0.4); }
 .egaliseur--actif .egaliseur__barre { transform: scaleY(0.8); }
 
 /* ---------- Menu « + Ajouter à une playlist » ---------- */
@@ -593,16 +593,16 @@ label.btn:has(input:focus-visible) { outline: 2px solid var(--color-accent); out
 .lecteur__progression input:disabled { cursor: default; opacity: 0.5; }
 .lecteur__progression input::-webkit-slider-runnable-track {
   height: 4px; border-radius: 2px;
-  background: linear-gradient(to right, var(--color-accent) var(--progres, 0%), var(--color-border) var(--progres, 0%));
+  background: linear-gradient(to right, var(--accent) var(--progres, 0%), var(--color-border) var(--progres, 0%));
 }
 .lecteur__progression input::-moz-range-track { height: 4px; border-radius: 2px; background: var(--color-border); }
-.lecteur__progression input::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--color-accent); }
+.lecteur__progression input::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--accent); }
 .lecteur__progression input::-webkit-slider-thumb {
   -webkit-appearance: none; width: 12px; height: 12px; margin-top: -4px;
-  border: none; border-radius: 50%; background: var(--color-accent);
+  border: none; border-radius: 50%; background: var(--accent);
   transform: scale(0); transition: transform 0.15s;
 }
-.lecteur__progression input::-moz-range-thumb { width: 12px; height: 12px; border: none; border-radius: 50%; background: var(--color-accent); transform: scale(0); transition: transform 0.15s; }
+.lecteur__progression input::-moz-range-thumb { width: 12px; height: 12px; border: none; border-radius: 50%; background: var(--accent); transform: scale(0); transition: transform 0.15s; }
 .lecteur__progression input:hover::-webkit-slider-thumb, .lecteur__progression input:focus-visible::-webkit-slider-thumb { transform: scale(1); }
 .lecteur__progression input:hover::-moz-range-thumb, .lecteur__progression input:focus-visible::-moz-range-thumb { transform: scale(1); }
 @media (hover: none) {
@@ -644,7 +644,7 @@ label.btn:has(input:focus-visible) { outline: 2px solid var(--color-accent); out
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .lecteur__file-choix:hover { color: var(--color-accent); }
-.lecteur__file-ligne--active .lecteur__file-choix { color: var(--color-accent); font-weight: 600; }
+.lecteur__file-ligne--active .lecteur__file-choix { color: var(--accent-texte); font-weight: 600; }
 .lecteur__file-num { color: var(--color-muted); min-width: 1.5em; font-variant-numeric: tabular-nums; }
 
 .lecteur__proposer { grid-area: proposer; display: grid; gap: var(--space-xs); padding: var(--space-s) var(--space-m) 0; }
@@ -817,7 +817,7 @@ label.btn:has(input:focus-visible) { outline: 2px solid var(--color-accent); out
 .analyse { margin-block: var(--space-md, 1rem) var(--space-lg, 1.5rem); display: grid; gap: var(--space-xs); }
 .analyse__depart { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-md, 1rem); }
 .analyse__depart .note-bas { flex: 1; min-width: 14rem; margin: 0; }
-.analyse__progression progress { width: 100%; max-width: 28rem; accent-color: var(--color-accent); }
+.analyse__progression progress { width: 100%; max-width: 28rem; accent-color: var(--accent); }
 .analyse__resultats { border: 1px solid var(--color-border); border-radius: var(--radius); padding: var(--space-md, 1rem); display: grid; gap: var(--space-xs); }
 .analyse__resultats h2 { margin: 0; font-size: 1.1rem; }
 .analyse__liste { max-height: 28rem; overflow-y: auto; }
