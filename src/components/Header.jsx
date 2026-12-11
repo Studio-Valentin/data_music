@@ -1,10 +1,10 @@
 // =============================================================
 // Header.jsx — En-tête du site : logo, recherche, navigation,
-// accès au compte et choix de la langue.
+// accès au compte. (La langue est détectée : voir i18n/index.js.)
 //
 // Deux présentations, choisies par le CSS selon la largeur :
 //  - bureau (≥ 768 px) : logo, champ de recherche, liens Accueil /
-//    Collection / Wantlist / Playlists, FR/EN, avatar ;
+//    Collection / Wantlist / Playlists, avatar ;
 //  - mobile : logo, loupe (déplie la recherche sous l'en-tête), avatar.
 //    Les liens passent dans la barre d'onglets du bas (BarreOnglets).
 //
@@ -17,7 +17,6 @@ import { Link, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../context/AuthContext'
 import BarreRecherche from './BarreRecherche.jsx'
-import LanguageSwitcher from './LanguageSwitcher.jsx'
 import Avatar from './Avatar.jsx'
 import Icone from './Icone.jsx'
 import Logo from './Logo.jsx'
@@ -104,10 +103,6 @@ export default function Header() {
               ))}
             </nav>
           )}
-
-          <div className="entete__langue">
-            <LanguageSwitcher />
-          </div>
 
           {/* Mobile : la loupe déplie le champ de recherche sous l'en-tête */}
           {pathname !== '/' && (

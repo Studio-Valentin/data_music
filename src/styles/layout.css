@@ -26,7 +26,7 @@
 #contenu:focus { outline: none; }
 
 /* ---------- En-tête ----------
-   Bureau (≥ 768 px) : logo · recherche · liens · langue · avatar, sur une
+   Bureau (≥ 768 px) : logo · recherche · liens · avatar, sur une
    ligne de 64 px. Mobile : logo · loupe · avatar sur 56 px, la recherche se
    déplie dessous, et les liens passent dans la barre d'onglets du bas. */
 .entete {
@@ -73,11 +73,6 @@
 .entete__visiteur { display: flex; align-items: center; gap: var(--esp-2); flex: none; }
 /* .entete devant : l'emporte sur `.btn { display: inline-flex }` (composants.css, chargé après) */
 .entete .entete__loupe { display: none; }
-
-/* Entre 768 et 1023 px, la place manque : la langue passe dans le pied de page */
-@media (max-width: 1023px) {
-  .entete__langue { display: none; }
-}
 
 @media (max-width: 767px) {
   .entete__interieur {
@@ -223,8 +218,6 @@
 .pied p { margin: 0; }
 .pied .note-bas { font-size: inherit; }
 .pied__liens { display: flex; flex-wrap: wrap; gap: var(--esp-4); }
-.pied__langue { display: none; }
-@media (max-width: 1023px) { .pied__langue { display: block; } }
 
 /* ---------- Mon profil ---------- */
 .profil__identite { display: flex; align-items: center; gap: var(--space-l); flex-wrap: wrap; margin-bottom: var(--space-xl); }

@@ -75,22 +75,6 @@
   font-weight: 700;
 }
 
-/* ---------- Sélecteur de langue ---------- */
-.lang-switcher { display: flex; gap: 2px; }
-.lang-switcher__btn {
-  min-height: 32px;
-  padding: 0 10px;
-  border: 1px solid transparent;
-  border-radius: var(--rayon-plein);
-  background: transparent;
-  color: var(--texte-doux);
-  font-family: var(--police-chiffres);
-  font-size: var(--taille-petit);
-  cursor: pointer;
-}
-.lang-switcher__btn:hover { color: var(--texte); background: var(--surface-2); }
-.lang-switcher__btn[aria-pressed='true'] { color: var(--texte); border-color: var(--texte); }
-
 /* ---------- Barre de recherche ---------- */
 /* Le cadre (bordure, fond, survol, focus) est porté par le conteneur :
    le champ et la loupe forment ainsi UN seul bloc, sans décalage. */
