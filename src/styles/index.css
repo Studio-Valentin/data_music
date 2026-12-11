@@ -30,7 +30,6 @@
   --color-danger: var(--danger);
   --color-success: var(--succes);
   --color-star: var(--texte);          /* étoiles noires : l'or était illisible (2,1:1) */
-  --color-vinyl: var(--vinyle);
 
   --font-family: var(--police-texte);
 
@@ -62,8 +61,28 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Le contenu principal pousse le pied de page en bas de l'écran */
-#root { min-height: 100vh; display: flex; flex-direction: column; }
+/* La page ne déborde jamais de l'écran en largeur : un élément trop large
+   (menu ouvert près du bord, long mot…) est coupé au lieu de laisser la page
+   glisser de côté au doigt. Posé sur <html>, il s'applique à la fenêtre.
+   « clip » (Safari 16+) coupe sans créer de zone de défilement ; « hidden »
+   sert de repli aux navigateurs plus anciens. */
+html { overflow-x: hidden; overflow-x: clip; }
+
+/* Le contenu principal pousse le pied de page en bas de l'écran.
+   dvh = hauteur réellement visible sur mobile (barres de Safari déduites) ;
+   vh reste en repli. */
+#root { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; min-width: 0; }
+
+/* Médias : jamais plus larges que leur conteneur */
+img, video, iframe { max-width: 100%; }
+
+/* iPhone : Safari zoome toute la page quand on touche un champ dont le texte
+   fait moins de 16 px, et ne dézoome pas ensuite (la page paraît alors plus
+   grande que l'écran). Sur écran tactile, tous les champs passent à 16 px.
+   !important : la règle doit l'emporter sur celle de chaque composant. */
+@media (pointer: coarse) {
+  input:not([type='checkbox'], [type='radio'], [type='range']), select, textarea { font-size: max(16px, 1em) !important; }
+}
 
 /* Titres en Space Grotesk, légèrement resserrés */
 h1, h2, h3 {

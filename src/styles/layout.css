@@ -168,6 +168,10 @@
 @media (min-width: 760px) {
   .fiche__haut { grid-template-columns: 320px 1fr; }
 }
+/* Grande pochette : le bouton ▶ (plus grand que sur les cartes) est centré dessus */
+.fiche__pochette { position: relative; align-self: start; }   /* pas étirée à la hauteur des infos */
+.fiche__pochette-ecoute { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+.fiche__pochette-ecoute .bouton-ecoute { pointer-events: auto; width: 80px; height: 80px; }
 .fiche__artiste { font-size: 1.25rem; margin: 0 0 var(--space-s); }
 .fiche__artiste a + a::before { content: ', '; }
 .fiche__details {

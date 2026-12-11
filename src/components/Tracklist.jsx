@@ -2,8 +2,9 @@
 // Tracklist.jsx — Tableau des morceaux d'un disque (maquette E3).
 //
 // Colonnes : Face (A1, B2… : la face et l'ordre sur le vinyle),
-// Écoute (▶ / ⏸ et « + » pour ajouter à une playlist), Titre, et
-// Durée quand Discogs la connaît (sinon la colonne n'est pas affichée).
+// Écoute (▶ / ⏸), Titre, Durée quand Discogs la connaît (sinon la
+// colonne n'est pas affichée), et en bout de ligne le « + » pour ajouter
+// le morceau à une playlist, comme dans le tableau d'une playlist.
 //
 // Un vrai <table> : les lecteurs d'écran annoncent la colonne de chaque
 // cellule (« Durée, 5:31 ») et permettent de parcourir le tableau.
@@ -38,6 +39,9 @@ export default function Tracklist({ disque }) {
               <th scope="col" className="tableau__ecoute">{t('tableau.ecoute')}</th>
               <th scope="col">{t('tableau.titre')}</th>
               {avecDurees && <th scope="col" className="tableau__duree">{t('tableau.duree')}</th>}
+              <th scope="col" className="tableau__actions">
+                <span className="visuellement-cache">{t('tableau.actions')}</span>
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -48,17 +52,14 @@ export default function Tracklist({ disque }) {
                 <tr key={m.id} className={enCours ? 'tableau__ligne--active' : undefined} aria-current={enCours ? 'true' : undefined}>
                   <td className="tableau__face tableau__mono">{m.position}</td>
                   <td className="tableau__ecoute">
-                    <span className="tableau__boutons">
-                      <button
-                        type="button"
-                        className="btn btn--icone btn--tertiaire btn--petit"
-                        onClick={() => (enCours ? lecteur.basculer() : lecteur.lire(morceaux, i))}
-                        aria-label={joue ? t('lecteur.pauseTitre', { titre: m.titre }) : t('lecteur.ecouterTitre', { titre: m.titre })}
-                      >
-                        <Icone nom={joue ? 'pause' : 'lecture'} taille={18} />
-                      </button>
-                      <MenuPlaylist morceaux={[m]} titre={m.titre} />
-                    </span>
+                    <button
+                      type="button"
+                      className="btn btn--icone btn--tertiaire btn--petit"
+                      onClick={() => (enCours ? lecteur.basculer() : lecteur.lire(morceaux, i))}
+                      aria-label={joue ? t('lecteur.pauseTitre', { titre: m.titre }) : t('lecteur.ecouterTitre', { titre: m.titre })}
+                    >
+                      <Icone nom={joue ? 'pause' : 'lecture'} taille={18} />
+                    </button>
                   </td>
                   <th scope="row" className="tableau__titre">
                     {enCours && <Egaliseur actif={joue} />}
@@ -67,6 +68,9 @@ export default function Tracklist({ disque }) {
                     {durees[i] && <span className="tableau__sous-titre tableau__mono tableau__mobile">{durees[i]}</span>}
                   </th>
                   {avecDurees && <td className="tableau__duree tableau__mono">{durees[i] || '—'}</td>}
+                  <td className="tableau__actions">
+                    <MenuPlaylist morceaux={[m]} titre={m.titre} />
+                  </td>
                 </tr>
               )
             })}

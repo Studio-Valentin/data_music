@@ -274,8 +274,15 @@ function Feuille({ ouverte, fermer, pied, children }) {
       className="feuille"
       aria-labelledby={idTitre}
       onClose={fermer} // Échap, ou fermeture par le code
-      // Un clic sur le voile gris (hors de la feuille) la ferme aussi
-      onClick={(e) => e.target === dialogue.current && fermer()}
+      // Un toucher sur le voile gris (HORS du cadre de la feuille) la ferme aussi.
+      // On compare la position du doigt au cadre : un toucher dans la feuille
+      // mais entre deux éléments (près de la poignée) ne doit pas la fermer.
+      onClick={(e) => {
+        if (e.target !== dialogue.current) return
+        const cadre = dialogue.current.getBoundingClientRect()
+        const dedans = e.clientX >= cadre.left && e.clientX <= cadre.right && e.clientY >= cadre.top && e.clientY <= cadre.bottom
+        if (!dedans) fermer()
+      }}
     >
       <div className="feuille__poignee" aria-hidden="true" />
       <div className="feuille__entete">
