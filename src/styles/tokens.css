@@ -100,29 +100,30 @@
   color-scheme: light;
 }
 
-/* Thème sombre automatique, selon le réglage de l'appareil.
-   (Un bouton clair / sombre / système viendra plus tard.) */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --fond: #0e0e0e;
-    --surface: #161616;
-    --surface-2: #222222;
-    --trait: #2a2a2a;
-    --trait-champ: #77776f;
-    --texte: #f5f5f4;
-    --texte-doux: #a3a3a0;
-    --sur-texte: #0e0e0e;
-    --survol-fonce: #d6d6d3;
-    --accent: #f0654c;
-    --accent-texte: #f0654c;
-    --danger: #ff8a75;
-    --succes: #5cc592;
-    --vinyle: #000000;
-    --elevation-1: 0 2px 8px rgb(0 0 0 / 0.4);
-    --elevation-2: 0 8px 24px rgb(0 0 0 / 0.5);
-    --elevation-3: 0 20px 48px rgb(0 0 0 / 0.6);
-    color-scheme: dark;
-  }
+/* Thème sombre. Il s'applique quand <html data-theme="sombre">.
+   Qui pose cet attribut ? Le petit script en tête de index.html, AVANT
+   l'affichage (sinon la page clignoterait en clair), puis le choix
+   Clair / Sombre / Auto du pied de page (src/utils/theme.js).
+   « Auto » suit le réglage de l'appareil (prefers-color-scheme). */
+:root[data-theme='sombre'] {
+  --fond: #0e0e0e;
+  --surface: #161616;
+  --surface-2: #222222;
+  --trait: #2a2a2a;
+  --trait-champ: #77776f;
+  --texte: #f5f5f4;
+  --texte-doux: #a3a3a0;
+  --sur-texte: #0e0e0e;
+  --survol-fonce: #d6d6d3;
+  --accent: #f0654c;
+  --accent-texte: #f0654c;
+  --danger: #ff8a75;
+  --succes: #5cc592;
+  --vinyle: #000000;
+  --elevation-1: 0 2px 8px rgb(0 0 0 / 0.4);
+  --elevation-2: 0 8px 24px rgb(0 0 0 / 0.5);
+  --elevation-3: 0 20px 48px rgb(0 0 0 / 0.6);
+  color-scheme: dark;
 }
 
 @media (min-width: 768px) {

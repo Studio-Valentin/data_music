@@ -22,11 +22,11 @@ function couleurs(bloc) {
   return jetons
 }
 
-// Thème clair : le premier bloc :root. Thème sombre : le bloc :root
-// placé dans @media (prefers-color-scheme: dark), qui REMPLACE
-// certaines valeurs du clair (d'où la fusion avec ...clair).
+// Thème clair : le premier bloc :root. Thème sombre : le bloc
+// :root[data-theme='sombre'], qui REMPLACE certaines valeurs du
+// clair (d'où la fusion avec ...clair).
 const clair = couleurs(css.match(/:root\s*{([^}]*)}/)[1])
-const blocSombre = css.match(/prefers-color-scheme:\s*dark\)\s*{\s*:root\s*{([^}]*)}/)
+const blocSombre = css.match(/:root\[data-theme=['"]?sombre['"]?\]\s*{([^}]*)}/)
 const sombre = { ...clair, ...couleurs(blocSombre ? blocSombre[1] : '') }
 
 let echecs = 0

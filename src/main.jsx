@@ -24,6 +24,11 @@ import { PlaylistsProvider } from './context/PlaylistsContext.jsx'
 import { LecteurProvider } from './context/LecteurContext.jsx'
 import { ConfirmationProvider } from './context/ConfirmationContext.jsx'
 import App from './App.jsx'
+import { suivreAppareil } from './utils/theme'
+
+// Thème : index.html l'a déjà posé avant l'affichage ; ici on suit en
+// plus les bascules clair/sombre de l'appareil quand le choix est « Auto ».
+suivreAppareil()
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

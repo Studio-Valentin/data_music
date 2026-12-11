@@ -14,6 +14,7 @@ import { MODE_API } from '../services/mode'
 import { etatCatalogue } from '../services/catalogue'
 import useChargement from '../hooks/useChargement'
 import { Asterisque } from './Logo.jsx'
+import ChoixTheme from './ChoixTheme.jsx'
 
 export default function PiedDePage() {
   const { t } = useTranslation()
@@ -54,6 +55,7 @@ export default function PiedDePage() {
           {/* Page HTML simple, hors de React (lien déclaré à GetSongBPM) */}
           <a href="/credits.html">{t('pied.credits')}</a>
         </p>
+        <ChoixTheme />
       </div>
     </footer>
   )

@@ -955,6 +955,20 @@ label.btn:has(input:focus-visible) { outline: var(--focus); outline-offset: 2px;
 .segment__option:hover { color: var(--texte); }
 .segment__option[aria-current='page'] { background: var(--surface); color: var(--texte); box-shadow: var(--elevation-1); }
 @media (pointer: coarse) { .segment__option { min-height: 40px; } }
+/* Même contrôle avec des boutons radio cachés (choix du thème) :
+   l'option cochée ressort, et l'anneau de focus passe sur l'étiquette. */
+.segment__option:has(input:checked) { background: var(--surface); color: var(--texte); box-shadow: var(--elevation-1); }
+.segment__option:has(input:focus-visible) { outline: var(--focus); outline-offset: 2px; }
+.segment__option:has(input) { cursor: pointer; }
+.segment--compact { margin-bottom: 0; }
+.segment--compact .segment__option { min-height: 30px; padding: 0 var(--esp-3); }
+@media (pointer: coarse) { .segment--compact .segment__option { min-height: 36px; } }
+
+/* ---------- Choix du thème (pied de page) ---------- */
+.choix-theme { margin: 0; padding: 0; border: 0; min-width: 0; display: flex; align-items: center; }
+/* Une <legend> se place d'ordinaire sur la bordure du fieldset ;
+   « float » la remet dans le flux, à gauche des options. */
+.choix-theme__titre { float: left; padding: 0; margin-right: var(--esp-3); }
 
 /* ---------- Import d'une playlist YouTube ---------- */
 .import-youtube { margin-top: var(--space-xl, 2rem); display: grid; gap: var(--space-xs); }
