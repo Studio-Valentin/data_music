@@ -14,6 +14,7 @@ import useApparition from '../animations/useApparition'
 import { useAuth } from '../context/AuthContext'
 import { useListes } from '../context/ListesContext'
 import Pochette from '../components/Pochette'
+import BoutonEcoute from '../components/BoutonEcoute'
 import BoutonsListe from '../components/BoutonsListe'
 import NoteEtoiles from '../components/NoteEtoiles'
 import Tracklist from '../components/Tracklist'
@@ -52,8 +53,13 @@ export default function FicheDisque() {
   return (
     <article ref={conteneur} className="page fiche">
       <div className="fiche__haut">
-        <div data-anim>
+        {/* Comme sur les cartes : le bouton ▶ apparaît au survol de la pochette
+            (toujours visible sur écran tactile) et écoute tout le disque. */}
+        <div data-anim className="fiche__pochette">
           <Pochette disque={disque} taille="grande" />
+          <span className="fiche__pochette-ecoute">
+            <BoutonEcoute disque={disque} />
+          </span>
         </div>
 
         <div className="fiche__infos">

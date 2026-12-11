@@ -172,8 +172,7 @@
   width: 100%;
 }
 .pochette__face {
-  position: relative;         /* au-dessus du vinyle */
-  z-index: 1;
+  position: relative;         /* repère de l'image posée dessus */
   width: 100%; height: 100%;
   border-radius: 4px;
   display: flex;
@@ -185,15 +184,6 @@
 .pochette--grande .pochette__initiales { font-size: 5rem; }
 /* Vraie pochette (Discogs) : elle couvre toute la face, sans la marge intérieure */
 .pochette__image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; background: var(--color-surface); }
-/* Le vinyle : un disque noir avec des sillons (dégradé répété) et une étiquette */
-.pochette__vinyle {
-  position: absolute;
-  inset: 3%;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle, var(--accent) 0 15%, var(--color-vinyl) 16% 17%, transparent 18%),
-    repeating-radial-gradient(circle, #1b1b1b 0 2px, #0d0d0d 2px 4px);
-}
 
 /* ---------- Cartes de disque ---------- */
 .carte { position: relative; display: flex; flex-direction: column; gap: var(--space-s); }
@@ -223,7 +213,7 @@
 .bouton-ecoute .egaliseur__barre { background: currentColor; }
 .bouton-ecoute__attente { width: 26px; height: 26px; border-radius: 50%; border: 3px solid color-mix(in srgb, currentColor 30%, transparent); border-top-color: currentColor; animation: lecteur-tourne 0.8s linear infinite; }
 @media (prefers-reduced-motion: reduce) { .bouton-ecoute__attente { animation: none; } }
-.carte:hover .bouton-ecoute, .carte-playlist:hover .bouton-ecoute,
+.carte:hover .bouton-ecoute, .carte-playlist:hover .bouton-ecoute, .fiche__pochette:hover .bouton-ecoute,
 .bouton-ecoute:focus-visible, .bouton-ecoute--actif { opacity: 1; transform: none; }
 .bouton-ecoute:hover:not(:disabled) { transform: scale(1.08); }
 .bouton-ecoute:disabled { cursor: wait; }
@@ -987,7 +977,7 @@ label.btn:has(input:focus-visible) { outline: var(--focus); outline-offset: 2px;
 .tableau__boutons { display: inline-flex; align-items: center; gap: 2px; }
 .tableau__actions { text-align: right; white-space: nowrap; }
 .tableau__face { width: 64px; }
-.tableau__ecoute { width: 112px; }
+.tableau__ecoute { width: 64px; }
 .tableau__duree { width: 88px; }
 .tableau__mobile { display: none; }
 .tableau .menu-playlist__plus { width: 32px; height: 32px; }
@@ -999,7 +989,7 @@ label.btn:has(input:focus-visible) { outline: var(--focus); outline-offset: 2px;
   .tableau__table thead th { height: 32px; }
   .tableau__table tbody th, .tableau__table tbody td { height: 56px; }
   .tableau__face { width: 40px; }
-  .tableau__ecoute { width: 84px; }
+  .tableau__ecoute { width: 48px; }
   .tableau__ordi { display: none; }
   .tableau__mobile { display: block; }
   .tableau--disque .tableau__duree { display: none; }
@@ -1068,7 +1058,7 @@ label.btn:has(input:focus-visible) { outline: var(--focus); outline-offset: 2px;
   font: 500 var(--taille-etiquette) / 1 var(--police-chiffres);
 }
 .filtre__chevron { color: var(--texte-doux); }
-.filtre__bascule:hover .filtre__chevron { color: var(--texte); }
+@media (hover: hover) { .filtre__bascule:hover .filtre__chevron { color: var(--texte); } }
 .filtre__contenu { padding-bottom: var(--esp-4); display: grid; gap: var(--esp-2); }
 .filtre__contenu[hidden] { display: none; } /* sinon display: grid l'emporte sur l'attribut hidden */
 .filtre__liste { display: grid; gap: 2px; }
@@ -1094,7 +1084,7 @@ label.btn:has(input:focus-visible) { outline: var(--focus); outline-offset: 2px;
   border-radius: var(--rayon-option);
   font-size: var(--taille-texte); cursor: pointer;
 }
-.case:hover { background: var(--surface-2); }
+@media (hover: hover) { .case:hover { background: var(--surface-2); } }
 .case input {
   appearance: none; -webkit-appearance: none;
   flex: none; width: 18px; height: 18px; margin: 0;
@@ -1123,7 +1113,7 @@ label.btn:has(input:focus-visible) { outline: var(--focus); outline-offset: 2px;
   border: 2px solid transparent;
   cursor: pointer;
 }
-.pastille-cle--bouton:hover { border-color: var(--trait-champ); }
+@media (hover: hover) { .pastille-cle--bouton:hover { border-color: var(--trait-champ); } }
 .pastille-cle--bouton[aria-pressed='true'] { border-color: var(--texte); }
 @media (pointer: coarse) { .pastille-cle--bouton { height: 36px; padding: 0 10px; } }
 
@@ -1195,7 +1185,7 @@ label.btn:has(input:focus-visible) { outline: var(--focus); outline-offset: 2px;
   background: var(--texte); border: 1px solid var(--texte); border-radius: var(--rayon-plein);
   white-space: nowrap; cursor: pointer;
 }
-.puce:hover { background: var(--survol-fonce); }
+@media (hover: hover) { .puce:hover { background: var(--survol-fonce); } }
 @media (pointer: coarse) { .puce { min-height: 36px; } }
 
 /* Tri : une liste déroulante habillée en bouton secondaire */
@@ -1236,8 +1226,11 @@ label.btn:has(input:focus-visible) { outline: var(--focus); outline-offset: 2px;
 /* Feuille qui monte du bas (filtres sur mobile, tablette, playlist) */
 .feuille {
   position: fixed; inset: auto 0 0 0;
-  width: 100%; max-width: 560px; max-height: min(88dvh, 820px);
+  /* Hauteur FIXE sur mobile : la feuille ne change pas de taille quand on
+     ouvre ou ferme une section ; seul son corps défile. */
+  width: 100%; max-width: 560px; height: min(90vh, 820px); height: min(90dvh, 820px); max-height: none;
   margin: 0 auto; padding: 0;
+  overflow: hidden;             /* un seul défilement : celui du corps */
   display: none; flex-direction: column;
   border: none; border-radius: var(--rayon-carte) var(--rayon-carte) 0 0;
   background: var(--surface); color: var(--texte);
@@ -1245,11 +1238,13 @@ label.btn:has(input:focus-visible) { outline: var(--focus); outline-offset: 2px;
 }
 .feuille[open] { display: flex; animation: feuille-monte var(--duree-lente) var(--courbe); }
 .feuille::backdrop { background: rgb(0 0 0 / 0.45); }
+/* Feuille ouverte : la page derrière ne défile plus sous le doigt */
+html:has(.feuille[open]) { overflow: hidden; }
 @keyframes feuille-monte { from { transform: translateY(40px); opacity: 0; } }
 .feuille__poignee { width: 36px; height: 4px; margin: 8px auto 0; border-radius: 2px; background: var(--trait-champ); flex: none; }
 .feuille__entete { display: flex; align-items: center; justify-content: space-between; padding: var(--esp-2) var(--esp-3) var(--esp-2) var(--esp-4); border-bottom: 1px solid var(--trait); flex: none; }
 .feuille__titre { margin: 0; font-size: var(--taille-titre-2); }
-.feuille__corps { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 0 var(--esp-4); }
+.feuille__corps { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 var(--esp-4) var(--esp-4); }
 .feuille__pied {
   flex: none; display: grid; grid-template-columns: auto 1fr; gap: var(--esp-2);
   padding: var(--esp-3) var(--esp-4) max(var(--esp-3), env(safe-area-inset-bottom, 0px));
@@ -1257,7 +1252,7 @@ label.btn:has(input:focus-visible) { outline: var(--focus); outline-offset: 2px;
 }
 @media (min-width: 768px) {
   /* Tablette et ordinateur : la feuille devient une fenêtre centrée */
-  .feuille { inset: 0; margin: auto; max-height: min(80dvh, 820px); border-radius: var(--rayon-carte); }
+  .feuille { inset: 0; margin: auto; height: auto; max-height: min(80vh, 820px); max-height: min(80dvh, 820px); border-radius: var(--rayon-carte); }
 }
 
 /* ---------- Tableau de playlist (E4) ---------- */
@@ -1268,6 +1263,7 @@ label.btn:has(input:focus-visible) { outline: var(--focus); outline-offset: 2px;
 .tableau__cle { width: 72px; }
 .tableau__suivant { width: 128px; }
 .tableau__actions { width: 84px; }
+.tableau--disque .tableau__actions { width: 56px; }
 .tableau__doux { color: var(--texte-doux); }
 .tableau__lien { color: inherit; text-decoration: none; }
 .tableau__lien:hover { text-decoration: underline; }
