@@ -85,7 +85,27 @@
         "Min": "BPM minimum",
         "Max": "BPM maximum"
       }
-    }
+    },
+    "effacer": "Effacer",
+    "toutEffacer": "Tout effacer",
+    "trier": "Trier :",
+    "a": "à",
+    "voir_one": "Voir {{count}} résultat",
+    "voir_other": "Voir {{count}} résultats",
+    "voirResultats": "Voir les résultats",
+    "voirTout_one": "Afficher le choix",
+    "voirTout_other": "Afficher les {{count}} choix",
+    "voirMoins": "Afficher moins",
+    "nbChoisis_one": "choisi",
+    "nbChoisis_other": "choisis",
+    "nbActifs_one": "filtre actif",
+    "nbActifs_other": "filtres actifs",
+    "nbResultats_one": "{{count}} résultat",
+    "nbResultats_other": "{{count}} résultats",
+    "cle_one": "{{cle}} ({{note}}), {{count}} résultat",
+    "cle_other": "{{cle}} ({{note}}), {{count}} résultats",
+    "resultats_one": "{{count}} résultat",
+    "resultats_other": "{{count}} résultats"
   },
   "disque": {
     "introuvable": "Ce disque est introuvable.",
@@ -96,7 +116,7 @@
     "genre": "Genre",
     "style": "Style",
     "reference": "Référence",
-    "tracklist": "Liste des morceaux"
+    "tracklist": "Morceaux"
   },
   "artiste": {
     "type": "Artiste",
@@ -388,7 +408,9 @@
       "erreurs": {
         "bpm": "Le BPM doit être un nombre entre 20 et 999.",
         "tonalite": "Cette tonalité est inconnue."
-      }
+      },
+      "corriger": "Corriger le BPM et la clé",
+      "titreFormulaire": "BPM et clé de « {{titre}} »"
     },
     "afficherPlus_one": "Afficher {{count}} morceau de plus",
     "afficherPlus_other": "Afficher {{count}} morceaux de plus",
@@ -405,7 +427,15 @@
         "parfait": "parfait",
         "bon": "bon",
         "difficile": "difficile"
-      }
+      },
+      "pastilles": {
+        "parfait": "Parfait",
+        "bon": "Bon",
+        "difficile": "Difficile"
+      },
+      "versLeSuivant": "Vers le morceau suivant : {{qualite}}",
+      "resume_one": "Ordre smart : {{count}} enchaînement parfait sur {{total}}",
+      "resume_other": "Ordre smart : {{count}} enchaînements parfaits sur {{total}}"
     },
     "abonnes_one": "{{count}} abonné",
     "abonnes_other": "{{count}} abonnés",
@@ -472,7 +502,11 @@
       }
     },
     "plusActions": "Plus d'actions",
-    "ecouteAleatoire": "Écoute aléatoire"
+    "ecouteAleatoire": "Écoute aléatoire",
+    "filtrerMorceaux": "Filtrer les morceaux",
+    "retirerMenu": "Retirer de la playlist",
+    "actionsMorceau": "Autres actions pour « {{titre}} »",
+    "aAnalyser": "À analyser"
   },
   "erreurs": {
     "injoignable": "Le serveur ne répond pas. Vérifie ta connexion, puis réessaie.",
@@ -711,6 +745,21 @@
     "titre": "Thème",
     "clair": "Clair",
     "sombre": "Sombre",
-    "systeme": "Auto"
+    "systeme": "Auto",
+    "sombreBouton": "Thème sombre",
+    "versClair": "Passer en thème clair",
+    "versSombre": "Passer en thème sombre"
+  },
+  "tableau": {
+    "face": "Face",
+    "ecoute": "Écoute",
+    "titre": "Titre",
+    "duree": "Durée",
+    "vinyle": "Vinyle",
+    "bpm": "BPM",
+    "cle": "Clé",
+    "suivant": "Vers le suivant",
+    "deplacer": "Déplacer",
+    "actions": "Actions"
   }
 }

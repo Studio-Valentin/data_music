@@ -8,7 +8,7 @@
 // Un DISQUE complet :
 //   { id: '249504', title, artists: [{ id, name }], labels: [{ id, name, catno }],
 //     format: '2xLP', country, year, genres, styles,
-//     tracklist: [{ position, title }], videos: [{ uri, title }],
+//     tracklist: [{ position, title, duration? }], videos: [{ uri, title }],
 //     image, thumb, discogs: 'https://www.discogs.com/release/249504' }
 // Un RÉSUMÉ (pour les grilles et les listes) : les mêmes champs, sans
 // tracklist ni vidéos.
@@ -84,7 +84,9 @@ function pistes(tracklist) {
     let position = texte(p.position, 20) || String(resultat.length + 1)
     while (vues.has(position)) position += "'"
     vues.add(position)
-    resultat.push({ position, title: titre })
+    // Durée « 5:31 » (ou « 1:02:10 ») quand Discogs la connaît ; sinon absente.
+    const duree = texte(p.duration, 10)
+    resultat.push(/^\d{1,2}(:\d{2}){1,2}$/.test(duree) ? { position, title: titre, duration: duree } : { position, title: titre })
   }
   for (const p of Array.isArray(tracklist) ? tracklist : []) {
     if (p.type_ === 'heading') continue

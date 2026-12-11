@@ -73,6 +73,12 @@
 .entete__visiteur { display: flex; align-items: center; gap: var(--esp-2); flex: none; }
 /* .entete devant : l'emporte sur `.btn { display: inline-flex }` (composants.css, chargé après) */
 .entete .entete__loupe { display: none; }
+/* Bouton soleil / lune : bouton à bascule (aria-pressed), mais sans
+   l'allure « enfoncée » des autres : c'est l'icône qui dit l'état. */
+.entete .entete__theme { flex: none; color: var(--texte-doux); }
+.entete .entete__theme:hover { color: var(--texte); background: var(--surface-2); }
+.entete .entete__theme[aria-pressed='true'] { background: none; border-color: transparent; }
+.entete .entete__theme[aria-pressed='true']:hover { background: var(--surface-2); }
 
 @media (max-width: 767px) {
   .entete__interieur {
@@ -85,6 +91,7 @@
   .entete__logo { margin-right: auto; height: 56px; align-items: center; }
   .entete__nav { display: none; }
   .entete .entete__loupe { display: inline-flex; width: var(--cible-tactile); height: var(--cible-tactile); }
+  .entete .entete__theme { width: var(--cible-tactile); height: var(--cible-tactile); }
   .entete__compte { width: var(--cible-tactile); height: var(--cible-tactile); }
   .entete__compte .avatar { width: 32px; height: 32px; }
   .entete .entete__inscription { display: none; } /* visiteur : « Connexion » suffit (.entete devant : l'emporte sur .btn) */
@@ -148,11 +155,6 @@
 .page__intro { color: var(--color-muted); max-width: 60ch; margin: 0 0 var(--space-s); }
 .page__compte { color: var(--color-muted); font-size: 0.9rem; font-weight: 400; }
 
-/* Filtres à gauche, résultats à droite (sur grand écran) */
-.mise-en-page-filtres { display: grid; gap: var(--space-l); align-items: start; }
-@media (min-width: 900px) {
-  .mise-en-page-filtres { grid-template-columns: 240px 1fr; }
-}
 
 /* Grille de cartes : autant de colonnes que la largeur le permet */
 .grille {

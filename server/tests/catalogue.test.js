@@ -21,9 +21,9 @@ const RELEASE = {
   styles: ['House', 'Techno'],
   tracklist: [
     { type_: 'heading', position: '', title: 'Face A' },
-    { type_: 'track', position: 'A1', title: 'Daftendirekt' },
+    { type_: 'track', position: 'A1', title: 'Daftendirekt', duration: '2:44' },
     { type_: 'index', position: '', title: 'Medley', sub_tracks: [{ type_: 'track', position: 'A2a', title: 'Partie 1' }, { type_: 'track', position: 'A2b', title: 'Partie 2' }] },
-    { type_: 'track', position: 'B1', title: 'Around The World' },
+    { type_: 'track', position: 'B1', title: 'Around The World', duration: 'n/a' },
   ],
   videos: [
     { uri: 'https://www.youtube.com/watch?v=LKYPYj2XX80', title: 'Daft Punk - Around The World' },
@@ -165,10 +165,10 @@ test('fiche disque : pistes, vidéos YouTube, image principale, noms nettoyés',
   const v = t.nouveau()
   const d = (await v.appel('GET', '/catalogue/disques/249504')).corps
   assert.deepEqual(d.tracklist, [
-    { position: 'A1', title: 'Daftendirekt' },
+    { position: 'A1', title: 'Daftendirekt', duration: '2:44' }, // durée gardée
     { position: 'A2a', title: 'Partie 1' },
     { position: 'A2b', title: 'Partie 2' },
-    { position: 'B1', title: 'Around The World' },
+    { position: 'B1', title: 'Around The World' }, // durée illisible : ignorée
   ])
   assert.deepEqual(d.videos, [{ uri: 'https://www.youtube.com/watch?v=LKYPYj2XX80', title: 'Daft Punk - Around The World' }])
   assert.deepEqual([d.image, d.thumb, d.format, d.artists[1].name], ['https://i.discogs.com/face.jpg', 'https://i.discogs.com/face-150.jpg', '2xLP', 'Invité'])
