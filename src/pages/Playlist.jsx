@@ -11,8 +11,12 @@
 //   - c'est la playlist d'un autre : visible seulement si elle ET le
 //     profil de son auteur sont publics, en lecture seule (même sans
 //     compte, via un lien partagé).
-// Dans les deux cas : « Tout écouter » ou écouter un morceau, et des
-// FILTRES (genre, style, année…) comme dans Collection / Wantlist : ils
+// Les morceaux forment un TABLEAU (maquette E4) : vignette (▶ au survol),
+// titre et artiste, vinyle, BPM, tonalité (pastille Camelot), qualité de
+// l'enchaînement vers le suivant (smart), « + » et menu ⋯ de la ligne.
+// Dans les deux cas : « Tout écouter » ou écouter un morceau, une
+// recherche dans les morceaux, et des FILTRES (genre, style, année…)
+// comme dans Collection / Wantlist, dans une feuille : ils
 // donnent une playlist « sur mesure » qu'on écoute directement
 // (« Écouter la sélection »). Les filtres sont dans l'URL : le lien partagé
 // garde la sélection.
@@ -23,7 +27,7 @@
 // L'ordre enregistré n'est pas touché : désactivée, la playlist reprend son
 // ordre d'origine (celui de l'import, ou celui choisi à la main).
 // =============================================================
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../context/AuthContext'
@@ -36,9 +40,13 @@ import useChargement from '../hooks/useChargement'
 import useFiltresUrl from '../hooks/useFiltresUrl'
 import useGlisserDeposer from '../hooks/useGlisserDeposer'
 import { correspond, extraireOptions, filtresActifs, trier } from '../utils/filtres'
+import { normaliser } from '../utils/texte'
 import { versFiltrable } from '../utils/filtrerMorceaux'
 import { ordreSmart, qualiteEnchainement } from '../utils/enchainement'
-import BadgeBpm from '../components/BadgeBpm'
+import FormulaireBpm from '../components/FormulaireBpm'
+import PastilleCle from '../components/PastilleCle'
+import PastilleEnchainement from '../components/PastilleEnchainement'
+import Vignette from '../components/Vignette'
 import MenuPlaylist from '../components/MenuPlaylist'
 import { nePlusSuivrePlaylist, suivrePlaylist } from '../services/social'
 import useApparition from '../animations/useApparition'
@@ -71,7 +79,7 @@ const COMPARATEURS = {
 
 export default function Playlist() {
   const { id } = useParams()
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const confirmer = useConfirmation()
   const navigate = useNavigate()
   const location = useLocation()
@@ -99,6 +107,7 @@ export default function Playlist() {
   const [message, setMessage] = useState(null) // { type, texte }
   const [annonce, setAnnonce] = useState('') // lu par les lecteurs d'écran après un déplacement
   const refCollaborateurs = useRef(null) // pour ouvrir l'invitation depuis le menu ⋯
+  const [edition, setEdition] = useState(null) // id du morceau dont on corrige le BPM, sinon null
   const aFocaliser = useRef(null) // poignée à garder sous le clavier après un déplacement
   // Ordre provisoire affiché juste après un déplacement, le temps que la
   // sauvegarde revienne (évite que la ligne « saute » à son ancienne place).
@@ -117,11 +126,14 @@ export default function Playlist() {
   const disqueDe = new Map((disques ?? []).map((d) => [d.id, d]))
 
   const morceaux = provisoire?.pour === tous ? provisoire.morceaux : ordreDeBase
-  const filtre = filtresActifs(filtres)
+  // Recherche dans les morceaux (« Filtrer les morceaux ») : titre, artiste, disque
+  const recherche = normaliser(filtres.q.trim())
+  const filtre = filtresActifs(filtres) || Boolean(recherche)
   const tri = filtres.tri || 'ordre'
   // Ce que les filtres savent de chaque morceau (son disque, ou les données importées)
   const filtrables = morceaux.map((m) => versFiltrable(m, disqueDe.get(m.disqueId)))
-  const correspondants = morceaux.filter((_, i) => correspond(filtrables[i], filtres))
+  const trouve = (m) => !recherche || normaliser(`${m.titre} ${m.artiste} ${m.disqueTitre ?? ''}`).includes(recherche)
+  const correspondants = morceaux.filter((m, i) => trouve(m) && correspond(filtrables[i], filtres))
   const affiches = trier(correspondants, tri, COMPARATEURS)
   // Un élément par morceau : les nombres du panneau comptent des morceaux.
   const options = extraireOptions(filtrables, filtres)
@@ -129,13 +141,20 @@ export default function Playlist() {
   const avecDonnees = morceaux.some((m) => m.bpm || m.tonalite) // de quoi calculer un ordre smart
   // Les pastilles d'enchaînement n'ont de sens que sur la playlist complète, dans l'ordre smart.
   const montrerEnchainements = smart && !filtre && tri === 'ordre'
+  // « Ordre smart : 3 enchaînements parfaits sur 4 » (à droite de la barre)
+  const resumeSmart = useMemo(() => {
+    if (!montrerEnchainements) return { parfaits: 0, total: 0 }
+    const qualites = morceaux.slice(1).map((m, i) => qualiteEnchainement(morceaux[i], m)).filter(Boolean)
+    return { parfaits: qualites.filter((q) => q === 'parfait').length, total: qualites.length }
+  }, [montrerEnchainements, morceaux])
   const [tranches, setTranches] = useState(1)
   const visibles = affiches.slice(0, tranches * TRANCHE)
 
   // On ne réordonne que la playlist complète, dans son ordre : avec un filtre
   // ou un tri, la place d'un morceau à l'écran n'est pas sa place réelle.
   // Idem en smart : l'ordre affiché est calculé, ce n'est pas l'ordre enregistré.
-  const reordonnable = peutEditer && !filtre && tri === 'ordre' && !smart
+  // (Pendant la correction d'un BPM, une ligne de formulaire s'insère : on ne glisse pas.)
+  const reordonnable = peutEditer && !filtre && tri === 'ordre' && !smart && !edition
 
   const deplacer = (de, vers) => {
     const nouvelOrdre = [...morceaux]
@@ -407,14 +426,24 @@ export default function Playlist() {
       {playlist.morceaux.length === 0 ? (
         <p className="etat-vide">{peutEditer ? t('playlist.vide') : t('playlist.videAutre')}</p>
       ) : (
-        <div className="mise-en-page-filtres">
-          <PanneauFiltres options={options} filtres={{ ...filtres, tri }} modifier={modifier} reinitialiser={reinitialiser} tris={TRIS_PLAYLIST.filter((x) => avecBpm || !x.startsWith('bpm'))} />
-
+        <PanneauFiltres
+          mode="feuille"
+          options={options}
+          filtres={{ ...filtres, tri }}
+          modifier={modifier}
+          reinitialiser={reinitialiser}
+          tris={TRIS_PLAYLIST.filter((x) => avecBpm || !x.startsWith('bpm'))}
+          nombre={affiches.length}
+          compte={filtre ? t('playlist.selection', { count: affiches.length, total: morceaux.length }) : t('playlists.nbMorceaux', { count: morceaux.length })}
+          outils={
+            <label className="champ-filtre">
+              <Icone nom="recherche" taille={18} />
+              <input type="search" value={filtres.q} onChange={(e) => modifier({ q: e.target.value })} placeholder={t('playlist.filtrerMorceaux')} aria-label={t('playlist.filtrerMorceaux')} />
+            </label>
+          }
+          resume={montrerEnchainements && resumeSmart.total > 0 && <p className="filtrage__compte">{t('playlist.smart.resume', { count: resumeSmart.parfaits, total: resumeSmart.total })}</p>}
+        >
           <div className="playlist__liste">
-            <p className="page__compte" aria-live="polite">
-              {filtre ? t('playlist.selection', { count: affiches.length, total: morceaux.length }) : t('playlists.nbMorceaux', { count: morceaux.length })}
-            </p>
-
             {/* Smart : l'ordre est calculé ; on réordonne à la main après l'avoir désactivée */}
             {estProprietaire && smart && !filtre && tri === 'ordre' && (
               <p className="note-bas playlist__note">
@@ -423,10 +452,10 @@ export default function Playlist() {
             )}
 
             {/* Réordonner n'a de sens que sur la playlist complète, dans son ordre */}
-            {peutEditer && !reordonnable && (filtre || tri !== 'ordre') && (
+            {peutEditer && !smart && (filtre || tri !== 'ordre') && (
               <p className="note-bas playlist__note">
                 {t('playlist.reordonnerImpossible')}{' '}
-                <button type="button" className="btn btn--lien" onClick={() => reinitialiser({ tri: '' })}>
+                <button type="button" className="btn btn--lien" onClick={() => reinitialiser({ tri: '', q: '' })}>
                   {t('playlist.revenirOrdre')}
                 </button>
               </p>
@@ -435,77 +464,169 @@ export default function Playlist() {
             {affiches.length === 0 ? (
               <p className="etat-vide">{t('playlist.aucunResultat')}</p>
             ) : (
-              <ol ref={refListe} className={`tracklist playlist__morceaux ${glisse ? 'playlist__morceaux--tri' : ''}`}>
-                {visibles.map((m, i) => {
-                  const enCours = lecteur.estEnCours(m.id)
-                  const joue = enCours && lecteur.etat === 'lecture'
-                  const saisi = glisse?.de === i
-                  const qualite = montrerEnchainements && i > 0 ? qualiteEnchainement(visibles[i - 1], m) : null
-                  return (
-                    <li
-                      key={m.id}
-                      data-anim
-                      className={`tracklist__ligne ${enCours ? 'tracklist__ligne--active' : ''} ${reordonnable ? 'tracklist__ligne--mobile' : ''} ${saisi ? 'tracklist__ligne--saisie' : ''}`}
-                      aria-current={enCours ? 'true' : undefined}
-                      style={styleLigne(i)}
-                      onPointerDown={(e) => demarrer(e, i)}
-                    >
-                      {/* Poignée : à saisir au doigt ; au clavier, flèches haut / bas */}
+              <div className="tableau">
+                <table className={`tableau__table tableau--playlist ${glisse ? 'tableau--tri' : ''}`}>
+                  <thead>
+                    <tr>
                       {reordonnable && (
-                        <button
-                          type="button"
-                          className="playlist__poignee"
-                          data-poignee={m.id}
-                          aria-label={t('playlist.deplacer', { titre: m.titre })}
-                          onKeyDown={(e) => {
-                            if (e.key === 'ArrowUp' || e.key === 'ArrowDown') aFocaliser.current = m.id
-                            clavier(e, i, affiches.length)
-                          }}
-                        >
-                          <Icone nom="deplacer" taille={18} />
-                        </button>
+                        <th scope="col" className="tableau__poignee">
+                          <span className="visuellement-cache">{t('tableau.deplacer')}</span>
+                        </th>
                       )}
-                      <button
-                        type="button"
-                        className="tracklist__jouer"
-                        onClick={() => (enCours ? lecteur.basculer() : lecteur.lire(affiches, i, { playlistId: playlist.id }))}
-                        aria-label={joue ? t('lecteur.pauseTitre', { titre: m.titre }) : t('lecteur.ecouterTitre', { titre: m.titre })}
-                      >
-                        <span className="tracklist__position">{enCours ? <Egaliseur actif={joue} /> : i + 1}</span>
-                        <span className="tracklist__icone" aria-hidden="true">
-                          <Icone nom={joue ? 'pause' : 'lecture'} taille={18} />
-                        </span>
-                      </button>
-                      <span className="tracklist__titre">
-                        {m.titre}
-                        <span className="tracklist__sous-titre">
-                          {m.artiste}
-                          {m.disqueTitre && (
-                            <>
-                              {' · '}
-                              {m.disqueId ? <Link to={`/disque/${m.disqueId}`}>{m.disqueTitre}</Link> : m.disqueTitre}
-                            </>
+                      <th scope="col" className="tableau__vignette-cellule">
+                        <span className="visuellement-cache">{t('tableau.ecoute')}</span>
+                      </th>
+                      <th scope="col">{t('tableau.titre')}</th>
+                      <th scope="col" className="tableau__ordi tableau__vinyle">{t('tableau.vinyle')}</th>
+                      {avecDonnees && (
+                        <>
+                          <th scope="col" className="tableau__ordi tableau__bpm">{t('tableau.bpm')}</th>
+                          <th scope="col" className="tableau__ordi tableau__cle">{t('tableau.cle')}</th>
+                        </>
+                      )}
+                      {montrerEnchainements && <th scope="col" className="tableau__ordi tableau__suivant">{t('tableau.suivant')}</th>}
+                      <th scope="col" className="tableau__actions">
+                        <span className="visuellement-cache">{t('tableau.actions')}</span>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody ref={refListe}>
+                    {visibles.map((m, i) => {
+                      const enCours = lecteur.estEnCours(m.id)
+                      const joue = enCours && lecteur.etat === 'lecture'
+                      const saisi = glisse?.de === i
+                      const disque = disqueDe.get(m.disqueId)
+                      // Qualité du passage vers le morceau SUIVANT (colonne « Vers le suivant »)
+                      const qualite = montrerEnchainements && affiches[i + 1] ? qualiteEnchainement(m, affiches[i + 1]) : null
+                      const bpm = m.bpm ? m.bpm.toLocaleString(i18n.language, { maximumFractionDigits: 1 }) : null
+                      const vinyle = disque ? [disque.format, disque.year].filter(Boolean).join(' · ') : m.disqueId ? m.annee : null
+                      const actionsLigne = peutEditer
+                        ? [
+                            { cle: 'bpm', libelle: t('playlist.bpm.corriger'), icone: 'modifier', onChoisir: () => setEdition(m.id) },
+                            {
+                              cle: 'retirer',
+                              libelle: t('playlist.retirerMenu'),
+                              icone: 'supprimer',
+                              danger: true,
+                              separe: true,
+                              onChoisir: () => mesPlaylists.retirerMorceau(playlist.id, m.id).catch((err) => signalerErreur(err.message)),
+                            },
+                          ]
+                        : []
+                      return (
+                        <Fragment key={m.id}>
+                          <tr
+                            data-anim
+                            data-ligne={m.id}
+                            className={`${enCours ? 'tableau__ligne--active' : ''} ${reordonnable ? 'tableau__ligne--mobile' : ''} ${saisi ? 'tableau__ligne--saisie' : ''}`}
+                            aria-current={enCours ? 'true' : undefined}
+                            style={styleLigne(i)}
+                            onPointerDown={(e) => demarrer(e, i)}
+                          >
+                            {/* Poignée : à saisir au doigt ; au clavier, flèches haut / bas */}
+                            {reordonnable && (
+                              <td className="tableau__poignee">
+                                <button
+                                  type="button"
+                                  className="playlist__poignee"
+                                  data-poignee={m.id}
+                                  aria-label={t('playlist.deplacer', { titre: m.titre })}
+                                  onKeyDown={(e) => {
+                                    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') aFocaliser.current = m.id
+                                    clavier(e, i, affiches.length)
+                                  }}
+                                >
+                                  <Icone nom="deplacer" taille={18} />
+                                </button>
+                              </td>
+                            )}
+                            {/* Vignette du disque : ▶ au survol (toujours visible au doigt) */}
+                            <td className="tableau__vignette-cellule">
+                              <button
+                                type="button"
+                                className={`tableau__vignette ${enCours ? 'tableau__vignette--active' : ''}`}
+                                onClick={() => (enCours ? lecteur.basculer() : lecteur.lire(affiches, i, { playlistId: playlist.id }))}
+                                aria-label={joue ? t('lecteur.pauseTitre', { titre: m.titre }) : t('lecteur.ecouterTitre', { titre: m.titre })}
+                              >
+                                {disque?.thumb ? <img src={disque.thumb} alt="" loading="lazy" /> : <Vignette id={m.disqueId ?? m.id} texte={m.disqueTitre ?? m.titre} />}
+                                <span className="tableau__vignette-icone" aria-hidden="true">
+                                  <Icone nom={joue ? 'pause' : 'lecture'} taille={16} />
+                                </span>
+                              </button>
+                            </td>
+                            <th scope="row" className="tableau__titre">
+                              {enCours && <Egaliseur actif={joue} />}
+                              {m.titre}
+                              <span className="tableau__sous-titre">
+                                {m.artiste}
+                                {/* Le disque : lien vers sa fiche (sur mobile, la colonne Vinyle est masquée) */}
+                                {m.disqueTitre && (
+                                  <span className="tableau__mobile-inline">
+                                    {' · '}
+                                    {m.disqueId ? <Link to={`/disque/${m.disqueId}`}>{m.disqueTitre}</Link> : m.disqueTitre}
+                                  </span>
+                                )}
+                                {/* Playlist collaborative : qui a ajouté ce morceau */}
+                                {collaborative && m.ajoutePar && <span className="playlist__ajoute-par"> · {t('playlist.collaborateurs.ajoutePar', { username: m.ajoutePar })}</span>}
+                              </span>
+                              {/* Téléphone : BPM, clé et enchaînement passent sous le titre */}
+                              {(bpm || m.tonalite || qualite) && (
+                                <span className="tableau__infos tableau__mobile">
+                                  {bpm && <span className="tableau__mono">{bpm} BPM</span>}
+                                  <PastilleCle cle={m.tonalite} />
+                                  <PastilleEnchainement qualite={qualite} />
+                                </span>
+                              )}
+                            </th>
+                            <td className="tableau__ordi tableau__vinyle">
+                              {vinyle ? (
+                                m.disqueId ? <Link to={`/disque/${m.disqueId}`} className="tableau__lien">{vinyle}</Link> : vinyle
+                              ) : (
+                                <span className="tableau__doux">{peutEditer ? t('playlist.aAnalyser') : '—'}</span>
+                              )}
+                            </td>
+                            {avecDonnees && (
+                              <>
+                                <td className="tableau__ordi tableau__bpm tableau__mono" title={m.sourceBpm ? t(`playlist.bpm.sources.${m.sourceBpm}`) : undefined}>
+                                  {bpm ?? '—'}
+                                </td>
+                                <td className="tableau__ordi tableau__cle">{m.tonalite ? <PastilleCle cle={m.tonalite} /> : '—'}</td>
+                              </>
+                            )}
+                            {montrerEnchainements && (
+                              <td className="tableau__ordi tableau__suivant">
+                                <PastilleEnchainement qualite={qualite} />
+                              </td>
+                            )}
+                            <td className="tableau__actions">
+                              <span className="tableau__boutons">
+                                {utilisateur && <MenuPlaylist morceaux={[m]} titre={m.titre} />}
+                                {actionsLigne.length > 0 && <MenuActions libelle={t('playlist.actionsMorceau', { titre: m.titre })} actions={actionsLigne} />}
+                              </span>
+                            </td>
+                          </tr>
+                          {/* Correction du BPM : une ligne de formulaire sous le morceau */}
+                          {edition === m.id && (
+                            <tr className="tableau__edition">
+                              <td colSpan={20}>
+                                <FormulaireBpm
+                                  morceau={m}
+                                  onModifier={(v) => mesPlaylists.modifierBpm(playlist.id, m.id, v)}
+                                  fermer={() => {
+                                    setEdition(null)
+                                    // Le focus revient au menu ⋯ de la ligne
+                                    requestAnimationFrame(() => document.querySelector(`[data-ligne="${CSS.escape(m.id)}"] .menu-actions > button`)?.focus())
+                                  }}
+                                />
+                              </td>
+                            </tr>
                           )}
-                          {/* Playlist collaborative : qui a ajouté ce morceau */}
-                          {collaborative && m.ajoutePar && <span className="playlist__ajoute-par"> · {t('playlist.collaborateurs.ajoutePar', { username: m.ajoutePar })}</span>}
-                        </span>
-                      </span>
-                      {qualite && (
-                        <span className={`enchainement enchainement--${qualite}`} title={t('playlist.smart.enchainement', { qualite: t(`playlist.smart.qualites.${qualite}`) })}>
-                          <span className="visuellement-cache">{t('playlist.smart.enchainement', { qualite: t(`playlist.smart.qualites.${qualite}`) })}</span>
-                          <span aria-hidden="true">{t(`playlist.smart.qualites.${qualite}`)}</span>
-                        </span>
-                      )}
-                      <BadgeBpm morceau={m} onModifier={peutEditer ? (v) => mesPlaylists.modifierBpm(playlist.id, m.id, v) : undefined} />
-                      {peutEditer && (
-                        <button type="button" className="playlist__retirer" onClick={() => mesPlaylists.retirerMorceau(playlist.id, m.id).catch((err) => signalerErreur(err.message))} aria-label={t('playlist.retirer', { titre: m.titre })}>
-                          <Icone nom="fermer" taille={16} />
-                        </button>
-                      )}
-                    </li>
-                  )
-                })}
-              </ol>
+                        </Fragment>
+                      )
+                    })}
+                  </tbody>
+                </table>
+              </div>
             )}
 
             {visibles.length < affiches.length && (
@@ -519,7 +640,7 @@ export default function Playlist() {
               {annonce}
             </p>
           </div>
-        </div>
+        </PanneauFiltres>
       )}
     </section>
   )

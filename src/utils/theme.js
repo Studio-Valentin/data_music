@@ -10,10 +10,17 @@
 // réglage d'affichage, pas une donnée personnelle : il n'est jamais
 // envoyé au serveur.
 //
+// Deux commandes partagent ce réglage : le bouton soleil / lune de
+// l'en-tête (bascule rapide clair ↔ sombre) et le choix Clair / Sombre /
+// Auto du pied de page. Le hook useTheme() les tient d'accord : quand
+// l'un change le thème, l'autre se met à jour.
+//
 // ⚠️ index.html contient une copie de lireChoix + resoudre : elle
 // s'exécute AVANT l'affichage, pour éviter un éclair blanc en sombre.
 // Si tu changes la clé ou les couleurs ici, change-les aussi là-bas.
 // =============================================================
+
+import { useSyncExternalStore } from 'react'
 
 export const CLE_THEME = 'moodio-theme'
 export const CHOIX_THEME = ['clair', 'sombre', 'systeme']
@@ -40,10 +47,14 @@ function resoudre(choix) {
   return choix
 }
 
+// Les composants abonnés (useTheme) : prévenus à chaque changement.
+const abonnes = new Set()
+
 function appliquer(choix) {
   const theme = resoudre(choix)
   document.documentElement.dataset.theme = theme
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', COULEUR_BARRE[theme])
+  abonnes.forEach((prevenir) => prevenir())
 }
 
 // Enregistre et applique le choix de la personne.
@@ -56,6 +67,27 @@ export function choisirTheme(choix) {
     // Pas de stockage : le choix vaut jusqu'à la fermeture de la page.
   }
   appliquer(choix)
+}
+
+// Bascule rapide (bouton de l'en-tête) : passe au thème opposé à celui
+// affiché, et le retient (on quitte « Auto »).
+export function basculerTheme() {
+  choisirTheme(document.documentElement.dataset.theme === 'sombre' ? 'clair' : 'sombre')
+}
+
+// Hook React : { choix, theme } toujours à jour.
+// useSyncExternalStore relit l'état à chaque prévenir() : le thème vit
+// hors de React (attribut de <html>, localStorage), React s'y abonne.
+function sAbonner(prevenir) {
+  abonnes.add(prevenir)
+  return () => abonnes.delete(prevenir)
+}
+// Une chaîne (et non un objet) : React compare les valeurs avec ===.
+const lireEtat = () => `${lireChoixTheme()}:${document.documentElement.dataset.theme ?? 'clair'}`
+
+export function useTheme() {
+  const [choix, theme] = useSyncExternalStore(sAbonner, lireEtat).split(':')
+  return { choix, theme }
 }
 
 // À appeler une fois au démarrage : en « Auto », la page suit

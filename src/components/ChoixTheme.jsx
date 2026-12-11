@@ -7,18 +7,13 @@
 // radio, 1 sur 3 ») fonctionnent sans code en plus. Le style reprend
 // le contrôle segmenté (.segment) de la bascule Collection / Wantlist.
 // =============================================================
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CHOIX_THEME, choisirTheme, lireChoixTheme } from '../utils/theme'
+import { CHOIX_THEME, choisirTheme, useTheme } from '../utils/theme'
 
 export default function ChoixTheme() {
   const { t } = useTranslation()
-  const [choix, setChoix] = useState(lireChoixTheme)
-
-  function changer(nouveau) {
-    setChoix(nouveau)
-    choisirTheme(nouveau)
-  }
+  // Partagé avec le bouton soleil / lune de l'en-tête
+  const { choix } = useTheme()
 
   return (
     <fieldset className="choix-theme">
@@ -32,7 +27,7 @@ export default function ChoixTheme() {
               value={option}
               className="visuellement-cache"
               checked={choix === option}
-              onChange={() => changer(option)}
+              onChange={() => choisirTheme(option)}
             />
             {t(`theme.${option}`)}
           </label>

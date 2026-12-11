@@ -1,11 +1,15 @@
 // =============================================================
-// Tracklist.jsx — Liste des morceaux d'un disque.
-// La "position" (A1, B2…) indique la face et l'ordre sur le vinyle.
+// Tracklist.jsx — Tableau des morceaux d'un disque (maquette E3).
 //
-// Sur chaque morceau :
-//   ▶  écoute le disque à partir de ce morceau (⏸ si c'est celui qui joue)
-//   +  ajoute le morceau à une de mes playlists
-// Le morceau en cours de lecture est mis en avant (égaliseur animé).
+// Colonnes : Face (A1, B2… : la face et l'ordre sur le vinyle),
+// Écoute (▶ / ⏸ et « + » pour ajouter à une playlist), Titre, et
+// Durée quand Discogs la connaît (sinon la colonne n'est pas affichée).
+//
+// Un vrai <table> : les lecteurs d'écran annoncent la colonne de chaque
+// cellule (« Durée, 5:31 ») et permettent de parcourir le tableau.
+// Le titre de chaque ligne est un <th scope="row"> : c'est lui qui
+// nomme la ligne. Le morceau en cours est mis en avant (fond gris,
+// égaliseur animé, aria-current).
 // =============================================================
 import { useTranslation } from 'react-i18next'
 import { useLecteur } from '../context/LecteurContext'
@@ -18,34 +22,57 @@ export default function Tracklist({ disque }) {
   const { t } = useTranslation()
   const lecteur = useLecteur()
   const morceaux = morceauxDuDisque(disque)
+  const durees = disque.tracklist.map((p) => p.duration)
+  const avecDurees = durees.some(Boolean)
 
   return (
-    <section className="bloc">
-      <h2>{t('disque.tracklist')}</h2>
-      <ol className="tracklist">
-        {morceaux.map((m, i) => {
-          const enCours = lecteur.estEnCours(m.id)
-          const joue = enCours && lecteur.etat === 'lecture'
-          return (
-            <li key={m.id} className={`tracklist__ligne ${enCours ? 'tracklist__ligne--active' : ''}`} aria-current={enCours ? 'true' : undefined} data-anim>
-              <button
-                type="button"
-                className="tracklist__jouer"
-                onClick={() => (enCours ? lecteur.basculer() : lecteur.lire(morceaux, i))}
-                aria-label={joue ? t('lecteur.pauseTitre', { titre: m.titre }) : t('lecteur.ecouterTitre', { titre: m.titre })}
-              >
-                {/* Au survol, l'icône ▶ remplace la position (comme sur les lecteurs de musique) */}
-                <span className="tracklist__position">{enCours ? <Egaliseur actif={joue} /> : m.position}</span>
-                <span className="tracklist__icone" aria-hidden="true">
-                  <Icone nom={joue ? 'pause' : 'lecture'} taille={18} />
-                </span>
-              </button>
-              <span className="tracklist__titre">{m.titre}</span>
-              <MenuPlaylist morceaux={[m]} titre={m.titre} />
-            </li>
-          )
-        })}
-      </ol>
+    <section className="bloc" aria-labelledby="titre-morceaux">
+      <h2 id="titre-morceaux" className="bloc__titre">
+        {t('disque.tracklist')}
+      </h2>
+      <div className="tableau">
+        <table className="tableau__table tableau--disque">
+          <thead>
+            <tr>
+              <th scope="col" className="tableau__face">{t('tableau.face')}</th>
+              <th scope="col" className="tableau__ecoute">{t('tableau.ecoute')}</th>
+              <th scope="col">{t('tableau.titre')}</th>
+              {avecDurees && <th scope="col" className="tableau__duree">{t('tableau.duree')}</th>}
+            </tr>
+          </thead>
+          <tbody>
+            {morceaux.map((m, i) => {
+              const enCours = lecteur.estEnCours(m.id)
+              const joue = enCours && lecteur.etat === 'lecture'
+              return (
+                <tr key={m.id} className={enCours ? 'tableau__ligne--active' : undefined} aria-current={enCours ? 'true' : undefined}>
+                  <td className="tableau__face tableau__mono">{m.position}</td>
+                  <td className="tableau__ecoute">
+                    <span className="tableau__boutons">
+                      <button
+                        type="button"
+                        className="btn btn--icone btn--tertiaire btn--petit"
+                        onClick={() => (enCours ? lecteur.basculer() : lecteur.lire(morceaux, i))}
+                        aria-label={joue ? t('lecteur.pauseTitre', { titre: m.titre }) : t('lecteur.ecouterTitre', { titre: m.titre })}
+                      >
+                        <Icone nom={joue ? 'pause' : 'lecture'} taille={18} />
+                      </button>
+                      <MenuPlaylist morceaux={[m]} titre={m.titre} />
+                    </span>
+                  </td>
+                  <th scope="row" className="tableau__titre">
+                    {enCours && <Egaliseur actif={joue} />}
+                    {m.titre}
+                    {/* Téléphone : la colonne Durée est masquée, la durée passe sous le titre */}
+                    {durees[i] && <span className="tableau__sous-titre tableau__mono tableau__mobile">{durees[i]}</span>}
+                  </th>
+                  {avecDurees && <td className="tableau__duree tableau__mono">{durees[i] || '—'}</td>}
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      </div>
     </section>
   )
 }

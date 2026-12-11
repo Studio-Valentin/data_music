@@ -49,3 +49,7 @@ export function nomDeNote(camelot) {
 
 // Ordre de la roue : 1A, 1B, 2A… (et pas 10A avant 2A)
 export const ordreTonalite = (a, b) => TONALITES.indexOf(a) - TONALITES.indexOf(b)
+
+// Teinte de la pastille d'une tonalité (roue Camelot, voir PastilleCle.jsx) :
+// 8 → 0° (rouge), puis 30° par numéro en tournant sur la roue.
+export const teinteCamelot = (cle) => ((((Number.parseInt(cle, 10) - 8) % 12) + 12) % 12) * 30

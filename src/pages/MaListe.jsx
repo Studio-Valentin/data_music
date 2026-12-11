@@ -85,14 +85,15 @@ export default function MaListe({ liste }) {
         <ImportDiscogs liste={liste} />
       </header>
 
-      <div className="mise-en-page-filtres">
-        <PanneauFiltres
-          options={extraireOptions(disques, filtres)}
-          filtres={{ ...filtres, tri }}
-          modifier={modifier}
-          reinitialiser={reinitialiser}
-          tris={trisDisponibles}
-        />
+      <PanneauFiltres
+        options={extraireOptions(disques, filtres)}
+        filtres={{ ...filtres, tri }}
+        modifier={modifier}
+        reinitialiser={reinitialiser}
+        tris={trisDisponibles}
+        nombre={affiches.length}
+        compte={t('filtres.resultats', { count: affiches.length })}
+      >
         {erreur ? (
           <EtatErreur erreur={erreur} recharger={recharger} />
         ) : chargement && disques.length === 0 && entrees.length > 0 ? (
@@ -100,7 +101,7 @@ export default function MaListe({ liste }) {
         ) : (
           <GrilleDisques disques={affiches} rendreExtra={extra} messageVide={t(`profil.vide.${liste}`)} />
         )}
-      </div>
+      </PanneauFiltres>
     </section>
   )
 }

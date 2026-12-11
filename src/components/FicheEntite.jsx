@@ -70,17 +70,17 @@ export default function FicheEntite({ type, id, chargerEntite, chargerDisques })
         {t('discographie.titre')} <span className="page__compte">({t('recherche.nombre', { count: affiches.length })})</span>
       </h2>
 
-      <div className="mise-en-page-filtres">
-        <PanneauFiltres
-          options={extraireOptions(liste, filtres)}
-          filtres={{ ...filtres, tri }}
-          modifier={modifier}
-          reinitialiser={reinitialiser}
-          criteres={type === 'label' ? ['genre', 'style', 'format', 'artiste'] : ['genre', 'style', 'format', 'label']}
-          tris={TRIS_DISCO}
-        />
+      <PanneauFiltres
+        options={extraireOptions(liste, filtres)}
+        filtres={{ ...filtres, tri }}
+        modifier={modifier}
+        reinitialiser={reinitialiser}
+        criteres={type === 'label' ? ['genre', 'style', 'format', 'artiste'] : ['genre', 'style', 'format', 'label']}
+        tris={TRIS_DISCO}
+        nombre={affiches.length}
+      >
         {erreurDisques ? <EtatErreur erreur={erreurDisques} recharger={rechargerDisques} /> : <GrilleDisques disques={affiches} />}
-      </div>
+      </PanneauFiltres>
     </section>
   )
 }

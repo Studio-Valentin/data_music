@@ -85,7 +85,27 @@
         "Min": "Minimum BPM",
         "Max": "Maximum BPM"
       }
-    }
+    },
+    "effacer": "Clear",
+    "toutEffacer": "Clear all",
+    "trier": "Sort:",
+    "a": "to",
+    "voir_one": "Show {{count}} result",
+    "voir_other": "Show {{count}} results",
+    "voirResultats": "Show results",
+    "voirTout_one": "Show the option",
+    "voirTout_other": "Show all {{count}} options",
+    "voirMoins": "Show less",
+    "nbChoisis_one": "selected",
+    "nbChoisis_other": "selected",
+    "nbActifs_one": "active filter",
+    "nbActifs_other": "active filters",
+    "nbResultats_one": "{{count}} result",
+    "nbResultats_other": "{{count}} results",
+    "cle_one": "{{cle}} ({{note}}), {{count}} result",
+    "cle_other": "{{cle}} ({{note}}), {{count}} results",
+    "resultats_one": "{{count}} result",
+    "resultats_other": "{{count}} results"
   },
   "disque": {
     "introuvable": "This record could not be found.",
@@ -388,7 +408,9 @@
       "erreurs": {
         "bpm": "BPM must be a number between 20 and 999.",
         "tonalite": "Unknown key."
-      }
+      },
+      "corriger": "Fix BPM and key",
+      "titreFormulaire": "BPM and key of “{{titre}}”"
     },
     "afficherPlus_one": "Show {{count}} more track",
     "afficherPlus_other": "Show {{count}} more tracks",
@@ -405,7 +427,15 @@
         "parfait": "smooth",
         "bon": "good",
         "difficile": "rough"
-      }
+      },
+      "pastilles": {
+        "parfait": "Smooth",
+        "bon": "Good",
+        "difficile": "Rough"
+      },
+      "versLeSuivant": "Into the next track: {{qualite}}",
+      "resume_one": "Smart order: {{count}} smooth transition out of {{total}}",
+      "resume_other": "Smart order: {{count}} smooth transitions out of {{total}}"
     },
     "abonnes_one": "{{count}} follower",
     "abonnes_other": "{{count}} followers",
@@ -472,7 +502,11 @@
       }
     },
     "plusActions": "More actions",
-    "ecouteAleatoire": "Shuffle play"
+    "ecouteAleatoire": "Shuffle play",
+    "filtrerMorceaux": "Filter tracks",
+    "retirerMenu": "Remove from playlist",
+    "actionsMorceau": "More actions for “{{titre}}”",
+    "aAnalyser": "To analyse"
   },
   "erreurs": {
     "injoignable": "The server is not responding. Check your connection, then try again.",
@@ -711,6 +745,21 @@
     "titre": "Theme",
     "clair": "Light",
     "sombre": "Dark",
-    "systeme": "Auto"
+    "systeme": "Auto",
+    "sombreBouton": "Dark theme",
+    "versClair": "Switch to light theme",
+    "versSombre": "Switch to dark theme"
+  },
+  "tableau": {
+    "face": "Side",
+    "ecoute": "Play",
+    "titre": "Title",
+    "duree": "Length",
+    "vinyle": "Vinyl",
+    "bpm": "BPM",
+    "cle": "Key",
+    "suivant": "Into next",
+    "deplacer": "Move",
+    "actions": "Actions"
   }
 }

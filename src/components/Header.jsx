@@ -3,9 +3,9 @@
 // accès au compte. (La langue est détectée : voir i18n/index.js.)
 //
 // Deux présentations, choisies par le CSS selon la largeur :
-//  - bureau (≥ 768 px) : logo, champ de recherche, liens Accueil /
-//    Collection / Wantlist / Playlists, avatar ;
-//  - mobile : logo, loupe (déplie la recherche sous l'en-tête), avatar.
+//  - bureau (≥ 768 px) : logo (lien vers l'accueil), champ de recherche,
+//    liens Collection / Wantlist / Playlists, thème, avatar ;
+//  - mobile : logo, loupe (déplie la recherche sous l'en-tête), thème, avatar.
 //    Les liens passent dans la barre d'onglets du bas (BarreOnglets).
 //
 // La loupe mobile et l'onglet « Recherche » ouvrent le même champ :
@@ -21,12 +21,13 @@ import Avatar from './Avatar.jsx'
 import Icone from './Icone.jsx'
 import Logo from './Logo.jsx'
 import { estActif, OUVRIR_RECHERCHE } from '../utils/navigation'
+import { basculerTheme, useTheme } from '../utils/theme'
 
 // Liens du menu bureau, visibles une fois connecté.
+// Pas de lien « Accueil » : le logo y mène déjà (convention du web).
 // Pour ajouter une page : une ligne ici (et la clé de traduction dans les
 // fichiers JSON). `actifSur` liste les débuts d'adresse qui allument le lien.
 const LIENS_MEMBRE = [
-  { chemin: '/', cle: 'nav.accueil', actifSur: ['/'] },
   { chemin: '/collection', cle: 'nav.collection', actifSur: ['/collection'] },
   { chemin: '/wantlist', cle: 'nav.wantlist', actifSur: ['/wantlist'] },
   { chemin: '/playlists', cle: 'nav.playlists', actifSur: ['/playlists', '/playlist/'] },
@@ -38,6 +39,7 @@ export default function Header() {
   const { pathname } = useLocation()
   const [rechercheOuverte, setRechercheOuverte] = useState(false)
   const zoneRecherche = useRef(null)
+  const { theme } = useTheme()
 
   // Sur mobile, ouvre la recherche ET place le curseur dans le champ.
   // flushSync affiche le champ tout de suite (sinon React attendrait) :
@@ -117,6 +119,20 @@ export default function Header() {
               <Icone nom={rechercheOuverte ? 'fermer' : 'recherche'} />
             </button>
           )}
+
+          {/* Thème : bascule rapide clair ↔ sombre. Bouton « enfoncé » quand le
+              thème sombre est actif ; l'icône montre le thème affiché.
+              (Le choix « Auto » reste dans le pied de page.) */}
+          <button
+            type="button"
+            className="btn btn--icone btn--tertiaire entete__theme"
+            aria-pressed={theme === 'sombre'}
+            aria-label={t('theme.sombreBouton')}
+            title={t(theme === 'sombre' ? 'theme.versClair' : 'theme.versSombre')}
+            onClick={basculerTheme}
+          >
+            <Icone nom={theme === 'sombre' ? 'lune' : 'soleil'} />
+          </button>
 
           {utilisateur ? (
             <Link

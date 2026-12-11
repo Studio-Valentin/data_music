@@ -51,18 +51,19 @@ export default function Recherche() {
           <h1 data-anim>{q ? t('recherche.resultatsPour', { q }) : t('recherche.titreAccueil')}</h1>
         )}
         {!q && <p data-anim className="page__intro">{t('recherche.introAccueil')}</p>}
-        {!chargement && !erreur && (
-          <p className="page__compte" aria-live="polite">
-            {t('recherche.nombre', { count: affiches.length })}
-          </p>
-        )}
       </header>
 
-      <div className="mise-en-page-filtres">
-        <PanneauFiltres options={options} filtres={filtres} modifier={modifier} reinitialiser={reinitialiser} />
+      <PanneauFiltres
+        options={options}
+        filtres={filtres}
+        modifier={modifier}
+        reinitialiser={reinitialiser}
+        nombre={affiches.length}
+        compte={chargement || erreur ? null : t('filtres.resultats', { count: affiches.length })}
+      >
         {/* Une panne ne doit pas ressembler à « 0 disque » */}
         {erreur ? <EtatErreur erreur={erreur} recharger={recharger} /> : chargement ? <Chargement /> : <GrilleDisques disques={affiches} />}
-      </div>
+      </PanneauFiltres>
     </section>
   )
 }
