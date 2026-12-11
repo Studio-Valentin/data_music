@@ -3,6 +3,7 @@
 // Elle contient ce qui est commun à toutes les pages (en-tête,
 // pied de page) et décide quelle page afficher selon l'adresse (URL).
 // =============================================================
+import { lazy, Suspense } from 'react'
 import { Routes, Route, Navigate } from 'react-router-dom'
 
 import Header from './components/Header.jsx'
@@ -24,6 +25,11 @@ import Confidentialite from './pages/Confidentialite.jsx'
 import Lecteur from './components/Lecteur.jsx'
 import MessageGlobal from './components/MessageGlobal.jsx'
 
+// Le styleguide (catalogue des jetons et composants) n'existe qu'en
+// développement : `import.meta.env.DEV` vaut false au build, Vite
+// supprime alors ce code et la page n'est pas livrée en production.
+const Styleguide = import.meta.env.DEV ? lazy(() => import('./pages/Styleguide.jsx')) : null
+
 export default function App() {
   return (
     <>
@@ -44,6 +50,9 @@ export default function App() {
               n'affiche son contenu qu'à ceux qui ont le droit de le voir. */}
           <Route path="/u/:username" element={<ProfilPublic />} />
           <Route path="/confidentialite" element={<Confidentialite />} />
+          {Styleguide && (
+            <Route path="/styleguide" element={<Suspense fallback={null}><Styleguide /></Suspense>} />
+          )}
 
           {/* Tout le reste est réservé aux membres : <RouteProtegee> renvoie
               les visiteurs vers /connexion. ":id" est une partie variable de

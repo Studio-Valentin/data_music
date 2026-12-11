@@ -29,7 +29,7 @@
 .header__logo-disque {
   width: 24px; height: 24px;
   border-radius: 50%;
-  background: radial-gradient(circle, var(--color-accent) 0 25%, var(--color-vinyl) 26%);
+  background: radial-gradient(circle, var(--accent) 0 25%, var(--color-vinyl) 26%);
 }
 .header__nav {
   display: flex;

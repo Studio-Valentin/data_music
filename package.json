@@ -11,9 +11,13 @@
     "dev:api": "VITE_MODE_DONNEES=api vite",
     "build": "vite build",
     "lint": "oxlint",
+    "contrastes": "node scripts/contrastes.mjs",
     "preview": "vite preview --host"
   },
   "dependencies": {
+    "@fontsource-variable/space-grotesk": "^5.3.1",
+    "@fontsource/dm-mono": "^5.3.1",
+    "@fontsource/lato": "^5.3.1",
     "@gsap/react": "^2.1.2",
     "gsap": "^3.15.1",
     "i18next": "^27.2.5",
