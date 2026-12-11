@@ -8,6 +8,7 @@
 // =============================================================
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../context/AuthContext'
+import { useConfirmation } from '../context/ConfirmationContext'
 import { useLecteur } from '../context/LecteurContext'
 import { usePlaylists } from '../context/PlaylistsContext'
 import usePlaylistModifiable from '../hooks/usePlaylistModifiable'
@@ -17,6 +18,7 @@ import MenuPlaylist from './MenuPlaylist'
 
 export default function ActionsMorceau({ morceau }) {
   const { t } = useTranslation()
+  const confirmer = useConfirmation()
   const { utilisateur } = useAuth()
   const { retirerMorceau } = usePlaylists()
   const { retirerEntree } = useLecteur()
@@ -26,7 +28,7 @@ export default function ActionsMorceau({ morceau }) {
 
   async function supprimer() {
     // La suppression est définitive : on la fait confirmer
-    if (!window.confirm(t('lecteur.confirmerSuppression', { titre: morceau.titre, nom: playlist.nom }))) return
+    if (!(await confirmer({ titre: t('lecteur.confirmerSuppression', { titre: morceau.titre, nom: playlist.nom }), action: t('commun.supprimer'), danger: true }))) return
     try {
       await retirerMorceau(playlist.id, morceau.id)
       retirerEntree(morceau.cleFile)

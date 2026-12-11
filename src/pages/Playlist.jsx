@@ -27,6 +27,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../context/AuthContext'
+import { useConfirmation } from '../context/ConfirmationContext'
 import { usePlaylists } from '../context/PlaylistsContext'
 import { useLecteur } from '../context/LecteurContext'
 import { getPlaylist } from '../services/playlists'
@@ -68,6 +69,7 @@ const COMPARATEURS = {
 export default function Playlist() {
   const { id } = useParams()
   const { t } = useTranslation()
+  const confirmer = useConfirmation()
   const navigate = useNavigate()
   const location = useLocation()
   const { utilisateur } = useAuth()
@@ -215,7 +217,7 @@ export default function Playlist() {
     signaler('succes', actif ? 'playlist.smart.activee' : 'playlist.smart.desactivee')
   }
   async function supprimer() {
-    if (!window.confirm(t('playlist.confirmerSuppression', { nom: playlist.nom }))) return
+    if (!(await confirmer({ titre: t('playlist.confirmerSuppression', { nom: playlist.nom }), action: t('commun.supprimer'), danger: true }))) return
     try {
       await mesPlaylists.supprimer(playlist.id)
     } catch (err) {

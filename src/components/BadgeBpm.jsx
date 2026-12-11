@@ -7,6 +7,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TONALITES, nomDeNote } from '../utils/tonalite'
+import Icone from './Icone'
 
 export default function BadgeBpm({ morceau, onModifier }) {
   const { t, i18n } = useTranslation()
@@ -49,10 +50,10 @@ export default function BadgeBpm({ morceau, onModifier }) {
           ))}
         </select>
         <button type="submit" className="btn btn--petit btn--plein" aria-label={t('commun.enregistrer')}>
-          ✓
+          <Icone nom="valider" taille={16} />
         </button>
         <button type="button" className="btn btn--petit" aria-label={t('commun.annuler')} onClick={() => setSaisie(null)}>
-          ✕
+          <Icone nom="fermer" taille={16} />
         </button>
         {erreur && (
           <small className="bpm-form__erreur" role="alert">

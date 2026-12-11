@@ -10,11 +10,14 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../context/AuthContext'
+import { useConfirmation } from '../context/ConfirmationContext'
 import { usePlaylists } from '../context/PlaylistsContext'
 import { getAbonnes } from '../services/social'
+import Icone from './Icone'
 
 export default function Collaborateurs({ playlist, estProprietaire, estCollaborateur }) {
   const { t } = useTranslation()
+  const confirmer = useConfirmation()
   const navigate = useNavigate()
   const { utilisateur } = useAuth()
   const { ajouterCollaborateur, retirerCollaborateur } = usePlaylists()
@@ -53,7 +56,7 @@ export default function Collaborateurs({ playlist, estProprietaire, estCollabora
   }
 
   async function retirer(username) {
-    if (!window.confirm(t('playlist.collaborateurs.confirmerRetrait', { username }))) return
+    if (!(await confirmer({ titre: t('playlist.collaborateurs.confirmerRetrait', { username }), action: t('commun.retirer'), danger: true }))) return
     try {
       await retirerCollaborateur(playlist.id, username)
       signaler('succes', 'playlist.collaborateurs.retire', { username })
@@ -63,7 +66,7 @@ export default function Collaborateurs({ playlist, estProprietaire, estCollabora
   }
 
   async function quitter() {
-    if (!window.confirm(t('playlist.collaborateurs.confirmerDepart', { nom: playlist.nom }))) return
+    if (!(await confirmer({ titre: t('playlist.collaborateurs.confirmerDepart', { nom: playlist.nom }), action: t('commun.quitter'), danger: true }))) return
     try {
       await retirerCollaborateur(playlist.id, utilisateur.username)
       navigate('/playlists')
@@ -85,7 +88,7 @@ export default function Collaborateurs({ playlist, estProprietaire, estCollabora
               <Link to={`/u/${c.username}`}>@{c.username}</Link>
               {estProprietaire && (
                 <button type="button" className="collaborateurs__retirer" onClick={() => retirer(c.username)} aria-label={t('playlist.collaborateurs.retirer', { username: c.username })}>
-                  ✕
+                  <Icone nom="fermer" taille={16} />
                 </button>
               )}
             </li>

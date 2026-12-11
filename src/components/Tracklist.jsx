@@ -12,6 +12,7 @@ import { useLecteur } from '../context/LecteurContext'
 import { morceauxDuDisque } from '../utils/morceaux'
 import Egaliseur from './Egaliseur'
 import MenuPlaylist from './MenuPlaylist'
+import Icone from './Icone'
 
 export default function Tracklist({ disque }) {
   const { t } = useTranslation()
@@ -36,7 +37,7 @@ export default function Tracklist({ disque }) {
                 {/* Au survol, l'icône ▶ remplace la position (comme sur les lecteurs de musique) */}
                 <span className="tracklist__position">{enCours ? <Egaliseur actif={joue} /> : m.position}</span>
                 <span className="tracklist__icone" aria-hidden="true">
-                  {joue ? '⏸' : '▶'}
+                  <Icone nom={joue ? 'pause' : 'lecture'} taille={18} />
                 </span>
               </button>
               <span className="tracklist__titre">{m.titre}</span>

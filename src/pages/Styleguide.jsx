@@ -13,6 +13,10 @@
 // =============================================================
 import { useEffect, useState } from 'react'
 import { contraste } from '../utils/contraste'
+import { useConfirmation } from '../context/ConfirmationContext'
+import Icone, { NOMS_ICONES } from '../components/Icone'
+import EtatVide from '../components/EtatVide'
+import Chargement from '../components/Chargement'
 import '../styles/styleguide.css'
 
 const COULEURS = [
@@ -82,6 +86,20 @@ function Section({ id, titre, children }) {
 
 export default function Styleguide() {
   const v = useJetons()
+  const confirmer = useConfirmation()
+  const [actif, setActif] = useState(true)
+  const [onglet, setOnglet] = useState(0)
+  const [reponse, setReponse] = useState(null)
+
+  async function essayerConfirmation() {
+    const ok = await confirmer({
+      titre: 'Supprimer la playlist « Warm up du vendredi » ?',
+      texte: 'Ses 24 morceaux seront retirés. Cette action est définitive.',
+      action: 'Supprimer',
+      danger: true,
+    })
+    setReponse(ok ? 'Confirmé' : 'Annulé')
+  }
 
   return (
     <div className="guide">
@@ -199,11 +217,131 @@ export default function Styleguide() {
               <span className="guide__cible" />
               <span className="guide__legende">32 · souris</span>
             </span>
-            <button type="button" className="guide__bouton">Bouton</button>
+            <button type="button" className="btn btn--plein">Bouton</button>
             <a href="#guide-couleurs">Un lien</a>
           </div>
         </Section>
       </div>
+
+      <h2 className="guide__partie">Composants</h2>
+
+      <Section id="boutons" titre="Boutons">
+        <div className="guide__rangee">
+          <button type="button" className="btn btn--plein">Créer une playlist</button>
+          <button type="button" className="btn">Importer</button>
+          <button type="button" className="btn btn--tertiaire">Effacer</button>
+          <button type="button" className="btn btn--danger">Supprimer</button>
+          <button type="button" className="btn btn--lien">Voir tout</button>
+        </div>
+        <div className="guide__rangee">
+          <button type="button" className="btn btn--plein btn--petit">Petit</button>
+          <button type="button" className="btn btn--plein">Normal</button>
+          <button type="button" className="btn btn--plein btn--grand"><Icone nom="lecture" taille={18} /> Grand</button>
+          <button type="button" className="btn" aria-pressed="true"><Icone nom="valider" taille={16} /> Collection</button>
+          <button type="button" className="btn" aria-pressed="false"><Icone nom="ajouter" taille={16} /> Wantlist</button>
+          <button type="button" className="btn btn--icone" aria-label="Partager"><Icone nom="partager" /></button>
+          <button type="button" className="btn btn--icone btn--tertiaire" aria-label="Autres actions"><Icone nom="plus" /></button>
+          <button type="button" className="btn btn--plein" disabled>Désactivé</button>
+        </div>
+      </Section>
+
+      <div className="guide__deux">
+        <Section id="champs" titre="Champs">
+          <label className="champ">
+            Nom de la playlist
+            <input type="text" defaultValue="Warm up du vendredi" />
+          </label>
+          <label className="champ">
+            Trier par
+            <select defaultValue="recent"><option value="recent">Ajout récent</option><option value="bpm">BPM</option></select>
+          </label>
+          <label className="champ">
+            Adresse e-mail
+            <input type="email" defaultValue="adresse@" aria-invalid="true" aria-describedby="guide-erreur-email" />
+            <small id="guide-erreur-email" className="guide__erreur">Adresse e-mail incomplète.</small>
+          </label>
+          <div className="recherche">
+            <input className="recherche__champ" type="search" placeholder="Cherche un disque, un artiste, @membre" aria-label="Recherche" />
+            <button type="button" className="recherche__bouton" aria-label="Lancer la recherche"><Icone nom="recherche" /></button>
+          </div>
+        </Section>
+
+        <Section id="controles" titre="Cases, interrupteur, étoiles">
+          <label className="case"><input type="checkbox" defaultChecked /> <span className="case__libelle">Électronique</span> <span className="case__nombre">128</span></label>
+          <label className="case"><input type="checkbox" /> <span className="case__libelle">Jazz</span> <span className="case__nombre">17</span></label>
+          <button type="button" role="switch" aria-checked={actif} className="interrupteur" onClick={() => setActif(!actif)}>
+            <span className="interrupteur__piste"><span className="interrupteur__bouton" /></span>
+            Smart playlist
+          </button>
+          <span className="etoiles" aria-label="Note : 4 sur 5">
+            {[1, 2, 3, 4, 5].map((n) => (
+              <span key={n} className="etoiles__etoile">
+                <span aria-hidden="true" className={n <= 4 ? 'pleine' : ''}><Icone nom={n <= 4 ? 'etoilePleine' : 'etoile'} taille={22} /></span>
+              </span>
+            ))}
+          </span>
+        </Section>
+      </div>
+
+      <div className="guide__deux">
+        <Section id="tags" titre="Badges et filtres actifs">
+          <div className="guide__rangee">
+            <span className="badge">12</span>
+            <span className="badge badge--accent">Nouveau</span>
+            <ul className="puces">
+              <li><button type="button" className="puce">Électronique <Icone nom="fermer" taille={14} /></button></li>
+              <li><button type="button" className="puce">110–126 BPM <Icone nom="fermer" taille={14} /></button></li>
+            </ul>
+          </div>
+        </Section>
+
+        <Section id="onglets" titre="Onglets">
+          <div className="onglets" role="tablist" aria-label="Exemple d'onglets">
+            {['Mes playlists', 'Suivies', 'À plusieurs'].map((nom, i) => (
+              <button key={nom} type="button" role="tab" aria-selected={onglet === i} className="onglets__onglet" onClick={() => setOnglet(i)}>
+                {nom}
+              </button>
+            ))}
+          </div>
+        </Section>
+      </div>
+
+      <div className="guide__deux">
+        <Section id="messages" titre="Messages et confirmation">
+          <p className="message message--succes">Playlist créée.</p>
+          <p className="message message--erreur">Impossible d'enregistrer. Réessaie dans un instant.</p>
+          <div className="guide__rangee">
+            <button type="button" className="btn btn--danger" onClick={essayerConfirmation}>Ouvrir la confirmation</button>
+            {reponse && <span className="guide__role" role="status">Réponse : {reponse}</span>}
+          </div>
+        </Section>
+
+        <Section id="chargement" titre="Chargement">
+          <div className="guide__squelettes" aria-hidden="true">
+            <span className="squelette squelette--carre" />
+            <span className="squelette squelette--texte" style={{ width: '80%' }} />
+            <span className="squelette squelette--texte" style={{ width: '50%' }} />
+          </div>
+          <Chargement />
+        </Section>
+      </div>
+
+      <Section id="vide" titre="État vide">
+        <EtatVide icone="playlist" titre="Aucune playlist" texte="Crée-en une ou importe la tienne depuis rekordbox ou YouTube.">
+          <button type="button" className="btn btn--plein"><Icone nom="ajouter" taille={16} /> Créer une playlist</button>
+        </EtatVide>
+      </Section>
+
+      <Section id="icones" titre="Icônes">
+        <ul className="guide__icones">
+          {NOMS_ICONES.map((nom) => (
+            <li key={nom} className="guide__icone">
+              <Icone nom={nom} taille={24} />
+              <code>{nom}</code>
+            </li>
+          ))}
+        </ul>
+      </Section>
     </div>
   )
 }

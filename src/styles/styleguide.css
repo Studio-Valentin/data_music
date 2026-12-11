@@ -99,12 +99,25 @@
 .guide__piste:hover .guide__disque,
 .guide__piste:focus-visible .guide__disque { transform: translateX(160px) rotate(270deg); }
 
-/* ---------- Bouton témoin (le vrai composant arrive avec la PR suivante) ---------- */
-.guide__bouton {
-  height: 40px; padding: 0 18px;
-  border: 0; border-radius: var(--rayon-plein);
-  background: var(--texte); color: var(--sur-texte);
-  font-weight: 700; cursor: pointer;
-  transition: background var(--duree-rapide) var(--courbe);
+/* ---------- Partie « Composants » ---------- */
+.guide__partie {
+  margin: var(--esp-8) 0 0;
+  padding-top: var(--esp-8);
+  border-top: 1px solid var(--trait);
+  font-size: var(--taille-titre-1);
 }
-.guide__bouton:hover { background: var(--survol-fonce); }
+.guide__erreur { color: var(--danger); }
+.guide__squelettes { display: grid; gap: var(--esp-1); width: 180px; }
+.guide__icones {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; gap: var(--esp-2);
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+}
+.guide__icone {
+  display: flex; flex-direction: column; align-items: center; gap: var(--esp-2);
+  padding: var(--esp-3) var(--esp-2);
+  border-radius: var(--rayon-option);
+  background: var(--surface);
+  border: 1px solid var(--trait);
+}
+.guide__icone code { font-size: var(--taille-etiquette); color: var(--texte-doux); }
