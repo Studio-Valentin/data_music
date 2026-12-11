@@ -1,60 +1,144 @@
 // =============================================================
-// Header.jsx — En-tête du site : logo, barre de recherche,
-// navigation, accès au compte et choix de la langue.
+// Header.jsx — En-tête du site : logo, recherche, navigation,
+// accès au compte. (La langue est détectée : voir i18n/index.js.)
+//
+// Deux présentations, choisies par le CSS selon la largeur :
+//  - bureau (≥ 768 px) : logo, champ de recherche, liens Accueil /
+//    Collection / Wantlist / Playlists, avatar ;
+//  - mobile : logo, loupe (déplie la recherche sous l'en-tête), avatar.
+//    Les liens passent dans la barre d'onglets du bas (BarreOnglets).
+//
+// La loupe mobile et l'onglet « Recherche » ouvrent le même champ :
+// l'onglet envoie l'événement OUVRIR_RECHERCHE, écouté ici.
 // =============================================================
-import { Link, NavLink } from 'react-router-dom'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../context/AuthContext'
 import BarreRecherche from './BarreRecherche.jsx'
-import LanguageSwitcher from './LanguageSwitcher.jsx'
 import Avatar from './Avatar.jsx'
+import Icone from './Icone.jsx'
+import Logo from './Logo.jsx'
+import { estActif, OUVRIR_RECHERCHE } from '../utils/navigation'
 
-// Liens du menu, visibles uniquement une fois connecté.
-// Pour ajouter une page, ajoutez une ligne ici
-// (et la clé de traduction correspondante dans les fichiers JSON).
+// Liens du menu bureau, visibles une fois connecté.
+// Pour ajouter une page : une ligne ici (et la clé de traduction dans les
+// fichiers JSON). `actifSur` liste les débuts d'adresse qui allument le lien.
 const LIENS_MEMBRE = [
-  { chemin: '/playlists', cle: 'nav.playlists' },
-  { chemin: '/collection', cle: 'nav.collection' },
-  { chemin: '/wantlist', cle: 'nav.wantlist' },
+  { chemin: '/', cle: 'nav.accueil', actifSur: ['/'] },
+  { chemin: '/collection', cle: 'nav.collection', actifSur: ['/collection'] },
+  { chemin: '/wantlist', cle: 'nav.wantlist', actifSur: ['/wantlist'] },
+  { chemin: '/playlists', cle: 'nav.playlists', actifSur: ['/playlists', '/playlist/'] },
 ]
 
 export default function Header() {
   const { t } = useTranslation()
   const { utilisateur } = useAuth()
+  const { pathname } = useLocation()
+  const [rechercheOuverte, setRechercheOuverte] = useState(false)
+  const zoneRecherche = useRef(null)
+
+  // Sur mobile, ouvre la recherche ET place le curseur dans le champ.
+  // flushSync affiche le champ tout de suite (sinon React attendrait) :
+  // le focus a lieu pendant le geste de l'utilisateur, condition pour
+  // que l'iPhone ouvre son clavier.
+  // (useCallback : la fonction reste la même d'un affichage à l'autre.)
+  const ouvrirRecherche = useCallback(() => {
+    flushSync(() => setRechercheOuverte(true))
+    zoneRecherche.current?.querySelector('input')?.focus()
+  }, [])
+
+  // L'onglet « Recherche » de la barre du bas passe par un événement.
+  useEffect(() => {
+    window.addEventListener(OUVRIR_RECHERCHE, ouvrirRecherche)
+    return () => window.removeEventListener(OUVRIR_RECHERCHE, ouvrirRecherche)
+  }, [ouvrirRecherche])
+
+  // En changeant de page, la recherche mobile se replie (sauf à l'accueil,
+  // où elle reste visible : c'est la page de recherche).
+  const [cheminPrecedent, setCheminPrecedent] = useState(pathname)
+  if (pathname !== cheminPrecedent) {
+    setCheminPrecedent(pathname)
+    setRechercheOuverte(false)
+  }
+  const rechercheVisible = rechercheOuverte || pathname === '/'
 
   return (
-    <header className="header">
-      <Link to="/" className="header__logo">
-        {/* Petit vinyle dessiné en CSS */}
-        <span className="header__logo-disque" aria-hidden="true" />
-        Moodio
-      </Link>
+    <>
+      {/* Lien d'évitement : premier élément atteint avec Tab, il permet de
+          sauter l'en-tête. Invisible tant qu'il n'a pas le focus. */}
+      <a
+        href="#contenu"
+        className="lien-evitement"
+        onClick={(e) => {
+          e.preventDefault()
+          document.getElementById('contenu')?.focus()
+        }}
+      >
+        {t('nav.allerAuContenu')}
+      </a>
 
-      <BarreRecherche />
+      <header className="entete" data-recherche={rechercheVisible ? 'ouverte' : 'fermee'}>
+        <div className="entete__interieur">
+          <Link to="/" className="entete__logo" aria-label={t('nav.logo')}>
+            <Logo hauteur={24} />
+          </Link>
 
-      <nav className="header__nav" aria-label={t('nav.principale')}>
-        {utilisateur ? (
-          <>
-            {LIENS_MEMBRE.map((lien) => (
-              // NavLink ajoute la classe "active" au lien de la page affichée
-              <NavLink key={lien.chemin} to={lien.chemin} className="header__link">
-                {t(lien.cle)}
-              </NavLink>
-            ))}
-            {/* Bouton "Mon profil" avec la photo (ou l'initiale) de l'utilisateur */}
-            <NavLink to="/profil" className="btn btn--petit header__profil">
+          <div ref={zoneRecherche} id="entete-recherche" className="entete__recherche">
+            <BarreRecherche />
+          </div>
+
+          {utilisateur && (
+            <nav className="entete__nav" aria-label={t('nav.principale')}>
+              {LIENS_MEMBRE.map((lien) => (
+                <Link
+                  key={lien.chemin}
+                  to={lien.chemin}
+                  className="entete__lien"
+                  aria-current={estActif(pathname, lien.actifSur) ? 'page' : undefined}
+                >
+                  {t(lien.cle)}
+                </Link>
+              ))}
+            </nav>
+          )}
+
+          {/* Mobile : la loupe déplie le champ de recherche sous l'en-tête */}
+          {pathname !== '/' && (
+            <button
+              type="button"
+              className="btn btn--icone btn--tertiaire entete__loupe"
+              aria-expanded={rechercheOuverte}
+              aria-controls="entete-recherche"
+              aria-label={t('recherche.label')}
+              onClick={() => (rechercheOuverte ? setRechercheOuverte(false) : ouvrirRecherche())}
+            >
+              <Icone nom={rechercheOuverte ? 'fermer' : 'recherche'} />
+            </button>
+          )}
+
+          {utilisateur ? (
+            <Link
+              to="/profil"
+              className="entete__compte"
+              aria-label={t('nav.profil')}
+              aria-current={pathname === '/profil' ? 'page' : undefined}
+            >
               <Avatar utilisateur={utilisateur} taille="petite" />
-              {t('nav.profil')}
-            </NavLink>
-          </>
-        ) : (
-          <NavLink to="/connexion" className="btn btn--petit">
-            {t('nav.connexion')}
-          </NavLink>
-        )}
-
-        <LanguageSwitcher />
-      </nav>
-    </header>
+            </Link>
+          ) : (
+            <div className="entete__visiteur">
+              <Link to="/connexion" className="btn btn--tertiaire btn--petit">
+                {t('nav.connexion')}
+              </Link>
+              <Link to="/connexion?mode=inscription" className="btn btn--plein btn--petit entete__inscription">
+                {t('nav.inscription')}
+              </Link>
+            </div>
+          )}
+        </div>
+      </header>
+    </>
   )
 }

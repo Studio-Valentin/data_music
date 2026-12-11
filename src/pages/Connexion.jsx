@@ -30,7 +30,16 @@ export default function Connexion() {
   const [params] = useSearchParams()
   const retour = adresseDeRetour(params)
 
-  const [mode, setMode] = useState('connexion')
+  // ?mode=inscription (bouton « Créer un compte » de l'en-tête) ouvre
+  // directement l'onglet d'inscription. Si l'adresse change alors qu'on est
+  // déjà sur la page, on suit (comparaison pendant l'affichage, sans effet).
+  const modeUrl = params.get('mode') === 'inscription' ? 'inscription' : 'connexion'
+  const [mode, setMode] = useState(modeUrl)
+  const [modeUrlPrecedent, setModeUrlPrecedent] = useState(modeUrl)
+  if (modeUrl !== modeUrlPrecedent) {
+    setModeUrlPrecedent(modeUrl)
+    setMode(modeUrl)
+  }
   const [email, setEmail] = useState('')
   const [motDePasse, setMotDePasse] = useState('')
   const [invitation, setInvitation] = useState('')

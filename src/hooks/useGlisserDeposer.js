@@ -69,11 +69,17 @@ export default function useGlisserDeposer({ actif, deplacer }) {
     }
 
     // Défilement automatique près des bords. Les bords « utiles » sont le bas
-    // de l'en-tête (fixé en haut) et le haut du lecteur (fixé en bas).
+    // de l'en-tête (fixé en haut) et le haut du lecteur ou des onglets (en bas).
     function defiler() {
       if (s.lance) {
-        const haut = Math.max(0, document.querySelector('.header')?.getBoundingClientRect().bottom ?? 0)
-        const bas = document.querySelector('.lecteur')?.getBoundingClientRect().top ?? window.innerHeight
+        const haut = Math.max(0, document.querySelector('.entete')?.getBoundingClientRect().bottom ?? 0)
+        // Bas utile : le haut du lecteur ou de la barre d'onglets mobile, s'ils
+        // sont affichés (une hauteur nulle = masqué par le CSS).
+        const hautDe = (selecteur) => {
+          const r = document.querySelector(selecteur)?.getBoundingClientRect()
+          return r?.height ? r.top : Infinity
+        }
+        const bas = Math.min(window.innerHeight, hautDe('.lecteur'), hautDe('.barre-onglets'))
         let vitesse = 0
         if (s.dernierY < haut + MARGE_DEFILEMENT) vitesse = -Math.ceil((haut + MARGE_DEFILEMENT - s.dernierY) / 5)
         else if (s.dernierY > bas - MARGE_DEFILEMENT) vitesse = Math.ceil((s.dernierY - (bas - MARGE_DEFILEMENT)) / 5)

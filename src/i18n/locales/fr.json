@@ -14,10 +14,16 @@
     "principale": "Navigation principale",
     "profil": "Mon profil",
     "connexion": "Connexion",
-    "langue": "Changer de langue",
     "collection": "Collection",
     "wantlist": "Wantlist",
-    "playlists": "Playlists"
+    "playlists": "Playlists",
+    "accueil": "Accueil",
+    "recherche": "Recherche",
+    "profilCourt": "Profil",
+    "inscription": "Créer un compte",
+    "logo": "Moodio, accueil",
+    "allerAuContenu": "Aller au contenu",
+    "listes": "Collection ou wantlist"
   },
   "recherche": {
     "label": "Rechercher un disque",
