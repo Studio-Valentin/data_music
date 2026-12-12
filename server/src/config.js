@@ -114,7 +114,7 @@ function lireYouTube(env) {
   }
 }
 
-// Catalogue Discogs : FACULTATIF. Sans identifiants, le site garde le catalogue de démo.
+// Catalogue Discogs : FACULTATIF. Sans identifiants, le catalogue est indisponible (503).
 // Deux façons de s'identifier auprès de Discogs :
 //   - la clé et le secret de l'application Moodio (DISCOGS_CONSUMER_KEY + _SECRET),
 //     qui vont ensemble : un seul des deux est une erreur de saisie ;

@@ -107,7 +107,7 @@ const attendreImport = async (nav) => {
   throw new Error('import trop long')
 }
 
-test('sans clé Discogs : catalogue indisponible, le site garde la démo', async () => {
+test('sans clé Discogs : catalogue indisponible', async () => {
   const v = sansCle.nouveau()
   assert.deepEqual((await v.appel('GET', '/catalogue/etat')).corps, { discogs: false, bpm: false })
   assert.equal((await v.appel('GET', '/catalogue/recherche?q=daft')).statut, 503)
@@ -298,4 +298,36 @@ test('client : l’arrière-plan laisse une réserve aux visiteurs, sans les blo
   attentes[0].fin()
   await cinquieme
   assert.equal(envoyes.at(-1), '/fond')
+})
+
+test('catalogue de l’accueil : disques Discogs des playlists publiques, pour tous', async () => {
+  const morceau = (id, disqueId) => ({ id, titre: 'Titre ' + id, artiste: 'Artiste', disqueId, videoId: null, bpm: null, tonalite: null })
+  const creer = async (nav, nom, morceaux, publique) => {
+    const p = (await nav.appel('POST', '/playlists', { nom, morceaux })).corps
+    if (publique) await nav.appel('PATCH', '/playlists/' + p.id, { estPublique: true })
+  }
+  const dora = t.nouveau()
+  await dora.inscrire('dora@exemple.fr')
+  await dora.appel('PUT', '/profil/username', { username: 'dora' })
+  await dora.appel('PATCH', '/profil', { estPublic: true })
+  const eve = t.nouveau()
+  await eve.inscrire('eve@exemple.fr')
+  await eve.appel('PUT', '/profil/username', { username: 'eve' })
+  await eve.appel('PATCH', '/profil', { estPublic: false })
+
+  const v = t.nouveau()
+  assert.deepEqual((await v.appel('GET', '/catalogue/accueil')).corps, []) // aucune playlist publique
+
+  // Publique : 249504 (fiche Discogs), 101 (résumé connu), un id de l'ancienne démo, un morceau sans disque
+  await creer(dora, 'Publique', [morceau('a', '249504'), morceau('b', '101'), morceau('c', 'daft-punk-homework'), morceau('d', null), morceau('e', '249504')], true)
+  await creer(dora, 'Privée', [morceau('f', '102')], false)
+  await creer(eve, 'Profil privé', [morceau('g', '103')], true)
+
+  const r = await v.appel('GET', '/catalogue/accueil') // visiteur sans compte
+  assert.equal(r.statut, 200)
+  assert.deepEqual(r.corps.map((d) => d.id).sort(), ['101', '249504']) // sans doublon
+  assert.equal(r.corps.find((d) => d.id === '249504').title, 'Homework')
+  assert.equal(r.corps[0].tracklist, undefined) // des résumés, pas les fiches complètes
+  assert.equal((await dora.appel('GET', '/catalogue/accueil')).corps.length, 2) // pareil connecté
+  assert.equal((await sansCle.nouveau().appel('GET', '/catalogue/accueil')).statut, 503)
 })

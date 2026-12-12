@@ -15,7 +15,6 @@ import { useAuth } from '../context/AuthContext'
 import { usePlaylists } from '../context/PlaylistsContext'
 import { lancerAnalyse, suivreAnalyse } from '../services/playlists'
 import { etatCatalogue } from '../services/catalogue'
-import { MODE_API } from '../services/mode'
 import useChargement from '../hooks/useChargement'
 import Icone from './Icone'
 
@@ -66,7 +65,7 @@ export default function AnalysePlaylist({ playlist }) {
   }, [etat])
 
   // Sans Discogs ni GetSongBPM sur le serveur, rien à proposer
-  const disponible = !MODE_API || services?.discogs || services?.bpm
+  const disponible = services?.discogs || services?.bpm
   if (!disponible || playlist.morceaux.length === 0) return null
 
   async function lancer() {
@@ -112,7 +111,7 @@ export default function AnalysePlaylist({ playlist }) {
             {t('playlist.analyse.bouton')}
           </button>
           <p className="note-bas" id="analyse-titre">
-            {t(MODE_API ? 'playlist.analyse.explication' : 'playlist.analyse.explicationDemo')}
+            {t('playlist.analyse.explication')}
           </p>
         </div>
       )}

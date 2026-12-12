@@ -7,7 +7,7 @@
 // - aucun disque (ex. morceaux rekordbox non reliés à un vinyle) : une
 //   « pochette » aux couleurs de la playlist, avec ses initiales.
 //
-// Les pochettes Discogs sont affichées depuis Discogs. Un disque de démo
+// Les pochettes Discogs sont affichées depuis Discogs. Un disque sans image
 // (ou une image qui ne se charge pas) garde sa pochette générée : deux
 // couleurs tirées de son identifiant.
 // =============================================================

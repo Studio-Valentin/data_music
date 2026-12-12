@@ -152,8 +152,6 @@
   "auth": {
     "email": "Email address",
     "motDePasse": "Password",
-    "ou": "or",
-    "continuerAvec": "Continue with {{fournisseur}}",
     "fournisseurs": {
       "google": "Google",
       "apple": "Apple",
@@ -170,17 +168,6 @@
       "bouton": "Create my account",
       "aide": "At least 8 characters.",
       "conditions": "By creating an account, you accept our terms:"
-    },
-    "oubli": {
-      "titre": "Forgot password",
-      "lien": "Forgot your password?",
-      "bouton": "Send me a reset link",
-      "retour": "Back to log in",
-      "envoye": "If an account exists for {{email}}, a reset link has just been sent (simulated)."
-    },
-    "demo": {
-      "texte": "To try it out, use the demo account:",
-      "remplir": "Fill in automatically"
     },
     "erreurs": {
       "emailInvalide": "Invalid email address.",
@@ -270,9 +257,8 @@
     }
   },
   "pied": {
-    "demo": "Prototype — catalogue and accounts are demo data.",
     "discogs": "With the Discogs API, the “Data provided by Discogs” notice will appear here.",
-    "api": "Prototype — the catalogue is a demo selection.",
+    "api": "The Discogs catalogue is unavailable right now.",
     "discogsNote": "The catalogue and covers come from Discogs, the collaborative music database.",
     "bpm": "BPM and keys provided by",
     "credits": "Credits"
@@ -472,7 +458,6 @@
     "analyse": {
       "bouton": "Analyse the playlist",
       "explication": "Finds on Discogs the vinyl of tracks that have none, along with their BPM and key. You then choose what to keep.",
-      "explicationDemo": "Demo: finds vinyls among the demo records. With the server, Discogs, BPM and key are searched too.",
       "enCours": "Analysing: {{fait}} / {{total}} tracks…",
       "quitter": "You can leave the page: the analysis goes on, and its results will wait for you here.",
       "titre": "Analysis results",
@@ -497,8 +482,7 @@
       "avertissements": {
         "discogs": "Discogs did not answer: some vinyls were not searched. Try again later.",
         "bpm": "GetSongBPM did not answer: some BPMs were not searched. Try again later.",
-        "bpmLimite": "BPM search limit reached for now: try again in an hour for the rest.",
-        "demo": "Demo: vinyls searched among the demo records, without BPM or key."
+        "bpmLimite": "BPM search limit reached for now: try again in an hour for the rest."
       }
     },
     "plusActions": "More actions",
@@ -541,7 +525,6 @@
       "libelle": "Link to a YouTube playlist",
       "bouton": "Read the playlist",
       "aide": "The playlist must be public (or “unlisted”). 1,000 videos at most.",
-      "demo": "Demo version: any playlist link shows an example.",
       "conditions": "By importing, you accept YouTube’s terms.",
       "retour": "Choose another playlist",
       "ignores_one": "{{count}} video skipped (private, deleted, duplicate or beyond 1,000).",
@@ -656,8 +639,7 @@
       "pseudo": "This Discogs username is not valid.",
       "utilisateur": "No Discogs account has this name.",
       "prive": "This list is private on Discogs. Make it public (Settings › Privacy), then try again.",
-      "enCours": "An import is already running.",
-      "demo": "Discogs import does not exist in demo mode."
+      "enCours": "An import is already running."
     }
   },
   "youtube": {
@@ -672,7 +654,6 @@
   "legal": {
     "titre": "Privacy and terms",
     "intro": "Moodio is a personal website, open by invitation, with no advertising or audience tracking.",
-    "demo": "Demo version: your data stays in your browser.",
     "liens": {
       "youtube": "YouTube Terms of Service",
       "google": "Google Privacy Policy"

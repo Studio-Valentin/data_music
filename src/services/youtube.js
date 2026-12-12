@@ -1,12 +1,9 @@
 // =============================================================
 // youtube.js — Import d'une playlist YouTube.
-// Choisit la version démo (navigateur) ou API (serveur) : voir mode.js.
+// Les données sont sur le serveur (dossier server/) : voir api/youtube.js.
 // =============================================================
-import * as demo from './demo/youtube'
-import * as api from './api/youtube'
-import { MODE_API } from './mode'
 
-export const {
+export {
   etatYouTube,
   lirePlaylistYouTube,
-} = MODE_API ? api : demo
+} from './api/youtube'

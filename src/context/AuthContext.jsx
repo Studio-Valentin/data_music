@@ -60,12 +60,10 @@ export function AuthProvider({ children }) {
     doitChoisirUsername: Boolean(utilisateur) && !utilisateur.username,
     inscription: (email, mdp, invitation) => actualiser(() => auth.inscription(email, mdp, invitation)),
     connexion: (email, mdp) => actualiser(() => auth.connexion(email, mdp)),
-    connexionFournisseur: (f) => actualiser(() => auth.connexionFournisseur(f)),
     definirUsername: (nom) => actualiser(() => auth.definirUsername(nom)),
     passerUsername: () => actualiser(() => auth.passerUsername()),
     modifierProfil: (changements) => actualiser(() => auth.modifierProfil(changements)),
     verifierUsername: auth.verifierUsername,
-    motDePasseOublie: auth.motDePasseOublie,
     changerMotDePasse: auth.changerMotDePasse,
     deconnexion: async () => {
       await auth.deconnexion()

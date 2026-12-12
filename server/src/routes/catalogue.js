@@ -3,6 +3,7 @@
 //
 // Lecture (ouverte à tous, même aux visiteurs) :
 //   GET /catalogue/etat                  → { discogs, bpm } (true | false)
+//   GET /catalogue/accueil               → disques des playlists publiques
 //   GET /catalogue/recherche?q=          → disques (vinyles)
 //   GET /catalogue/suggestions?q=        → artistes, labels, disques
 //   GET /catalogue/disques/:id           → fiche complète
@@ -21,6 +22,7 @@ import { lireListes } from './listes.js'
 const MAX_PAR_LISTE = 20000 // comme pour un ajout à la main (voir listes.js)
 const PAGES_MAX = 50 // 50 pages de 100 : 5 000 disques par liste et par import
 const LISTES = ['collection', 'wantlist']
+const ACCUEIL_MAX = 120 // disques au plus dans le catalogue de l'accueil
 
 const idDiscogs = (valeur) => {
   if (typeof valeur !== 'string' || !/^\d{1,12}$/.test(valeur)) throw introuvable()
@@ -41,6 +43,51 @@ export default async function catalogue(app, { base, catalogue: cat, securite, b
 
   // bpm : GetSongBPM actif (le site affiche alors le lien demandé par GetSongBPM)
   app.get('/catalogue/etat', async () => ({ discogs: cat.actif, bpm: Boolean(bpm?.actif) }))
+
+  // ---------- Catalogue de l'accueil (« Explorer le catalogue ») ----------
+  // Ouvert à tous, connecté ou non. Ce sont les disques DISCOGS des morceaux
+  // des playlists que leurs auteurs montrent à tout le monde : même règle
+  // que les « playlists publiques du moment » (playlist publique, profil
+  // public, username choisi). Les disques les plus récemment ajoutés d'abord.
+  // Un morceau sans disque, ou venu d'ailleurs que Discogs, est ignoré.
+  app.get('/catalogue/accueil', async (requete, reponse) => {
+    verifierActif()
+    const ids = (
+      await base('playlist_morceaux as m')
+        .join('playlists as p', 'p.id', 'm.playlist_id')
+        .join('utilisateurs as u', 'u.id', 'p.proprietaire_id')
+        .where({ 'p.est_publique': true, 'u.est_public': true })
+        .whereNotNull('u.username')
+        .whereRaw("m.disque_id REGEXP '^[0-9]{1,12}$'")
+        .groupBy('m.disque_id')
+        .orderByRaw('MAX(m.ajoute_le) DESC')
+        .limit(ACCUEIL_MAX)
+        .select('m.disque_id')
+    ).map((l) => l.disque_id)
+    if (!ids.length) return []
+    const disques = await cat.resumes(ids)
+    // Les fiches jamais lues arrivent au fil des visites (cat.resumes en
+    // demande quelques-unes à chaque fois) : on les complète aussi en
+    // arrière-plan, pour que l'accueil soit vite entier.
+    if (disques.length < ids.length) completerEnFond(ids)
+    publique(reponse, 60)
+    return disques
+  })
+
+  // Une seule tâche d'arrière-plan à la fois ; elle passe après les visiteurs
+  // (option fond du client Discogs) et s'arrête à la première erreur.
+  let completion = null
+  function completerEnFond(ids) {
+    if (completion) return
+    completion = (async () => {
+      const connus = new Set((await base('catalogue_cache').whereIn('cle', ids.map((id) => `resume:${id}`)).select('cle')).map((l) => l.cle.slice('resume:'.length)))
+      for (const id of ids.filter((x) => !connus.has(x))) await cat.disque(id, { fond: true })
+    })()
+      .catch((e) => app.log.warn({ genre: e.code ?? e.name }, 'catalogue de l’accueil'))
+      .finally(() => {
+        completion = null
+      })
+  }
 
   app.get('/catalogue/recherche', async (requete, reponse) => {
     verifierActif()

@@ -2,8 +2,8 @@
 // stockage.js — Petite "boîte à outils" pour le localStorage.
 //
 // Le localStorage est une mémoire du navigateur qui garde des textes
-// même après fermeture de l'onglet. On s'en sert en mode démo
-// pour simuler une base de données.
+// même après fermeture de l'onglet. On s'en sert pour des réglages
+// (thème, volume du lecteur…).
 // Il peut être bloqué (navigation privée) : on protège donc chaque
 // accès avec try / catch pour que le site ne plante jamais.
 // =============================================================

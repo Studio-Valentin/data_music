@@ -1,6 +1,6 @@
 // =============================================================
 // discogs/convertir.js — Traduire les réponses de Discogs dans le format
-// que le site connaît déjà (celui de src/data/demo/releases.json).
+// que le site connaît (le même que celui d'origine du prototype).
 //
 // Le site ne voit donc jamais le format de Discogs : s'il change, ou si on
 // change de source un jour, seul ce fichier est à reprendre.

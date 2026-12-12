@@ -1,17 +1,14 @@
 // =============================================================
 // listes.js — Collection et wantlist.
-// Choisit la version démo (navigateur) ou API (serveur) : voir mode.js.
+// Les données sont sur le serveur (dossier server/) : voir api/listes.js.
 // =============================================================
-import * as demo from './demo/listes'
-import * as api from './api/listes'
-import { MODE_API } from './mode'
 
 export const LISTES = ['collection', 'wantlist']
 
-export const {
+export {
   getListes,
   ajouter,
   retirer,
   noter,
   deplacerVersCollection,
-} = MODE_API ? api : demo
+} from './api/listes'

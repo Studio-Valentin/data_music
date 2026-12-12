@@ -62,7 +62,6 @@
 /* État actif ou enfoncé (Collection, Suivi, aléatoire…) : fond gris, contour noir */
 .btn--actif,
 .btn[aria-pressed='true'] { background: var(--surface-2); border-color: var(--texte); color: var(--texte); }
-.btn--fournisseur { width: 100%; }
 @media (pointer: coarse) {
   .btn:not(.btn--lien) { min-height: var(--cible-tactile); }
   .btn--icone { width: var(--cible-tactile); }
@@ -296,11 +295,6 @@ body.glissement-en-cours { user-select: none; -webkit-user-select: none; cursor:
 /* Erreur d'enregistrement, affichée par-dessus la page (MessageGlobal) */
 .message-global { position: fixed; z-index: var(--couche-toast); top: var(--esp-4); left: 50%; translate: -50% 0; width: min(32rem, calc(100vw - 2rem)); pointer-events: none; }
 .message-global .message { background: var(--surface); border-color: var(--danger); box-shadow: var(--elevation-2); text-align: center; font-weight: 700; }
-.separateur { display: flex; align-items: center; gap: var(--space-m); color: var(--color-muted); margin: var(--space-l) 0 var(--space-m); }
-.separateur::before, .separateur::after { content: ''; flex: 1; border-top: 1px solid var(--color-border); }
-.fournisseurs { display: grid; gap: var(--space-s); }
-.encart-demo { margin-top: var(--esp-8); padding: var(--esp-4); background: var(--surface-2); border-radius: var(--rayon-carte); font-size: var(--taille-petit); }
-.encart-demo p { margin: 0 0 var(--space-s); }
 
 /* ---------- États ---------- */
 .etat-vide { color: var(--texte-doux); padding: var(--esp-8) 0; }

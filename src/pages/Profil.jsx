@@ -16,7 +16,6 @@ import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useConfirmation } from '../context/ConfirmationContext'
-import { MODE_API } from '../services/mode'
 import { signalerErreur } from '../utils/signaler'
 import useApparition from '../animations/useApparition'
 import useVerificationUsername from '../hooks/useVerificationUsername'
@@ -309,11 +308,9 @@ export default function Profil() {
             {t('profil.compte.deconnexion')}
           </button>
           {/* Droit d'accès (RGPD) : fichier préparé par le serveur */}
-          {MODE_API && (
-            <a className="btn" href="/api/compte/export" download>
-              {t('profil.compte.exporter')}
-            </a>
-          )}
+          <a className="btn" href="/api/compte/export" download>
+            {t('profil.compte.exporter')}
+          </a>
           <button type="button" className="btn btn--danger" onClick={confirmerSuppression}>
             {t('profil.compte.supprimer')}
           </button>

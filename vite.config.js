@@ -14,7 +14,7 @@ export default defineConfig({
     // le site devient accessible depuis les autres appareils
     // du même réseau Wi-Fi (ex. votre téléphone).
     host: true,
-    // Mode API (npm run dev:api) : /api est transmis à l'API locale (server/).
+    // /api est transmis à l'API locale (server/, voir server/README.md).
     proxy: { '/api': 'http://127.0.0.1:3000' },
   },
 })
