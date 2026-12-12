@@ -47,7 +47,8 @@ Les disques, artistes et labels viennent de **Discogs**, par le serveur (la clé
 | | Visiteur | Membre connecté |
 |---|---|---|
 | Accueil (`/`) et connexion (`/connexion`) | ✅ | ✅ |
-| Fiches disque / artiste / label | ❌ → redirigé vers la connexion | ✅ |
+| Fiches disque / artiste / label, écoute (vidéos du disque ou de l'import) | ✅ | ✅ |
+| Collection, wantlist, note, ajout à une playlist, proposer une vidéo | ❌ → le bouton mène à la connexion, puis ramène à la page | ✅ |
 | `/collection`, `/wantlist`, `/playlists`, `/profil` | ❌ → redirigé vers la connexion | ✅ |
 | `/u/:username` (profil d'un membre) | ✅ si le profil est public (lecture seule) | ✅ si le profil est public, si c'est le mien, ou si je suis un abonné accepté ; sinon « Ce profil est privé 🔒 » et « Demander à s'abonner » |
 | `/playlist/:id` | ✅ seulement si la playlist **et** le profil de son auteur sont publics (lecture seule) | ✅ les siennes, et les publiques des autres |

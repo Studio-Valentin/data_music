@@ -18,6 +18,8 @@ import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { gsap, useGSAP } from '../animations/gsapSetup'
 import { useLecteur } from '../context/LecteurContext'
+import { useAuth } from '../context/AuthContext'
+import useVersConnexion from '../hooks/useVersConnexion'
 import ActionsMorceau from './ActionsMorceau'
 import Icone from './Icone'
 import usePlaylistModifiable from '../hooks/usePlaylistModifiable'
@@ -30,9 +32,13 @@ function minutes(secondes) {
 }
 
 // Formulaire "Proposer une vidéo" (affiché quand le morceau n'a pas de vidéo).
+// La vidéo proposée est gardée sur le compte : un visiteur voit à la place
+// un lien vers la connexion.
 function ProposerVideo({ morceau }) {
   const { t } = useTranslation()
   const { proposer } = useLecteur()
+  const { estConnecte } = useAuth()
+  const versConnexion = useVersConnexion()
   const [lien, setLien] = useState('')
   const [erreur, setErreur] = useState('')
   // Lien de recherche YouTube tout prêt : l'utilisateur n'a plus qu'à copier l'adresse d'une vidéo.
@@ -48,6 +54,15 @@ function ProposerVideo({ morceau }) {
       setErreur(t(err.message))
     }
   }
+
+  if (!estConnecte)
+    return (
+      <p className="lecteur__proposer note-bas">
+        <button type="button" className="btn btn--lien" onClick={versConnexion}>
+          {t('lecteur.erreurs.connexion')}
+        </button>
+      </p>
+    )
 
   return (
     <form className="lecteur__proposer" onSubmit={envoyer} noValidate>

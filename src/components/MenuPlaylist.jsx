@@ -12,6 +12,9 @@
 // cliquant ailleurs. S'il n'y a pas assez de place en dessous (bas de
 // l'écran, ou lecteur ouvert), il s'ouvre vers le haut.
 //
+// Visiteur non connecté : le bouton l'envoie vers la connexion (les
+// playlists sont réservées aux membres), puis le ramène ici.
+//
 // flottant : pour le lecteur. Sa file défile et couperait le menu : on le
 // place alors directement dans la page (« portail »), au-dessus du bouton.
 // =============================================================
@@ -19,6 +22,8 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { createPortal } from 'react-dom'
 import { usePlaylists } from '../context/PlaylistsContext'
+import { useAuth } from '../context/AuthContext'
+import useVersConnexion from '../hooks/useVersConnexion'
 import Icone from './Icone'
 
 const LARGEUR = 280 // largeur du menu (voir le CSS)
@@ -26,6 +31,8 @@ const LARGEUR = 280 // largeur du menu (voir le CSS)
 export default function MenuPlaylist({ morceaux, libelle, titre, flottant = false }) {
   const { t } = useTranslation()
   const { playlists, creer, ajouterMorceaux } = usePlaylists()
+  const { estConnecte } = useAuth()
+  const versConnexion = useVersConnexion()
   const [ouvert, setOuvert] = useState(false)
   const [nouvelle, setNouvelle] = useState(null) // null = formulaire fermé, sinon le nom saisi
   const [message, setMessage] = useState(null)
@@ -119,7 +126,7 @@ export default function MenuPlaylist({ morceaux, libelle, titre, flottant = fals
         aria-controls={idMenu}
         aria-label={libelle ? undefined : t('playlists.menu.ajouterTitre', { titre })}
         title={libelle ? undefined : t('playlists.menu.titre')}
-        onClick={() => (ouvert ? fermer() : ouvrir())}
+        onClick={() => (!estConnecte ? versConnexion() : ouvert ? fermer() : ouvrir())}
       >
         {/* Avec un libellé : « + Ajouter à une playlist » ; sans : le + seul */}
         <Icone nom="ajouter" taille={libelle ? 18 : 20} />

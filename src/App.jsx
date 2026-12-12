@@ -56,7 +56,7 @@ export default function App() {
       <main id="contenu" ref={contenu} tabIndex={-1} className="page-container">
         {/* <Routes> = table de correspondance "adresse → page" */}
         <Routes>
-          {/* Seule page ouverte à tous : l'accueil (et la connexion, pour pouvoir entrer) */}
+          {/* Ouvert à tous : l'accueil, la connexion, et plus bas les pages à partager */}
           <Route path="/" element={<Recherche />} />
           <Route path="/connexion" element={<Connexion />} />
           {/* Étape "Choisis ton username", juste après l'inscription */}
@@ -67,6 +67,10 @@ export default function App() {
           {/* Profil d'un membre : ouvert aux visiteurs (lien partagé), la page
               n'affiche son contenu qu'à ceux qui ont le droit de le voir. */}
           <Route path="/u/:username" element={<ProfilPublic />} />
+          {/* Fiches du catalogue : consultables et écoutables sans compte */}
+          <Route path="/disque/:id" element={<FicheDisque />} />
+          <Route path="/artiste/:id" element={<FicheArtiste />} />
+          <Route path="/label/:id" element={<FicheLabel />} />
           <Route path="/confidentialite" element={<Confidentialite />} />
           {Styleguide && (
             <Route path="/styleguide" element={<Suspense fallback={null}><Styleguide /></Suspense>} />
@@ -76,9 +80,6 @@ export default function App() {
               les visiteurs vers /connexion. ":id" est une partie variable de
               l'adresse, lue avec useParams(). */}
           <Route element={<RouteProtegee />}>
-            <Route path="/disque/:id" element={<FicheDisque />} />
-            <Route path="/artiste/:id" element={<FicheArtiste />} />
-            <Route path="/label/:id" element={<FicheLabel />} />
             <Route path="/collection" element={<MaListe liste="collection" />} />
             <Route path="/wantlist" element={<MaListe liste="wantlist" />} />
             <Route path="/playlists" element={<Playlists />} />
