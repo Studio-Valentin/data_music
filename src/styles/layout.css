@@ -334,26 +334,11 @@ body { padding-bottom: calc(var(--hauteur-lecteur, 0px) + var(--hauteur-onglets,
 .accueil__intro { margin: 0; max-width: 520px; color: var(--texte-doux); font-size: clamp(1rem, 0.9rem + 0.4vw, 1.125rem); }
 .accueil__boutons { display: flex; flex-wrap: wrap; gap: var(--esp-2); }
 
-/* Visuel décoratif : un vinyle qui sort de deux pochettes. Les couleurs des
-   pochettes sont celles des pochettes d'exemple du kit. */
-.accueil__visuel { --e: 1; position: relative; flex: none; width: calc(480px * var(--e)); height: calc(400px * var(--e)); margin-inline: auto; }
-@media (max-width: 767px) { .accueil__visuel { --e: 0.625; } }
-.accueil__vinyle {
-  position: absolute;
-  left: calc(200px * var(--e)); top: calc(70px * var(--e));
-  width: calc(280px * var(--e)); height: calc(280px * var(--e));
-  display: grid; place-items: center;
-  border-radius: 50%;
-  background: var(--vinyle);
-  /* Sillons : anneaux plus ou moins sombres */
-  box-shadow: inset 0 0 0 calc(28px * var(--e)) #1c1c1c, inset 0 0 0 calc(56px * var(--e)) #111, inset 0 0 0 calc(62px * var(--e)) #222;
-}
-.accueil__rond { width: 30%; height: 30%; border-radius: 50%; background: var(--accent); }
-.accueil__pochette { position: absolute; display: grid; place-items: center; overflow: hidden; border-radius: var(--rayon-pastille); box-shadow: 0 12px 32px rgb(0 0 0 / 0.18); }
-.accueil__pochette--1 { left: 0; top: calc(60px * var(--e)); width: calc(280px * var(--e)); height: calc(280px * var(--e)); transform: rotate(-6deg); background: #f2d7a6; }
-.accueil__pochette--2 { left: calc(210px * var(--e)); top: 0; width: calc(210px * var(--e)); height: calc(210px * var(--e)); transform: rotate(4deg); background: #e3d0da; }
-.accueil__pochette--rond .accueil__forme { width: 56%; height: 56%; border-radius: 50%; background: #111; }
-.accueil__pochette--carre .accueil__forme { width: 40%; height: 40%; background: #6b2f4a; transform: rotate(45deg); }
+/* Visuel décoratif : photo de pochettes et d'un vinyle, détourée (fond
+   transparent, ombre douce gardée) : elle va sur le thème clair comme sur
+   le sombre. Fichiers WebP dans public/images (720 et 1200 px de large). */
+.accueil__visuel { flex: 1 1 420px; max-width: 600px; margin-inline: auto; }
+.accueil__visuel img { display: block; width: 100%; height: auto; }
 
 .accueil__tuiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--esp-4) var(--esp-6); }
 .accueil__tuile { display: flex; flex-direction: column; gap: 10px; padding: var(--esp-6); background: var(--surface); border: 1px solid var(--trait); border-radius: var(--rayon-carte); }

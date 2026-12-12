@@ -1,6 +1,6 @@
 // =============================================================
 // AccueilVisiteur.jsx — Le haut de la page d'accueil pour un visiteur
-// (maquette E1) : accroche, deux boutons, visuel vinyle + pochettes,
+// (maquette E1) : accroche, deux boutons, photo de pochettes et d'un vinyle,
 // puis trois tuiles qui disent ce que fait Moodio.
 //
 // Ensuite, les PLAYLISTS PUBLIQUES DU MOMENT : celles que les membres ont
@@ -22,15 +22,6 @@ const TUILES = [
   { icone: 'playlist', cle: 'enchainer' },
   { icone: 'abonnes', cle: 'diggers' },
 ]
-
-// Pochettes décoratives (formes simples, comme dans le kit)
-function PochetteDeco({ forme, className }) {
-  return (
-    <span className={`accueil__pochette accueil__pochette--${forme} ${className}`}>
-      <span className="accueil__forme" />
-    </span>
-  )
-}
 
 export default function AccueilVisiteur() {
   const { t } = useTranslation()
@@ -69,13 +60,20 @@ export default function AccueilVisiteur() {
           </div>
         </div>
 
-        {/* Visuel : un vinyle qui sort de deux pochettes. Purement décoratif. */}
-        <div className="accueil__visuel" aria-hidden="true">
-          <span className="accueil__vinyle">
-            <span className="accueil__rond" />
-          </span>
-          <PochetteDeco forme="rond" className="accueil__pochette--1" />
-          <PochetteDeco forme="carre" className="accueil__pochette--2" />
+        {/* Visuel : pochettes et vinyle (photo détourée). Purement décoratif :
+            alt vide. srcset : le navigateur choisit la taille selon l'écran.
+            width / height : la place est réservée avant le chargement (pas de saut). */}
+        <div className="accueil__visuel">
+          <img
+            src="/images/accueil-1200.webp"
+            srcSet="/images/accueil-720.webp 720w, /images/accueil-1200.webp 1200w"
+            sizes="(max-width: 767px) 100vw, 600px"
+            width="1200"
+            height="791"
+            alt=""
+            fetchPriority="high"
+            decoding="async"
+          />
         </div>
       </section>
 
