@@ -1,12 +1,9 @@
 // =============================================================
 // playlists.js — Playlists.
-// Choisit la version démo (navigateur) ou API (serveur) : voir mode.js.
+// Les données sont sur le serveur (dossier server/) : voir api/playlists.js.
 // =============================================================
-import * as demo from './demo/playlists'
-import * as api from './api/playlists'
-import { MODE_API } from './mode'
 
-export const {
+export {
   getMesPlaylists,
   getPlaylist,
   getPlaylistsPubliques,
@@ -25,4 +22,4 @@ export const {
   lancerAnalyse,
   suivreAnalyse,
   appliquerAnalyse,
-} = MODE_API ? api : demo
+} from './api/playlists'

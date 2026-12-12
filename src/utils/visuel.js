@@ -1,9 +1,9 @@
 // =============================================================
 // visuel.js — Visuels générés (couleurs + initiales).
 //
-// En mode démo, il n'y a pas de vraies images (droits d'auteur) :
-// chaque disque, artiste ou label reçoit un visuel unique dont les
-// couleurs sont calculées à partir de son identifiant. Un même id
+// Quand il n'y a pas d'image (disque, artiste ou label sans visuel chez
+// Discogs, playlist, membre sans photo), on fabrique un visuel unique dont
+// les couleurs sont calculées à partir de son identifiant. Un même id
 // donne donc toujours les mêmes couleurs.
 // =============================================================
 

@@ -27,14 +27,6 @@ export async function supprimerCompte() {
   memoriserSession(null)
 }
 
-// Pas encore disponibles : les boutons sont masqués (passe 2B).
-export async function connexionFournisseur() {
-  throw new Error('erreurs.indisponible')
-}
-export async function motDePasseOublie() {
-  throw new Error('erreurs.indisponible')
-}
-
 // ---------- Profil ----------
 export async function verifierUsername(nom, actuel = null) {
   const n = normaliserUsername(nom)

@@ -8,7 +8,6 @@
 // (src/i18n/locales, clé "legal").
 // =============================================================
 import { useTranslation } from 'react-i18next'
-import { MODE_API } from '../services/mode'
 import useApparition from '../animations/useApparition'
 
 const LIENS_YOUTUBE = [
@@ -26,7 +25,6 @@ export default function Confidentialite() {
       <p data-anim className="page__intro">
         {t('legal.intro')}
       </p>
-      {!MODE_API && <p className="note-bas">{t('legal.demo')}</p>}
       {sections.map((s) => (
         <div key={s.titre} data-anim>
           <h2>{s.titre}</h2>

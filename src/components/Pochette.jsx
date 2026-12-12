@@ -5,8 +5,7 @@
 // copie jamais chez nous). Si elle ne se charge pas, on revient à la
 // pochette générée ci-dessous.
 //
-// Disque de démo : on n'affiche pas les vraies pochettes (droits d'auteur).
-// On fabrique une pochette unique pour chaque disque :
+// Disque sans image chez Discogs : on fabrique une pochette unique :
 //   - deux couleurs calculées à partir de son identifiant (toujours les mêmes) ;
 //   - les initiales du titre.
 //

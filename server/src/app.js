@@ -90,7 +90,7 @@ export async function creerApp({ config, base, journal = true, envoyerDiscogs, e
     return aJour ? { etat: 'ok' } : reponse.code(503).send({ etat: 'migrations en attente' })
   })
 
-  // Catalogue Discogs (inactif sans clé : le site garde alors le catalogue de démo)
+  // Catalogue Discogs (inactif sans clé : le catalogue répond alors 503)
   const clientDiscogs = creerClientDiscogs(config.discogs, envoyerDiscogs ? { envoyer: envoyerDiscogs } : {})
   const catalogueDiscogs = creerCatalogue({ base, client: clientDiscogs })
 

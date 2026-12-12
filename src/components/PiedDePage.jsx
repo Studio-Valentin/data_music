@@ -10,7 +10,6 @@
 // =============================================================
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import { MODE_API } from '../services/mode'
 import { etatCatalogue } from '../services/catalogue'
 import useChargement from '../hooks/useChargement'
 import { Asterisque } from './Logo.jsx'
@@ -20,7 +19,6 @@ export default function PiedDePage() {
   const { t } = useTranslation()
   const { donnees: etat } = useChargement(() => etatCatalogue(), [])
   const discogs = Boolean(etat?.discogs)
-  const bpm = Boolean(etat?.bpm)
   return (
     <footer className="pied">
       <div className="pied__interieur">
@@ -36,19 +34,17 @@ export default function PiedDePage() {
               .
             </p>
           ) : (
-            <p>{t(MODE_API ? 'pied.api' : 'pied.demo')}</p>
+            <p>{t('pied.api')}</p>
           )}
           <p className="note-bas">{t(discogs ? 'pied.discogsNote' : 'pied.discogs')}</p>
           {/* Lien demandé par GetSongBPM en échange de ses données (BPM, tonalités).
-              Toujours affiché avec le serveur : GetSongBPM le vérifie avant de donner la clé. */}
-          {(bpm || MODE_API) && (
-            <p className="note-bas">
-              {t('pied.bpm')}{' '}
-              <a href="https://getsongbpm.com" target="_blank" rel="noreferrer">
-                GetSongBPM
-              </a>
-            </p>
-          )}
+              Toujours affiché : GetSongBPM le vérifie avant de donner la clé. */}
+          <p className="note-bas">
+            {t('pied.bpm')}{' '}
+            <a href="https://getsongbpm.com" target="_blank" rel="noreferrer">
+              GetSongBPM
+            </a>
+          </p>
         </div>
         <p className="pied__liens">
           <Link to="/confidentialite">{t('legal.titre')}</Link>

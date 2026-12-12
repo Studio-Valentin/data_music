@@ -13,10 +13,14 @@ Réalisée avec **Vite + React**, animations **GSAP**, bilingue **FR / EN**.
 
 Il faut Node.js **22.12 ou plus récent**.
 
+Le site a besoin de l'API (dossier `server/`) : comptes, listes, playlists et catalogue sont sur le serveur. En local, démarrer d'abord la base MySQL et l'API (voir [server/README.md](server/README.md)), puis :
+
 ```bash
 npm install     # installe les dépendances (une seule fois)
-npm run dev     # lance le site en local
+npm run dev     # lance le site en local (les appels à /api vont à l'API locale)
 ```
+
+Sans identifiants Discogs dans `server/.env`, le catalogue est indisponible en local (comptes, listes et playlists fonctionnent).
 
 Grâce à l'option `--host`, le terminal affiche deux adresses :
 - `Local` → pour l'ordinateur
@@ -34,31 +38,17 @@ Le site est en ligne sur <https://moodio.edwrd.fr> (VPS géré avec Coolify), av
 
 Détails, règles à respecter sur le serveur et dépannage : [03_Mise_en_ligne_Serveur.md](03_Mise_en_ligne_Serveur.md).
 
-## Deux modes
+## Le catalogue
 
-| | **Démo** | **API** |
-|---|---|---|
-| Commande | `npm run dev` | `npm run dev:api`, avec l'API locale (voir [server/README.md](server/README.md)) |
-| Où | Sur le Mac | Le site en ligne (image Docker) |
-| Comptes, listes, playlists | Dans le navigateur (localStorage) | Sur le serveur (MySQL) |
-| Inscription | Libre | Avec un **code d'invitation** |
-| Google / Apple / Microsoft, mot de passe oublié | Simulés | Masqués pour l'instant (passe 2B) |
-
-Le catalogue (31 disques, artistes, labels) vient pour l'instant de `src/data/demo/` dans les deux modes. Le choix du mode est dans [src/services/mode.js](src/services/mode.js).
-
-### Le mode démo
-
-Compte de démonstration, déjà rempli : **demo@datamusic.fr** / **demo1234** (username `@digger_demo`)
-(Les boutons « Continuer avec Google / Apple / Microsoft » sont simulés.)
-
-Pour repartir de zéro : vider le stockage du site dans les outils de développement du navigateur.
+Les disques, artistes et labels viennent de **Discogs**, par le serveur (la clé reste sur le serveur). La page d'accueil (« Explorer le catalogue », visible connecté ou non) montre les disques Discogs des morceaux des **playlists publiques** des membres (playlist publique et profil public), les plus récemment ajoutés d'abord : route `GET /api/catalogue/accueil`.
 
 ## Qui voit quoi
 
 | | Visiteur | Membre connecté |
 |---|---|---|
 | Accueil (`/`) et connexion (`/connexion`) | ✅ | ✅ |
-| Fiches disque / artiste / label | ❌ → redirigé vers la connexion | ✅ |
+| Fiches disque / artiste / label, écoute (vidéos du disque ou de l'import) | ✅ | ✅ |
+| Collection, wantlist, note, ajout à une playlist, proposer une vidéo | ❌ → le bouton mène à la connexion, puis ramène à la page | ✅ |
 | `/collection`, `/wantlist`, `/playlists`, `/profil` | ❌ → redirigé vers la connexion | ✅ |
 | `/u/:username` (profil d'un membre) | ✅ si le profil est public (lecture seule) | ✅ si le profil est public, si c'est le mien, ou si je suis un abonné accepté ; sinon « Ce profil est privé 🔒 » et « Demander à s'abonner » |
 | `/playlist/:id` | ✅ seulement si la playlist **et** le profil de son auteur sont publics (lecture seule) | ✅ les siennes, et les publiques des autres |
@@ -81,20 +71,18 @@ La protection est dans [src/App.jsx](src/App.jsx) (toutes les routes sous `<Rout
 | Social : recherche de membres (membres connectés), profils `/u/username`, abonnements (demande à accepter si le profil est privé), abonnés et abonnements, playlists suivies (« Indisponible » si l'auteur la repasse en privé) avec leur **compteur d'abonnés**, copie des morceaux d'une autre playlist | Barre de recherche, `/u/:username`, `/profil`, `/playlists` |
 | **Playlists collaboratives** : l'auteur invite certains de ses abonnés, qui ajoutent, retirent et réordonnent les morceaux (« ajouté par @… ») ; le nom, la visibilité et l'option smart restent à l'auteur ; un collaborateur peut quitter la playlist | `/playlist/:id`, `/playlists` |
 | Fiches artiste et label avec discographie | `/artiste/:id`, `/label/:id` |
-| Connexion, inscription, mot de passe oublié, connexion via Google/Apple/Microsoft | `/connexion` |
+| Connexion, inscription (avec un code d'invitation) | `/connexion` |
 | Choix du username après l'inscription (vérifié en direct), ou « Passer » → `username01`, `username02`… | `/bienvenue` |
 | Collection et wantlist : ajout, retrait, note, « Je l'ai acheté », ▶ sur chaque pochette pour écouter le disque sans quitter la page | Fiches + `/collection`, `/wantlist` |
 | Mon profil : photo, username, public / privé (privé par défaut), partage du lien, mot de passe, déconnexion, suppression | `/profil` |
 
 La page Sales et les prix ont été **retirés** (abandonnés dans le nouveau brief).
 
-**Écoute en mode démo :** 16 disques sur 31 ont des vidéos YouTube (champ `videos`, comme dans l'API Discogs, identifiants vérifiés). Pour les autres morceaux, le lecteur affiche « Pas d'écoute disponible » et propose de coller un lien YouTube. La recherche automatique sur YouTube (dernier recours) demandera un serveur et une clé d'API : elle est prévue mais désactivée.
+**Catalogue Discogs :** la recherche, les fiches disque, artiste et label et les pochettes viennent de Discogs (mention « Data provided by Discogs » en bas de page). « Importer depuis Discogs » (Collection, Wantlist) reprend les listes **publiques** d'un compte Discogs, avec les notes. Sans identifiants Discogs sur le serveur, le catalogue est indisponible.
 
-**Catalogue Discogs (mode API) :** quand le serveur a des identifiants Discogs, la recherche, les fiches disque, artiste et label et les pochettes viennent de Discogs (mention « Data provided by Discogs » en bas de page). « Importer depuis Discogs » (Collection, Wantlist) reprend les listes **publiques** d'un compte Discogs, avec les notes. Les disques de démo restent lisibles. Sans identifiants, le catalogue reste celui de la démo.
+**YouTube :** quand le serveur a une clé, « Importer » accepte le lien d'une playlist **publique ou non répertoriée** (1 000 vidéos au plus), et un morceau sans vidéo connue est cherché sur YouTube (100 recherches par jour pour tout le site, résultat partagé). La page « Confidentialité et conditions » (`/confidentialite`) est exigée par les règles de YouTube.
 
-**YouTube (mode API) :** quand le serveur a une clé, « Importer » accepte le lien d'une playlist **publique ou non répertoriée** (1 000 vidéos au plus), et un morceau sans vidéo connue est cherché sur YouTube (100 recherches par jour pour tout le site, résultat partagé). En mode démo, l'import affiche un exemple. La page « Confidentialité et conditions » (`/confidentialite`) est exigée par les règles de YouTube.
-
-**Analyser la playlist** (auteur et collaborateurs) : pour les morceaux incomplets, retrouve le vinyle sur Discogs (le maxi ou single de préférence à l'album, et son pressage le plus ancien), le BPM et la tonalité sur GetSongBPM. Rien n'est modifié sans accord : les propositions sûres sont cochées d'office, celles « à vérifier » non. Un BPM venu de rekordbox ou saisi à la main n'est jamais remplacé. L'analyse tourne sur le serveur (300 morceaux par passage) : on peut quitter la page. En mode démo : vinyles du catalogue de démonstration seulement.
+**Analyser la playlist** (auteur et collaborateurs) : pour les morceaux incomplets, retrouve le vinyle sur Discogs (le maxi ou single de préférence à l'album, et son pressage le plus ancien), le BPM et la tonalité sur GetSongBPM. Rien n'est modifié sans accord : les propositions sûres sont cochées d'office, celles « à vérifier » non. Un BPM venu de rekordbox ou saisi à la main n'est jamais remplacé. L'analyse tourne sur le serveur (300 morceaux par passage) : on peut quitter la page.
 
 À venir (voir la feuille de route du [document de concept](02_Concept_Etat_de_l_art.md#8-feuille-de-route)) : export vers YouTube.
 
@@ -129,8 +117,7 @@ src/
 │   ├── PlaylistsContext.jsx Mes playlists
 │   └── LecteurContext.jsx   Le lecteur et sa file d'attente (la musique continue entre les pages)
 ├── data/
-│   ├── genres.js            Classification des genres et styles (noms Discogs)
-│   └── demo/                Données de démonstration (JSON)
+│   └── genres.js            Classification des genres et styles (noms Discogs)
 ├── hooks/
 │   ├── useChargement.js     Appeler un service et suivre "chargement / erreur"
 │   ├── useFiltresUrl.js     Lire et écrire les filtres dans l'adresse
@@ -144,13 +131,9 @@ src/
 │   ├── Playlists.jsx (mes playlists) · Playlist.jsx (une playlist) · Importer.jsx (rekordbox)
 │   └── ProfilPublic.jsx (profil d'un membre, /u/:username)
 ├── services/                ⚡ Seul endroit qui sait d'où viennent les données
-│   ├── mode.js              Démo ou API ?
-│   ├── auth.js · listes.js · playlists.js · ecoute.js · social.js   Aiguillages vers l'un ou l'autre
-│   ├── demo/                Version démo : tout est dans le navigateur
-│   ├── api/                 Version serveur (client.js = les appels à /api)
-│   ├── catalogue.js         Disques, artistes, labels
-│   └── usernames.js · videosDiscogs.js   Règles communes aux deux versions
-│                            (catalogue.js : démo, ou Discogs par le serveur ; voir api/catalogue.js)
+│   ├── auth.js · listes.js · playlists.js · ecoute.js · social.js · catalogue.js   Ce que les pages appellent
+│   ├── api/                 Les appels au serveur (client.js = les appels à /api)
+│   └── usernames.js · videosDiscogs.js   Règles du username, vidéos d'un disque
 ├── utils/                   rekordbox.js (lire l'export), vinyle.js (retrouver un disque), tonalite.js (Camelot),
 │                            enchainement.js (ordre « smart playlist »),
 │                            filtrerMorceaux.js, filtres.js, stockage.js, visuel.js (couleurs générées),
@@ -164,7 +147,7 @@ deploiement/                 nginx.conf (serveur web) · tester-conteneur.sh
 .github/workflows/           verification.yml : vérification automatique sur GitHub
 ```
 
-**Ajouter une fonction :** l'écrire dans `src/services/demo/` **et** `src/services/api/`, puis l'ajouter à l'aiguillage (`src/services/…js`). Les règles d'accès sont toujours vérifiées par l'API, jamais seulement par le site.
+**Ajouter une fonction :** l'écrire dans `src/services/api/`, puis l'exporter dans `src/services/…js`. Les règles d'accès sont toujours vérifiées par l'API, jamais seulement par le site.
 
 ## Règles du projet
 

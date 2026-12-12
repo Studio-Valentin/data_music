@@ -15,7 +15,6 @@ import { Link } from 'react-router-dom'
 import { usePlaylists } from '../context/PlaylistsContext'
 import { rechercherDisques } from '../services/catalogue'
 import { etatYouTube, lirePlaylistYouTube } from '../services/youtube'
-import { MODE_API } from '../services/mode'
 import useChargement from '../hooks/useChargement'
 import { lireFichierRekordbox, playlistsDe } from '../utils/rekordbox'
 import { preparerCatalogue, relierAuVinyle, trouverVinyle } from '../utils/vinyle'
@@ -244,7 +243,7 @@ export default function Importer() {
                   </button>
                 </span>
               </label>
-              <p className="note-bas">{t(MODE_API ? 'importer.youtube.aide' : 'importer.youtube.demo')}</p>
+              <p className="note-bas">{t('importer.youtube.aide')}</p>
               <p className="note-bas">
                 {t('importer.youtube.conditions')}{' '}
                 <a href="https://www.youtube.com/t/terms" target="_blank" rel="noreferrer">

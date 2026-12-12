@@ -49,7 +49,7 @@ Toutes en **Runtime** seulement (jamais *Buildtime*).
 | Variable | Rôle |
 |---|---|
 | `INVITATION_CODE` | Code demandé à l'inscription. Sans elle, les inscriptions sont fermées. |
-| `DISCOGS_CONSUMER_KEY` + `DISCOGS_CONSUMER_SECRET` | Identifiants de l'application Moodio chez Discogs. Sans eux, le catalogue reste celui de la démo. |
+| `DISCOGS_CONSUMER_KEY` + `DISCOGS_CONSUMER_SECRET` | Identifiants de l'application Moodio chez Discogs. Sans eux, le catalogue est indisponible (503). |
 | `DISCOGS_TOKEN` | Autre possibilité : un jeton personnel Discogs, à la place de la clé et du secret. |
 | `DISCOGS_ENABLED` | `false` coupe Discogs sans effacer les identifiants. |
 | `DISCOGS_USER_AGENT` | Nom de l'application annoncé à Discogs (facultatif). |
@@ -79,4 +79,4 @@ Toutes en **Runtime** seulement (jamais *Buildtime*).
 - Les **images ne sont jamais copiées** : on garde leur adresse, et le navigateur les affiche depuis Discogs.
 - La mention **« Data provided by Discogs »** est affichée en bas de toutes les pages quand Discogs est actif.
 - L'import ne lit que les listes **publiques** d'un compte Discogs (pas de connexion OAuth pour le moment).
-- Les disques de démo (identifiants en mots) restent lisibles : ceux de Discogs ont un identifiant numérique.
+- Accueil : `GET /catalogue/accueil` donne les disques Discogs des playlists publiques (playlist et profil publics), ouvert à tous.

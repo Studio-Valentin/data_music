@@ -1,7 +1,7 @@
 // =============================================================
 // videosDiscogs.js — Vidéos associées à un disque (comme dans Discogs).
-// Utilisé par la démo ET par l'API : la fiche du disque vient du catalogue
-// (démo, ou Discogs par notre serveur), avec sa liste de vidéos YouTube.
+// La fiche du disque vient du catalogue (Discogs, par notre serveur),
+// avec sa liste de vidéos YouTube.
 // =============================================================
 import { mots } from '../utils/texte'
 import { extraireIdVideo } from '../utils/youtube'

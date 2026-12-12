@@ -152,8 +152,6 @@
   "auth": {
     "email": "Adresse e-mail",
     "motDePasse": "Mot de passe",
-    "ou": "ou",
-    "continuerAvec": "Continuer avec {{fournisseur}}",
     "fournisseurs": {
       "google": "Google",
       "apple": "Apple",
@@ -170,17 +168,6 @@
       "bouton": "Créer mon compte",
       "aide": "8 caractères minimum.",
       "conditions": "En créant un compte, tu acceptes nos conditions :"
-    },
-    "oubli": {
-      "titre": "Mot de passe oublié",
-      "lien": "Mot de passe oublié ?",
-      "bouton": "Recevoir un lien de réinitialisation",
-      "retour": "Retour à la connexion",
-      "envoye": "Si un compte existe pour {{email}}, un lien de réinitialisation vient d'être envoyé (simulation)."
-    },
-    "demo": {
-      "texte": "Pour tester, utilise le compte de démonstration :",
-      "remplir": "Remplir automatiquement"
     },
     "erreurs": {
       "emailInvalide": "Adresse e-mail invalide.",
@@ -270,9 +257,8 @@
     }
   },
   "pied": {
-    "demo": "Prototype — catalogue et comptes sont des données de démonstration.",
     "discogs": "Avec l'API Discogs, la mention « Data provided by Discogs » sera affichée ici.",
-    "api": "Prototype — le catalogue est une sélection de démonstration.",
+    "api": "Le catalogue Discogs est indisponible pour le moment.",
     "discogsNote": "Le catalogue et les pochettes viennent de Discogs, la base de données musicale collaborative.",
     "bpm": "BPM et tonalités fournis par",
     "credits": "Crédits"
@@ -472,7 +458,6 @@
     "analyse": {
       "bouton": "Analyser la playlist",
       "explication": "Retrouve sur Discogs le vinyle des morceaux qui n’en ont pas, ainsi que leur BPM et leur tonalité. Tu choisis ensuite ce que tu gardes.",
-      "explicationDemo": "Démo : retrouve les vinyles parmi les disques de démonstration. Avec le serveur, Discogs, le BPM et la tonalité sont aussi cherchés.",
       "enCours": "Analyse en cours : {{fait}} / {{total}} morceaux…",
       "quitter": "Tu peux quitter la page : l’analyse continue, et ses résultats t’attendront ici.",
       "titre": "Résultats de l’analyse",
@@ -497,8 +482,7 @@
       "avertissements": {
         "discogs": "Discogs n’a pas répondu : une partie des vinyles n’a pas été cherchée. Relance plus tard.",
         "bpm": "GetSongBPM n’a pas répondu : une partie des BPM n’a pas été cherchée. Relance plus tard.",
-        "bpmLimite": "Limite de recherches de BPM atteinte pour le moment : relance dans une heure pour la suite.",
-        "demo": "Démo : vinyles cherchés parmi les disques de démonstration, sans BPM ni tonalité."
+        "bpmLimite": "Limite de recherches de BPM atteinte pour le moment : relance dans une heure pour la suite."
       }
     },
     "plusActions": "Plus d'actions",
@@ -541,7 +525,6 @@
       "libelle": "Lien d'une playlist YouTube",
       "bouton": "Lire la playlist",
       "aide": "La playlist doit être publique (ou « non répertoriée »). 1 000 vidéos au plus.",
-      "demo": "Version de démonstration : n'importe quel lien de playlist affiche un exemple.",
       "conditions": "En important, tu acceptes les conditions de YouTube.",
       "retour": "Choisir une autre playlist",
       "ignores_one": "{{count}} vidéo ignorée (privée, supprimée, en double ou au-delà de 1 000).",
@@ -656,8 +639,7 @@
       "pseudo": "Ce nom d'utilisateur Discogs n'est pas valide.",
       "utilisateur": "Aucun compte Discogs ne porte ce nom.",
       "prive": "Cette liste est privée sur Discogs. Rends-la publique (Paramètres › Confidentialité), puis réessaie.",
-      "enCours": "Un import est déjà en cours.",
-      "demo": "L'import Discogs n'existe pas en mode démo."
+      "enCours": "Un import est déjà en cours."
     }
   },
   "youtube": {
@@ -672,7 +654,6 @@
   "legal": {
     "titre": "Confidentialité et conditions",
     "intro": "Moodio est un site personnel, ouvert sur invitation, sans publicité ni mesure d’audience.",
-    "demo": "Version de démonstration : tes données restent dans ton navigateur.",
     "liens": {
       "youtube": "Conditions d’utilisation de YouTube",
       "google": "Règles de confidentialité de Google"

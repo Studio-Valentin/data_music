@@ -14,10 +14,10 @@
 // =============================================================
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useLocation, useNavigate } from 'react-router-dom'
 import { gsap, useGSAP } from '../animations/gsapSetup'
 import { useAuth } from '../context/AuthContext'
 import { useListes } from '../context/ListesContext'
+import useVersConnexion from '../hooks/useVersConnexion'
 import { LISTES } from '../services/listes'
 import Icone from './Icone'
 
@@ -25,8 +25,7 @@ export default function BoutonsListe({ idDisque, compact = false }) {
   const { t } = useTranslation()
   const { estConnecte } = useAuth()
   const { estDans, ajouter, retirer, deplacerVersCollection } = useListes()
-  const navigate = useNavigate()
-  const location = useLocation()
+  const versConnexion = useVersConnexion()
   const conteneur = useRef(null)
   const { contextSafe } = useGSAP({ scope: conteneur })
 
@@ -39,11 +38,7 @@ export default function BoutonsListe({ idDisque, compact = false }) {
     evenement.preventDefault()
     evenement.stopPropagation()
 
-    if (!estConnecte) {
-      const retour = encodeURIComponent(location.pathname + location.search)
-      navigate(`/connexion?retour=${retour}`)
-      return
-    }
+    if (!estConnecte) return versConnexion()
     rebond(evenement.currentTarget)
     if (estDans(liste, idDisque)) await retirer(liste, idDisque)
     else if (liste === 'collection' && estDans('wantlist', idDisque)) await deplacerVersCollection(idDisque)

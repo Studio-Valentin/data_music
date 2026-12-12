@@ -1,13 +1,10 @@
 // =============================================================
 // ecoute.js — Trouver la vidéo YouTube d'un morceau.
-// Choisit la version démo (navigateur) ou API (serveur) : voir mode.js.
+// Les données sont sur le serveur (dossier server/) : voir api/ecoute.js.
 // =============================================================
-import * as demo from './demo/ecoute'
-import * as api from './api/ecoute'
-import { MODE_API } from './mode'
 
-export const {
+export {
   trouverVideo,
   proposerVideo,
   oublierVideo,
-} = MODE_API ? api : demo
+} from './api/ecoute'
