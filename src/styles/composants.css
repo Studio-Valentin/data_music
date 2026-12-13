@@ -739,7 +739,6 @@ label.btn:has(input:focus-visible) { outline: var(--focus); outline-offset: 2px;
 .import-playlist { border-bottom: 1px solid var(--color-border); }
 .import-lignes > li { padding: 0.25rem 0; border-top: 1px solid var(--color-border); }
 .import-ligne--retiree { opacity: 0.5; }
-.import-vinyle { margin-left: 1.6rem; font-size: 0.85rem; color: var(--color-muted); }
 .import .profil__actions { margin-top: var(--space-m); }
 
 /* ---------- Volet social ---------- */
