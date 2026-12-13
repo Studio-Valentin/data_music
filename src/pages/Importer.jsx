@@ -6,18 +6,18 @@
 //   1. 'fichier'   déposer le fichier XML (lu dans le navigateur),
 //                  ou coller le lien d'une playlist YouTube
 //   2. 'choix'     cocher les playlists à importer (rekordbox seulement)
-//   3. 'apercu'    vérifier les morceaux, et les vinyles retrouvés
-// Puis les playlists sont créées, privées.
+//   3. 'apercu'    vérifier les morceaux (décocher ceux dont on ne veut pas)
+// Puis les playlists sont créées, privées. Les vinyles, BPM et tonalités
+// manquants se retrouvent ensuite avec « Analyser la playlist » (Discogs et
+// GetSongBPM, sur le serveur).
 // =============================================================
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { usePlaylists } from '../context/PlaylistsContext'
-import { rechercherDisques } from '../services/catalogue'
 import { etatYouTube, lirePlaylistYouTube } from '../services/youtube'
 import useChargement from '../hooks/useChargement'
 import { lireFichierRekordbox, playlistsDe } from '../utils/rekordbox'
-import { preparerCatalogue, relierAuVinyle, trouverVinyle } from '../utils/vinyle'
 import useApparition from '../animations/useApparition'
 import Icone from '../components/Icone'
 
@@ -60,7 +60,7 @@ export default function Importer() {
   const [arbre, setArbre] = useState([])
   const [sansMorceaux, setSansMorceaux] = useState(0) // playlists écartées (morceaux absents du fichier)
   const [choisies, setChoisies] = useState(new Set()) // identifiants des playlists cochées
-  const [apercu, setApercu] = useState([]) // [{ …playlist, lignes: [{ morceau, vinyle, garder, relier }] }]
+  const [apercu, setApercu] = useState([]) // [{ …playlist, lignes: [{ morceau, garder }] }]
   const [erreur, setErreur] = useState('')
   const [enCours, setEnCours] = useState(false)
   const [survol, setSurvol] = useState(false)
@@ -95,31 +95,17 @@ export default function Importer() {
     if (!suite.delete(id)) suite.add(id)
     setChoisies(suite)
   }
-  // Cherche les vinyles correspondants, puis affiche l'aperçu.
-  async function montrerApercu(playlists, provenance) {
-    const catalogue = preparerCatalogue(await rechercherDisques(''))
-    setApercu(
-      playlists.map((p) => ({
-        ...p,
-        lignes: p.morceaux.map((morceau) => {
-          const vinyle = trouverVinyle(morceau, catalogue)
-          return { morceau, vinyle, garder: true, relier: vinyle?.niveau === 'sur' }
-        }),
-      })),
-    )
+  // Affiche l'aperçu : tous les morceaux, cochés d'office.
+  function montrerApercu(playlists, provenance) {
+    setApercu(playlists.map((p) => ({ ...p, lignes: p.morceaux.map((morceau) => ({ morceau, garder: true })) })))
     setSource(provenance)
     setEtape('apercu')
   }
-  async function preparer() {
-    setEnCours(true)
-    try {
-      await montrerApercu(
-        playlistsDe(arbre).filter((p) => choisies.has(p.id)),
-        'rekordbox',
-      )
-    } finally {
-      setEnCours(false)
-    }
+  function preparer() {
+    montrerApercu(
+      playlistsDe(arbre).filter((p) => choisies.has(p.id)),
+      'rekordbox',
+    )
   }
 
   // ---------- YouTube : directement à l'aperçu ----------
@@ -130,7 +116,7 @@ export default function Importer() {
     try {
       const { nom, morceaux, ignores } = await lirePlaylistYouTube(lien)
       setCreees([])
-      await montrerApercu([{ id: 'youtube', nom, morceaux, ignores }], 'youtube')
+      montrerApercu([{ id: 'youtube', nom, morceaux, ignores }], 'youtube')
     } catch (err) {
       setErreur(t(err.message, { defaultValue: t('auth.erreurs.inconnue') }))
     } finally {
@@ -151,13 +137,8 @@ export default function Importer() {
     setEnCours(true)
     try {
       for (const p of aImporter) {
-        // Relié à un vinyle, un morceau YouTube garde sa vidéo.
-        const morceaux = p.lignes
-          .filter((l) => l.garder)
-          .map((l) => (l.relier ? { ...relierAuVinyle(l.morceau, l.vinyle), videoId: l.morceau.videoId ?? null } : l.morceau))
-        // Deux morceaux reliés à la même piste de vinyle n'en font plus qu'un (le premier).
-        const uniques = morceaux.filter((m, i) => morceaux.findIndex((x) => x.id === m.id) === i)
-        const creee = await creer(p.nom, uniques, source)
+        const morceaux = p.lignes.filter((l) => l.garder).map((l) => l.morceau)
+        const creee = await creer(p.nom, morceaux, source)
         setCreees((c) => [...c, creee])
         // Retirée de l'aperçu : en cas d'échec ensuite, « Importer » ne la recrée pas.
         setApercu((liste) => liste.filter((x) => x.id !== p.id))
@@ -287,7 +268,6 @@ export default function Importer() {
             <details key={p.id} className="import-playlist" open={rang === 0}>
               <summary>
                 <strong>{p.nom}</strong> — {t('playlists.nbMorceaux', { count: p.lignes.filter((l) => l.garder).length })}
-                {p.lignes.some((l) => l.vinyle) && <> · {t('importer.vinyles', { count: p.lignes.filter((l) => l.vinyle).length })}</>}
               </summary>
               {p.ignores > 0 && <p className="note-bas">{t(source === 'youtube' ? 'importer.youtube.ignores' : 'importer.ignores', { count: p.ignores })}</p>}
               <ul className="import-lignes">
@@ -301,14 +281,6 @@ export default function Importer() {
                       </span>
                       <span className="bpm">{[l.morceau.bpm && Math.round(l.morceau.bpm), l.morceau.tonalite].filter(Boolean).join(' · ')}</span>
                     </label>
-                    {l.vinyle && l.garder && (
-                      <label className="case import-vinyle">
-                        <input type="checkbox" checked={l.relier} onChange={() => changer(p.id, i, { relier: !l.relier })} />
-                        <span>
-                          <Icone nom="disque" taille={14} className="icone-texte" /> {t(`importer.niveaux.${l.vinyle.niveau}`)} : {l.vinyle.disque.title} ({l.vinyle.piste.position}, {l.vinyle.piste.title})
-                        </span>
-                      </label>
-                    )}
                   </li>
                 ))}
               </ul>
@@ -329,6 +301,7 @@ export default function Importer() {
       {etape === 'fini' && (
         <div role="status">
           <p className="message message--succes">{t('importer.fini', { count: creees.length })}</p>
+          <p className="note-bas">{t('importer.analyser')}</p>
           {listeCreees}
           <Link to="/playlists" className="btn btn--plein">
             {t('playlists.titre')}

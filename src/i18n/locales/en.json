@@ -513,7 +513,7 @@
     "etapes": {
       "fichier": "Import your playlists from rekordbox, with their BPM and keys, or from YouTube.",
       "choix": "Tick the playlists to import.",
-      "apercu": "Check before importing: untick the tracks you do not want, and confirm the vinyl matches.",
+      "apercu": "Check before importing: untick the tracks you do not want.",
       "apercuYoutube": "Check before importing: untick the tracks you do not want."
     },
     "deposer": "Drop your rekordbox.xml file here",
@@ -536,16 +536,10 @@
     "retour": "Back to playlist selection",
     "importer_one": "Import {{count}} playlist",
     "importer_other": "Import {{count}} playlists",
-    "vinyles_one": "{{count}} vinyl match",
-    "vinyles_other": "{{count}} vinyl matches",
     "ignores_one": "{{count}} track skipped (duplicate, missing, or beyond 2,000).",
     "ignores_other": "{{count}} tracks skipped (duplicates, missing, or beyond 2,000).",
     "suite_one": "And {{count}} more track, which will be imported too.",
     "suite_other": "And {{count}} more tracks, which will be imported too.",
-    "niveaux": {
-      "sur": "Found on vinyl",
-      "averifier": "To check"
-    },
     "fini_one": "{{count}} playlist imported. It is private: you can make it public whenever you like.",
     "fini_other": "{{count}} playlists imported. They are private: you can make them public whenever you like.",
     "erreurs": {
@@ -556,7 +550,8 @@
       "collectionAbsente": "This file's playlists point to tracks missing from its collection. In rekordbox, use File › Export Collection in xml format."
     },
     "sansMorceaux_one": "{{count}} playlist is not shown: its tracks are not in this file's collection. In rekordbox, use File › Export Collection in xml format to export everything.",
-    "sansMorceaux_other": "{{count}} playlists are not shown: their tracks are not in this file's collection. In rekordbox, use File › Export Collection in xml format to export everything."
+    "sansMorceaux_other": "{{count}} playlists are not shown: their tracks are not in this file's collection. In rekordbox, use File › Export Collection in xml format to export everything.",
+    "analyser": "To find the vinyl, BPM and key of your tracks, open a playlist and run “Analyse the playlist”."
   },
   "social": {
     "utilisateur": "User",

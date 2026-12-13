@@ -513,7 +513,7 @@
     "etapes": {
       "fichier": "Importe tes playlists depuis rekordbox, avec leurs BPM et leurs tonalités, ou depuis YouTube.",
       "choix": "Coche les playlists à importer.",
-      "apercu": "Vérifie avant d'importer : décoche les morceaux dont tu ne veux pas, et confirme les vinyles retrouvés.",
+      "apercu": "Vérifie avant d'importer : décoche les morceaux dont tu ne veux pas.",
       "apercuYoutube": "Vérifie avant d'importer : décoche les morceaux dont tu ne veux pas."
     },
     "deposer": "Dépose ici ton fichier rekordbox.xml",
@@ -536,16 +536,10 @@
     "retour": "Revenir au choix des playlists",
     "importer_one": "Importer {{count}} playlist",
     "importer_other": "Importer {{count}} playlists",
-    "vinyles_one": "{{count}} vinyle retrouvé",
-    "vinyles_other": "{{count}} vinyles retrouvés",
     "ignores_one": "{{count}} morceau ignoré (doublon, introuvable, ou au-delà de 2 000).",
     "ignores_other": "{{count}} morceaux ignorés (doublons, introuvables, ou au-delà de 2 000).",
     "suite_one": "Et {{count}} autre morceau, qui sera importé aussi.",
     "suite_other": "Et {{count}} autres morceaux, qui seront importés aussi.",
-    "niveaux": {
-      "sur": "Trouvé en vinyle",
-      "averifier": "À vérifier"
-    },
     "fini_one": "{{count}} playlist importée. Elle est privée : tu peux la rendre publique quand tu veux.",
     "fini_other": "{{count}} playlists importées. Elles sont privées : tu peux les rendre publiques quand tu veux.",
     "erreurs": {
@@ -556,7 +550,8 @@
       "collectionAbsente": "Les playlists de ce fichier renvoient à des morceaux absents de sa collection. Dans rekordbox, utilise Fichier › Exporter la collection au format XML."
     },
     "sansMorceaux_one": "{{count}} playlist n'apparaît pas : ses morceaux ne sont pas dans la collection de ce fichier. Dans rekordbox, utilise Fichier › Exporter la collection au format XML pour tout exporter.",
-    "sansMorceaux_other": "{{count}} playlists n'apparaissent pas : leurs morceaux ne sont pas dans la collection de ce fichier. Dans rekordbox, utilise Fichier › Exporter la collection au format XML pour tout exporter."
+    "sansMorceaux_other": "{{count}} playlists n'apparaissent pas : leurs morceaux ne sont pas dans la collection de ce fichier. Dans rekordbox, utilise Fichier › Exporter la collection au format XML pour tout exporter.",
+    "analyser": "Pour retrouver les vinyles, le BPM et la tonalité de tes morceaux, ouvre une playlist et lance « Analyser la playlist »."
   },
   "social": {
     "utilisateur": "Utilisateur",
