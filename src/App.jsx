@@ -25,6 +25,7 @@ import ProfilPublic from './pages/ProfilPublic.jsx'
 import Confidentialite from './pages/Confidentialite.jsx'
 import Lecteur from './components/Lecteur.jsx'
 import MessageGlobal from './components/MessageGlobal.jsx'
+import Retour from './components/Retour.jsx'
 
 // Le styleguide (catalogue des jetons et composants) n'existe qu'en
 // développement : `import.meta.env.DEV` vaut false au build, Vite
@@ -94,6 +95,8 @@ export default function App() {
 
       <PiedDePage />
       <MessageGlobal />
+      {/* Bouton « Avis » : sur toutes les pages, pour les visiteurs comme pour les membres */}
+      <Retour />
       <BarreOnglets />
 
       {/* Le lecteur est en dehors de <Routes> : il reste affiché (et la

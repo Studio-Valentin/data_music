@@ -880,6 +880,78 @@ label.btn:has(input:focus-visible) { outline: var(--focus); outline-offset: 2px;
 .confirmation__texte { margin: 0; color: var(--texte-doux); }
 .confirmation__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--esp-2); margin-top: var(--esp-3); }
 
+/* ---------- Bouton « Avis » et sa fenêtre (Retour.jsx) ----------
+   Le bouton est fixé en bas à droite. Il se range AU-DESSUS de la barre
+   d'onglets mobile et, tant que le lecteur occupe toute la largeur
+   (moins de 960 px), au-dessus du lecteur : il ne le cache jamais.
+   Mobile : icône seule, ronde (44 px) ; ordinateur : icône + « Avis ». */
+.retour__bouton {
+  position: fixed;
+  z-index: var(--couche-lecteur);
+  right: max(var(--esp-4), env(safe-area-inset-right, 0px));
+  bottom: calc(var(--hauteur-onglets, env(safe-area-inset-bottom, 0px)) + var(--esp-4));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--esp-2);
+  min-width: var(--cible-tactile);
+  min-height: var(--cible-tactile);
+  padding: 0;
+  border: 1px solid var(--trait-champ);
+  border-radius: var(--rayon-plein);
+  background: var(--surface);
+  color: var(--texte);
+  box-shadow: var(--elevation-2);
+  font-weight: 700;
+  cursor: pointer;
+}
+.retour__bouton-texte { display: none; }
+@media (hover: hover) { .retour__bouton:hover { border-color: var(--texte); } }
+@media (max-width: 959px) {
+  .retour__bouton { bottom: calc(var(--hauteur-onglets, env(safe-area-inset-bottom, 0px)) + var(--hauteur-lecteur, 0px) + var(--esp-4)); }
+}
+@media (min-width: 768px) {
+  .retour__bouton { padding: 0 var(--esp-4) 0 var(--esp-3); }
+  .retour__bouton-texte { display: inline; }
+}
+@media print { .retour__bouton { display: none; } }
+
+.retour {
+  /* Mobile : fenêtre en HAUT de l'écran. Collée en bas, elle passerait
+     sous le clavier du téléphone dès qu'on touche le champ. */
+  width: calc(100% - 2 * var(--esp-4));
+  max-width: 32rem;
+  max-height: calc(100vh - 2 * var(--esp-4)); max-height: calc(100dvh - 2 * var(--esp-4));
+  margin: var(--esp-4) auto auto;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon-carte);
+  background: var(--surface);
+  color: var(--texte);
+  box-shadow: var(--elevation-3);
+}
+.retour::backdrop { background: rgb(0 0 0 / 0.45); }
+.retour[open] { animation: confirmation-entree var(--duree) var(--courbe); }
+html:has(.retour[open]) { overflow: hidden; }
+@media (min-width: 768px) {
+  .retour { margin: auto; max-height: min(85vh, 40rem); max-height: min(85dvh, 40rem); }
+}
+.retour__boite { display: flex; flex-direction: column; gap: var(--esp-3); padding: var(--esp-4); }
+@media (min-width: 768px) { .retour__boite { padding: var(--esp-6); } }
+.retour__entete { display: flex; align-items: center; justify-content: space-between; gap: var(--esp-3); }
+.retour__titre { margin: 0; font-size: var(--taille-titre-2); }
+.retour__texte { margin: 0; color: var(--texte-doux); }
+.retour__formulaire { display: flex; flex-direction: column; gap: var(--esp-3); }
+.retour__types { margin: 0; padding: 0; border: none; min-width: 0; }
+.retour__joint { margin: 0; }
+.retour__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--esp-2); }
+.retour__merci { display: flex; flex-direction: column; gap: var(--esp-3); }
+.retour__merci-titre { margin: 0; font-size: var(--taille-titre-2); font-weight: 700; }
+/* Piège à robots : sorti de l'écran (et marqué aria-hidden dans le code) */
+.retour__piege { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
 /* ---------- Icône dans une ligne de texte ---------- */
 .icone-texte { display: inline; vertical-align: -0.15em; }
 

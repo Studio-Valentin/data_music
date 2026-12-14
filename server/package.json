@@ -9,6 +9,7 @@
   "scripts": {
     "base": "bash scripts/base-locale.sh demarrer",
     "migrer": "node scripts/migrer.js",
+    "retours": "node scripts/retours.js",
     "dev": "node --watch --env-file-if-exists=.env src/index.js",
     "start": "node src/index.js",
     "test": "node --test --test-concurrency=1 tests/*.test.js"

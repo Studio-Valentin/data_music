@@ -27,7 +27,7 @@ Ne jamais utiliser le tunnel vers la base de production pour développer.
 | `src/regles/visibilite.js` | **Toutes** les règles public / privé |
 | `src/validation.js` | Vérification de ce que le site envoie |
 | `src/photos.js`, `src/motsDePasse.js` | Photos de profil ; empreintes Argon2id |
-| `src/routes/` | Comptes, listes, playlists, vidéos, social, catalogue (Discogs), YouTube |
+| `src/routes/` | Comptes, listes, playlists, vidéos, social, catalogue (Discogs), YouTube, avis (`retours.js`) |
 | `src/youtube/` | Recherche de vidéo, lecture d'une playlist, quota et revérification |
 | `src/analyse/`, `src/bpm/` | « Analyser la playlist » : vinyles (Discogs), BPM et tonalité (GetSongBPM) |
 | `src/texte.js` | Comparer des titres et des artistes venus de sources différentes |
@@ -41,6 +41,12 @@ Ne jamais utiliser le tunnel vers la base de production pour développer.
 2. **Ne jamais modifier une migration déjà fusionnée** dans `main`.
 3. Rester compatible avec la version précédente de l'API : ajouter d'abord, supprimer dans une version suivante.
 4. Pull Request. Après la fusion, le conteneur sauvegarde la base, puis applique la migration.
+
+## Les avis (bouton « Avis » du site)
+
+Visiteurs et membres peuvent écrire depuis n'importe quelle page (`POST /api/retours`). Chaque avis garde : le texte, le type (idée / problème / autre), le chemin de la page, la taille de la fenêtre, la langue, et le membre s'il est connecté (ou l'e-mail laissé librement par un visiteur). **Jamais l'adresse IP** : elle ne sert qu'à un compteur en mémoire (5 avis par quart d'heure, `LIMITE_RETOURS_ADRESSE`). Un champ piège invisible écarte les robots, et la table est plafonnée à 5 000 lignes.
+
+Pour les lire : `npm run retours` (les 30 derniers) ou `npm run retours -- 100`, lecture seule, sur la base désignée par `server/.env`. Supprimer un compte supprime ses avis ; ils font partie de l'export « Mes données ».
 
 ## Variables à ajouter dans Coolify
 

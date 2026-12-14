@@ -76,6 +76,27 @@ export function uuid(valeur) {
   return typeof valeur === 'string' && /^[0-9a-f-]{36}$/.test(valeur) ? valeur : null
 }
 
+// ---------- Retours (bouton « Avis ») ----------
+export const MESSAGE_RETOUR_MAX = 2000
+export function typeRetour(valeur) {
+  if (!['idee', 'probleme', 'autre'].includes(valeur)) throw requeteInvalide()
+  return valeur
+}
+export const messageRetour = (valeur) => {
+  const propre = typeof valeur === 'string' ? valeur.toWellFormed().replace(/[^\S\n]+/g, ' ').replace(/(?!\n)\p{Cc}/gu, ' ').trim() : ''
+  if (!propre) throw requeteInvalide('retour.erreurs.messageVide')
+  if ([...propre].length > MESSAGE_RETOUR_MAX) throw requeteInvalide('retour.erreurs.messageLong')
+  return propre
+}
+// Adresse de page : « /disque/123 » seulement (pas de lien extérieur, pas de recherche).
+export function pageRetour(valeur) {
+  if (typeof valeur !== 'string' || valeur.length > 200 || !/^\/[\w\-./@%]*$/.test(valeur)) throw requeteInvalide()
+  return valeur
+}
+// Taille de fenêtre « 390x844 » : facultative, ignorée si elle est mal formée.
+export const ecranRetour = (valeur) => (typeof valeur === 'string' && /^\d{2,5}x\d{2,5}$/.test(valeur) ? valeur : null)
+export const langueRetour = (valeur) => (valeur === 'fr' || valeur === 'en' ? valeur : null)
+
 // ---------- Playlists ----------
 export function nomPlaylist(valeur) {
   const propre = typeof valeur === 'string' ? valeur.toWellFormed().replace(SANS_CONTROLE, ' ').trim().replace(/\s+/g, ' ') : ''

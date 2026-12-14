@@ -18,6 +18,7 @@ import youtube from './routes/youtube.js'
 import { creerClientYouTube } from './youtube/client.js'
 import { creerYouTube } from './youtube/service.js'
 import analyse from './routes/analyse.js'
+import retours from './routes/retours.js'
 import { creerBpm, creerClientBpm } from './bpm/client.js'
 import { creerAnalyse } from './analyse/service.js'
 import { creerClientDiscogs } from './discogs/client.js'
@@ -110,7 +111,7 @@ export async function creerApp({ config, base, journal = true, envoyerDiscogs, e
   const serviceAnalyse = creerAnalyse({ catalogue: catalogueDiscogs, bpm })
 
   const outils = { config, base, securite, photos, catalogue: catalogueDiscogs, youtube: serviceYouTube, analyse: serviceAnalyse, bpm }
-  for (const routes of [comptes, listes, playlists, videos, social, catalogue, youtube, analyse]) {
+  for (const routes of [comptes, listes, playlists, videos, social, catalogue, youtube, analyse, retours]) {
     await app.register(routes, { prefix: config.prefixe, ...outils })
   }
 

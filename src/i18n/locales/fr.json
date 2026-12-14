@@ -261,7 +261,8 @@
     "api": "Le catalogue Discogs est indisponible pour le moment.",
     "discogsNote": "Le catalogue et les pochettes viennent de Discogs, la base de données musicale collaborative.",
     "bpm": "BPM et tonalités fournis par",
-    "credits": "Crédits"
+    "credits": "Crédits",
+    "avis": "Donner mon avis"
   },
   "username": {
     "libelle": "Nom d'utilisateur",
@@ -646,6 +647,37 @@
       "indisponible": "YouTube est indisponible pour le moment. Réessaie plus tard."
     }
   },
+  "retour": {
+    "bouton": "Avis",
+    "boutonLong": "Donner mon avis sur Moodio",
+    "titre": "Ton avis sur Moodio",
+    "intro": "Une idée, un défaut, un détail qui t’a gêné ? Écris-le ici : chaque message est lu et sert à améliorer le site.",
+    "type": "Type de message",
+    "types": {
+      "idee": "Une idée",
+      "probleme": "Un problème",
+      "autre": "Autre"
+    },
+    "message": "Ton message",
+    "exemples": {
+      "idee": "Ce que j’aimerais pouvoir faire sur Moodio…",
+      "probleme": "Ce qui ne marche pas, et ce que je faisais à ce moment-là…",
+      "autre": "Ce que je voulais dire…"
+    },
+    "contact": "Ton e-mail (facultatif)",
+    "contactAide": "Seulement si tu souhaites une réponse.",
+    "joint": "Pour mieux te comprendre, la page où tu es ({{page}}) et la taille de ton écran sont jointes au message.",
+    "joint_membre": "Pour mieux te comprendre, la page où tu es ({{page}}) et la taille de ton écran sont jointes au message, avec ton compte.",
+    "envoyer": "Envoyer",
+    "envoi": "Envoi…",
+    "merci": "Merci !",
+    "merciTexte": "Ton message est bien arrivé : il sera lu avec attention.",
+    "autre": "Écrire un autre message",
+    "erreurs": {
+      "messageVide": "Écris quelques mots avant d’envoyer.",
+      "messageLong": "Ton message est trop long (2 000 caractères au plus)."
+    }
+  },
   "legal": {
     "titre": "Confidentialité et conditions",
     "intro": "Moodio est un site personnel, ouvert sur invitation, sans publicité ni mesure d’audience.",
@@ -656,7 +688,7 @@
     "sections": [
       {
         "titre": "Ce que Moodio enregistre",
-        "texte": "Ton adresse e-mail, une empreinte de ton mot de passe (jamais le mot de passe lui-même), et ce que tu ajoutes : username, photo, collection, wantlist, playlists, abonnements et vidéos proposées."
+        "texte": "Ton adresse e-mail, une empreinte de ton mot de passe (jamais le mot de passe lui-même), et ce que tu ajoutes : username, photo, collection, wantlist, playlists, abonnements et vidéos proposées. Les avis que tu envoies avec le bouton « Avis » : ton message, la page où tu étais, la taille de ton écran, et ton compte si tu es connecté (un visiteur peut laisser son e-mail pour recevoir une réponse)."
       },
       {
         "titre": "Qui peut le voir",

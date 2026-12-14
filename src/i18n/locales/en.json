@@ -261,7 +261,8 @@
     "api": "The Discogs catalogue is unavailable right now.",
     "discogsNote": "The catalogue and covers come from Discogs, the collaborative music database.",
     "bpm": "BPM and keys provided by",
-    "credits": "Credits"
+    "credits": "Credits",
+    "avis": "Give feedback"
   },
   "username": {
     "libelle": "Username",
@@ -646,6 +647,37 @@
       "indisponible": "YouTube is unavailable right now. Try again later."
     }
   },
+  "retour": {
+    "bouton": "Feedback",
+    "boutonLong": "Give feedback on Moodio",
+    "titre": "Your feedback on Moodio",
+    "intro": "An idea, a flaw, a detail that bothered you? Write it here: every message is read and helps improve the site.",
+    "type": "Type of message",
+    "types": {
+      "idee": "An idea",
+      "probleme": "A problem",
+      "autre": "Other"
+    },
+    "message": "Your message",
+    "exemples": {
+      "idee": "What I’d like to be able to do on Moodio…",
+      "probleme": "What doesn’t work, and what I was doing at the time…",
+      "autre": "What I wanted to say…"
+    },
+    "contact": "Your email (optional)",
+    "contactAide": "Only if you’d like a reply.",
+    "joint": "To understand you better, the page you’re on ({{page}}) and your screen size are attached to the message.",
+    "joint_membre": "To understand you better, the page you’re on ({{page}}) and your screen size are attached to the message, along with your account.",
+    "envoyer": "Send",
+    "envoi": "Sending…",
+    "merci": "Thank you!",
+    "merciTexte": "Your message has arrived: it will be read carefully.",
+    "autre": "Write another message",
+    "erreurs": {
+      "messageVide": "Write a few words before sending.",
+      "messageLong": "Your message is too long (2,000 characters at most)."
+    }
+  },
   "legal": {
     "titre": "Privacy and terms",
     "intro": "Moodio is a personal website, open by invitation, with no advertising or audience tracking.",
@@ -656,7 +688,7 @@
     "sections": [
       {
         "titre": "What Moodio stores",
-        "texte": "Your email address, a fingerprint of your password (never the password itself), and what you add: username, photo, collection, wantlist, playlists, follows and suggested videos."
+        "texte": "Your email address, a fingerprint of your password (never the password itself), and what you add: username, photo, collection, wantlist, playlists, follows and suggested videos. The feedback you send with the “Feedback” button: your message, the page you were on, your screen size, and your account if you are signed in (a visitor may leave an email address to get a reply)."
       },
       {
         "titre": "Who can see it",
