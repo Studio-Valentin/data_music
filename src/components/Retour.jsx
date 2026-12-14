@@ -1,27 +1,31 @@
 // =============================================================
-// Retour.jsx — Le bouton « Avis » et sa fenêtre : tout le monde (visiteur
-// ou membre) peut écrire à l'auteur du site depuis n'importe quelle page.
+// Retour.jsx — Le bouton « Avis » et sa fenêtre : les MEMBRES peuvent écrire
+// à l'auteur du site depuis n'importe quelle page (rien n'est affiché aux
+// visiteurs).
 //
-// Deux choses sont affichées :
+// Trois choses :
 //   1. un bouton flottant, en bas à droite de l'écran (icône seule sur
 //      mobile, avec le mot « Avis » sur ordinateur) ;
 //   2. une fenêtre : un <dialog> natif ouvert avec showModal(). Le
-//      navigateur gère le fond assombri, la touche Échap et le focus
-//      (il reste dans la fenêtre, puis revient sur le bouton).
+//      navigateur gère le fond assombri, la touche Échap et le focus ;
+//   3. un REPÈRE épinglé, facultatif : « Épingler un endroit de la page »
+//      ferme la fenêtre et couvre la page d'un calque ; on touche l'endroit
+//      voulu, la fenêtre se rouvre avec le repère noté.
+//
+// Le repère garde : sa position (en % de la largeur de la page et en pixels
+// depuis le haut) et une description de l'élément touché (balise, classes,
+// début du texte), pour retrouver l'endroit même si l'écran n'a pas la même
+// taille. Un petit repère s'affiche sur la page tant que l'avis est en cours.
 //
 // La fenêtre s'ouvre aussi quand un autre composant envoie l'événement
 // OUVRIR_AVIS (lien « Donner mon avis » du pied de page).
 //
 // Ce qui part avec le message : le type, la page où l'on est (son chemin,
-// sans paramètres), la taille de la fenêtre et la langue. Le texte de la
-// fenêtre l'annonce. Un visiteur peut laisser son e-mail (facultatif) ;
-// un membre est reconnu par son compte.
-//
-// Le champ « site » est un piège à robots : invisible pour les personnes
-// (hors écran, hors parcours du clavier), mais un robot le remplit. Le
-// serveur ne garde alors rien.
+// sans paramètres), la taille de la fenêtre, la langue, le repère. Le texte
+// de la fenêtre l'annonce.
 // =============================================================
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
@@ -31,18 +35,35 @@ import Icone from './Icone.jsx'
 
 const TYPES = ['idee', 'probleme', 'autre']
 const MAX = 2000 // même limite que le serveur
+const EXCLUS = '.retour__calque, .retour__bouton, .retour__repere, dialog.retour'
+
+const coupe = (texte, n) => Array.from(texte).slice(0, n).join('')
+
+// « button.btn.btn--plein « Créer un compte » » : de quoi retrouver l'élément.
+// `libelle` est ce que le membre lit dans la fenêtre : son texte, sinon la balise.
+function decrire(element) {
+  const balise = element.tagName.toLowerCase()
+  const classes = [...element.classList].slice(0, 2).map((c) => '.' + c).join('')
+  const id = element.id ? '#' + element.id : ''
+  const texte = coupe((element.getAttribute('aria-label') || element.alt || element.innerText || '').replace(/\s+/g, ' ').trim(), 60).trim()
+  return {
+    cible: coupe(`${balise}${id}${classes}${texte ? ` « ${texte} »` : ''}`, 160),
+    libelle: texte || `<${balise}>`,
+  }
+}
 
 export default function Retour() {
   const { t, i18n } = useTranslation()
   const { utilisateur } = useAuth()
   const { pathname } = useLocation()
   const dialogue = useRef(null)
+  const enEpinglage = useRef(false) // la fenêtre se ferme pour épingler : on garde alors le brouillon
   const identifiant = useId()
 
   const [type, setType] = useState('idee')
   const [message, setMessage] = useState('')
-  const [contact, setContact] = useState('')
-  const [piege, setPiege] = useState('')
+  const [repere, setRepere] = useState(null) // { x, y, cible, libelle, px }
+  const [epingler, setEpingler] = useState(false)
   const [etat, setEtat] = useState('saisie') // 'saisie' | 'envoi' | 'envoye'
   const [erreur, setErreur] = useState(null) // clé de traduction
 
@@ -60,16 +81,54 @@ export default function Retour() {
     return () => window.removeEventListener(OUVRIR_AVIS, ouvrir)
   }, [ouvrir])
 
-  // À la fermeture, on repart d'une fenêtre neuve si l'avis est parti ;
-  // un brouillon abandonné est gardé (on ne perd pas ce qu'on a écrit).
+  // À la fermeture : le repère disparaît de la page, un avis envoyé est
+  // effacé ; un brouillon abandonné est gardé (on ne perd pas ce qu'on a écrit).
   function aLaFermeture() {
+    if (enEpinglage.current) return
     setErreur(null)
+    setRepere(null)
     if (etat === 'envoye') {
       setEtat('saisie')
       setMessage('')
-      setContact('')
     }
   }
+
+  // ---------- Épingler un endroit ----------
+  function commencerEpinglage() {
+    enEpinglage.current = true
+    setEpingler(true)
+    fermer()
+  }
+  const finirEpinglage = useCallback(() => {
+    enEpinglage.current = false
+    setEpingler(false)
+    ouvrir()
+  }, [ouvrir])
+
+  function poser(e) {
+    // Le calque est au-dessus de tout : on cherche l'élément DESSOUS.
+    const cible = document.elementsFromPoint(e.clientX, e.clientY).find((el) => !el.closest(EXCLUS) && el !== document.documentElement)
+    const { cible: description, libelle } = cible ? decrire(cible) : { cible: null, libelle: null }
+    const largeur = document.documentElement.clientWidth || 1
+    setRepere({
+      x: Math.round(Math.min(100, Math.max(0, (e.pageX / largeur) * 100)) * 10) / 10,
+      y: Math.round(e.pageY),
+      cible: description,
+      libelle,
+      px: e.pageX,
+    })
+    finirEpinglage()
+  }
+
+  // Échap annule l'épinglage (le calque n'est pas un <dialog> : c'est à nous de le gérer)
+  useEffect(() => {
+    if (!epingler) return
+    // « keyup » et non « keydown » : à l'appui, le navigateur appliquerait aussi
+    // son propre Échap à la fenêtre qu'on vient de rouvrir, et la refermerait.
+    const surTouche = (e) => e.key === 'Escape' && finirEpinglage()
+    window.addEventListener('keyup', surTouche)
+    return () => window.removeEventListener('keyup', surTouche)
+  }, [epingler, finirEpinglage])
 
   async function envoyer(e) {
     e.preventDefault()
@@ -84,9 +143,9 @@ export default function Retour() {
         page: pathname,
         ecran: `${window.innerWidth}x${window.innerHeight}`,
         langue: i18n.language?.startsWith('en') ? 'en' : 'fr',
-        ...(!utilisateur && contact.trim() ? { contact: contact.trim() } : {}),
-        site: piege,
+        ...(repere ? { repere: { x: repere.x, y: repere.y, cible: repere.cible } } : {}),
       })
+      setRepere(null)
       setEtat('envoye')
     } catch (echec) {
       setErreur(echec.message)
@@ -94,9 +153,11 @@ export default function Retour() {
     }
   }
 
+  // Réservé aux membres (le serveur le refuse aussi aux autres)
+  if (!utilisateur) return null
+
   const idMessage = `${identifiant}-message`
   const idErreur = `${identifiant}-erreur`
-  const idContact = `${identifiant}-contact`
 
   return (
     <>
@@ -162,20 +223,31 @@ export default function Retour() {
                 />
               </div>
 
-              {!utilisateur && (
-                <div className="champ">
-                  <label htmlFor={idContact}>{t('retour.contact')}</label>
-                  <input id={idContact} type="email" autoComplete="email" value={contact} onChange={(e) => setContact(e.target.value)} aria-describedby={`${idContact}-aide`} />
-                  <small id={`${idContact}-aide`}>{t('retour.contactAide')}</small>
-                </div>
-              )}
-
-              {/* Piège à robots : hors écran, hors parcours du clavier, ignoré des lecteurs d'écran */}
-              <div className="retour__piege" aria-hidden="true">
-                <input type="text" name="site" tabIndex={-1} autoComplete="off" value={piege} onChange={(e) => setPiege(e.target.value)} />
+              {/* Repère épinglé (facultatif) */}
+              <div className="retour__repere-choix">
+                {repere ? (
+                  <>
+                    <p className="retour__repere-etat">
+                      <Icone nom="repere" taille={18} />
+                      <span>{t('retour.epingle.pose', { cible: repere.libelle ?? t('retour.epingle.page') })}</span>
+                    </p>
+                    <div className="retour__repere-actions">
+                      <button type="button" className="btn btn--petit" onClick={commencerEpinglage}>{t('retour.epingle.deplacer')}</button>
+                      <button type="button" className="btn btn--petit btn--tertiaire" onClick={() => setRepere(null)}>{t('retour.epingle.retirer')}</button>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <button type="button" className="btn btn--petit" onClick={commencerEpinglage}>
+                      <Icone nom="repere" taille={16} />
+                      {t('retour.epingle.bouton')}
+                    </button>
+                    <small className="retour__repere-aide">{t('retour.epingle.aide')}</small>
+                  </>
+                )}
               </div>
 
-              <p className="note-bas retour__joint">{t('retour.joint', { page: pathname, context: utilisateur ? 'membre' : undefined })}</p>
+              <p className="note-bas retour__joint">{t('retour.joint', { page: pathname })}</p>
 
               {/* Zone d'alerte toujours présente : un lecteur d'écran annonce l'erreur quand elle apparaît */}
               <div id={idErreur} role="alert">
@@ -192,6 +264,25 @@ export default function Retour() {
           )}
         </div>
       </dialog>
+
+      {/* Mode « épingler » : un calque sur toute la page ; le toucher pose le repère */}
+      {epingler && (
+        <div className="retour__calque" onClick={poser} role="presentation">
+          <div className="retour__consigne" role="status" onClick={(e) => e.stopPropagation()}>
+            <span>{t('retour.epingle.consigne')}</span>
+            <button type="button" className="btn btn--petit" onClick={finirEpinglage} autoFocus>{t('commun.annuler')}</button>
+          </div>
+        </div>
+      )}
+
+      {/* Le repère posé, dessiné sur la page (coordonnées du document, hors de la fenêtre) */}
+      {repere &&
+        createPortal(
+          <span className="retour__repere" style={{ left: repere.px, top: repere.y }} aria-hidden="true">
+            <Icone nom="repere" taille={32} />
+          </span>,
+          document.body,
+        )}
     </>
   )
 }

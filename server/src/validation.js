@@ -94,6 +94,18 @@ export function pageRetour(valeur) {
   return valeur
 }
 // Taille de fenêtre « 390x844 » : facultative, ignorée si elle est mal formée.
+// Repère épinglé : { x: % de la largeur de la page, y: pixels depuis le haut, cible: texte }.
+// Absent → null. Mal formé → refusé (c'est notre site qui l'envoie).
+export function repereRetour(valeur) {
+  if (valeur == null) return null
+  if (typeof valeur !== 'object' || !Number.isFinite(valeur.x) || !Number.isFinite(valeur.y)) throw requeteInvalide()
+  if (valeur.x < 0 || valeur.x > 100 || valeur.y < 0 || valeur.y > 100000) throw requeteInvalide()
+  return {
+    repere_x: Math.round(valeur.x * 100) / 100,
+    repere_y: Math.round(valeur.y),
+    repere_cible: valeur.cible == null || valeur.cible === '' ? null : texte(valeur.cible, 160),
+  }
+}
 export const ecranRetour = (valeur) => (typeof valeur === 'string' && /^\d{2,5}x\d{2,5}$/.test(valeur) ? valeur : null)
 export const langueRetour = (valeur) => (valeur === 'fr' || valeur === 'en' ? valeur : null)
 

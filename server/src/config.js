@@ -77,9 +77,11 @@ export function lireConfig(env = process.env) {
       parMinute: nombre(env, 'LIMITE_PAR_MINUTE', 300),
       connexionParAdresse: nombre(env, 'LIMITE_CONNEXION_ADRESSE', 30),
       connexionParCompte: nombre(env, 'LIMITE_CONNEXION_COMPTE', 8),
-      retoursParAdresse: nombre(env, 'LIMITE_RETOURS_ADRESSE', 5), // avis envoyés par fenêtre de 15 minutes
+      retoursParMembre: nombre(env, 'LIMITE_RETOURS_MEMBRE', 10), // avis par membre et par fenêtre de 15 minutes
       fenetreMs: nombre(env, 'LIMITE_FENETRE_SECONDES', 900) * 1000, // 15 minutes
     },
+    // Usernames sans limite d'avis (séparés par des virgules)
+    retoursSansLimite: (env.RETOURS_SANS_LIMITE ?? 'carlito').split(',').map((n) => n.trim().toLowerCase()).filter(Boolean),
     discogs: lireDiscogs(env),
     youtube: lireYouTube(env),
     getsongbpm: lireGetSongBpm(env),

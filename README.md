@@ -53,7 +53,7 @@ Les disques, artistes et labels viennent de **Discogs**, par le serveur (la clé
 | `/u/:username` (profil d'un membre) | ✅ si le profil est public (lecture seule) | ✅ si le profil est public, si c'est le mien, ou si je suis un abonné accepté ; sinon « Ce profil est privé 🔒 » et « Demander à s'abonner » |
 | `/playlist/:id` | ✅ seulement si la playlist **et** le profil de son auteur sont publics (lecture seule) | ✅ les siennes, et les publiques des autres |
 | `/bienvenue` (choix du username) | ❌ | ✅ une seule fois, après l'inscription : obligatoire avant toute autre page |
-| Bouton **Avis** (flottant, et lien dans le pied de page) | ✅ e-mail facultatif pour recevoir une réponse | ✅ reconnu par son compte |
+| Bouton **Avis** (flottant, et lien dans le pied de page), avec repère épinglé sur la page | ❌ non affiché | ✅ |
 | En-tête | bouton **Connexion** | liens **Collection · Wantlist · Playlists** + bouton **Mon profil** (avec la photo) |
 
 La protection est dans [src/App.jsx](src/App.jsx) (toutes les routes sous `<RouteProtegee />`) ; le menu est dans [src/components/Header.jsx](src/components/Header.jsx).
@@ -109,7 +109,7 @@ src/
 │   ├── Avatar.jsx           Photo de profil ronde (ou initiale colorée)
 │   ├── ChampUsername.jsx    Champ username avec vérification en direct
 │   ├── Lecteur.jsx          Mini-lecteur YouTube centré en bas de l'écran
-│   ├── Retour.jsx           Bouton flottant « Avis » et sa fenêtre (visiteurs et membres)
+│   ├── Retour.jsx           Bouton flottant « Avis », sa fenêtre et le repère épinglé (membres)
 │   ├── MenuPlaylist.jsx     Bouton « + Ajouter à une playlist » et son menu
 │   ├── CouverturePlaylist.jsx · Egaliseur.jsx (barres animées du morceau en cours)
 │   └── …                    Tracklist, Vignette, Chargement, PiedDePage, LanguageSwitcher

@@ -44,7 +44,9 @@ Ne jamais utiliser le tunnel vers la base de production pour développer.
 
 ## Les avis (bouton « Avis » du site)
 
-Visiteurs et membres peuvent écrire depuis n'importe quelle page (`POST /api/retours`). Chaque avis garde : le texte, le type (idée / problème / autre), le chemin de la page, la taille de la fenêtre, la langue, et le membre s'il est connecté (ou l'e-mail laissé librement par un visiteur). **Jamais l'adresse IP** : elle ne sert qu'à un compteur en mémoire (5 avis par quart d'heure, `LIMITE_RETOURS_ADRESSE`). Un champ piège invisible écarte les robots, et la table est plafonnée à 5 000 lignes.
+Les **membres** peuvent écrire depuis n'importe quelle page (`POST /api/retours`, refusé aux visiteurs). Chaque avis garde : le texte, le type (idée / problème / autre), le chemin de la page, la taille de la fenêtre, la langue, le membre, et si le membre l'a placé, un **repère épinglé** (position en % de la largeur de la page et en pixels depuis le haut, plus une description de l'élément touché). Ni adresse IP, ni e-mail.
+
+Limites : 10 avis par membre et par quart d'heure (`LIMITE_RETOURS_MEMBRE`, compteur en mémoire) et 5 000 lignes au total. Les usernames de `RETOURS_SANS_LIMITE` (par défaut `carlito`, séparés par des virgules) n'ont aucune limite. Attention : l'exemption suit le **username** ; si ce membre le change, c'est à lui de la retrouver.
 
 Pour les lire : `npm run retours` (les 30 derniers) ou `npm run retours -- 100`, lecture seule, sur la base désignée par `server/.env`. Supprimer un compte supprime ses avis ; ils font partie de l'export « Mes données ».
 

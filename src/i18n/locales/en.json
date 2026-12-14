@@ -664,10 +664,7 @@
       "probleme": "What doesn’t work, and what I was doing at the time…",
       "autre": "What I wanted to say…"
     },
-    "contact": "Your email (optional)",
-    "contactAide": "Only if you’d like a reply.",
-    "joint": "To understand you better, the page you’re on ({{page}}) and your screen size are attached to the message.",
-    "joint_membre": "To understand you better, the page you’re on ({{page}}) and your screen size are attached to the message, along with your account.",
+    "joint": "To understand you better, the page you’re on ({{page}}), your screen size and your account are attached to the message.",
     "envoyer": "Send",
     "envoi": "Sending…",
     "merci": "Thank you!",
@@ -676,6 +673,15 @@
     "erreurs": {
       "messageVide": "Write a few words before sending.",
       "messageLong": "Your message is too long (2,000 characters at most)."
+    },
+    "epingle": {
+      "bouton": "Pin a spot on the page",
+      "aide": "Optional: show exactly what you mean.",
+      "pose": "Pin placed on “{{cible}}”",
+      "page": "the page",
+      "deplacer": "Move",
+      "retirer": "Remove",
+      "consigne": "Tap the spot on the page you want to point out."
     }
   },
   "legal": {
@@ -688,7 +694,7 @@
     "sections": [
       {
         "titre": "What Moodio stores",
-        "texte": "Your email address, a fingerprint of your password (never the password itself), and what you add: username, photo, collection, wantlist, playlists, follows and suggested videos. The feedback you send with the “Feedback” button: your message, the page you were on, your screen size, and your account if you are signed in (a visitor may leave an email address to get a reply)."
+        "texte": "Your email address, a fingerprint of your password (never the password itself), and what you add: username, photo, collection, wantlist, playlists, follows and suggested videos. The feedback you send with the “Feedback” button (members only): your message, the page you were on, the spot you pinned if any, your screen size and your account."
       },
       {
         "titre": "Who can see it",

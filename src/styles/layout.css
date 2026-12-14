@@ -213,8 +213,7 @@
 .pied__interieur {
   max-width: var(--largeur-contenu);
   margin: 0 auto;
-  /* + 56 px en bas : le bouton « Avis » flottant ne cache pas la fin du pied de page */
-  padding: var(--esp-6) var(--marge-page) calc(var(--esp-6) + 56px);
+  padding: var(--esp-6) var(--marge-page);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -226,6 +225,8 @@
 .pied .note-bas { font-size: inherit; }
 .pied__liens { display: flex; flex-wrap: wrap; gap: var(--esp-4); }
 .pied__liens .btn--lien { font-weight: inherit; }
+/* Membre : le bouton « Avis » flottant ne cache pas la fin du pied de page */
+body:has(.retour__bouton) .pied__interieur { padding-bottom: calc(var(--esp-6) + 56px); }
 
 /* ---------- Mon profil ---------- */
 .profil__identite { display: flex; align-items: center; gap: var(--space-l); flex-wrap: wrap; margin-bottom: var(--space-xl); }

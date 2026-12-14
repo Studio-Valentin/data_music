@@ -664,10 +664,7 @@
       "probleme": "Ce qui ne marche pas, et ce que je faisais à ce moment-là…",
       "autre": "Ce que je voulais dire…"
     },
-    "contact": "Ton e-mail (facultatif)",
-    "contactAide": "Seulement si tu souhaites une réponse.",
-    "joint": "Pour mieux te comprendre, la page où tu es ({{page}}) et la taille de ton écran sont jointes au message.",
-    "joint_membre": "Pour mieux te comprendre, la page où tu es ({{page}}) et la taille de ton écran sont jointes au message, avec ton compte.",
+    "joint": "Pour mieux te comprendre, la page où tu es ({{page}}), la taille de ton écran et ton compte sont joints au message.",
     "envoyer": "Envoyer",
     "envoi": "Envoi…",
     "merci": "Merci !",
@@ -676,6 +673,15 @@
     "erreurs": {
       "messageVide": "Écris quelques mots avant d’envoyer.",
       "messageLong": "Ton message est trop long (2 000 caractères au plus)."
+    },
+    "epingle": {
+      "bouton": "Épingler un endroit de la page",
+      "aide": "Facultatif : montre précisément de quoi tu parles.",
+      "pose": "Repère placé sur « {{cible}} »",
+      "page": "la page",
+      "deplacer": "Déplacer",
+      "retirer": "Retirer",
+      "consigne": "Touche l’endroit de la page que tu veux signaler."
     }
   },
   "legal": {
@@ -688,7 +694,7 @@
     "sections": [
       {
         "titre": "Ce que Moodio enregistre",
-        "texte": "Ton adresse e-mail, une empreinte de ton mot de passe (jamais le mot de passe lui-même), et ce que tu ajoutes : username, photo, collection, wantlist, playlists, abonnements et vidéos proposées. Les avis que tu envoies avec le bouton « Avis » : ton message, la page où tu étais, la taille de ton écran, et ton compte si tu es connecté (un visiteur peut laisser son e-mail pour recevoir une réponse)."
+        "texte": "Ton adresse e-mail, une empreinte de ton mot de passe (jamais le mot de passe lui-même), et ce que tu ajoutes : username, photo, collection, wantlist, playlists, abonnements et vidéos proposées. Les avis que tu envoies avec le bouton « Avis » (réservé aux membres) : ton message, la page où tu étais, l’endroit que tu as épinglé s’il y en a un, la taille de ton écran et ton compte."
       },
       {
         "titre": "Qui peut le voir",

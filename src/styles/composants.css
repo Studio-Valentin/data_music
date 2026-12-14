@@ -946,11 +946,37 @@ html:has(.retour[open]) { overflow: hidden; }
 .retour__formulaire { display: flex; flex-direction: column; gap: var(--esp-3); }
 .retour__types { margin: 0; padding: 0; border: none; min-width: 0; }
 .retour__joint { margin: 0; }
+/* Repère épinglé : le bouton pour en placer un, ou le repère déjà posé */
+.retour__repere-choix { display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-2) var(--esp-3); }
+.retour__repere-aide { color: var(--texte-doux); flex: 1 1 12rem; }
+.retour__repere-etat { display: flex; align-items: center; gap: var(--esp-2); margin: 0; min-width: 0; font-weight: 700; font-size: var(--taille-petit); }
+.retour__repere-etat svg { flex: none; color: var(--accent); }
+.retour__repere-etat span { overflow-wrap: anywhere; }
+.retour__repere-actions { display: flex; gap: var(--esp-1); }
+/* Mode épingler : calque sur toute la page, curseur en croix */
+.retour__calque { position: fixed; inset: 0; z-index: var(--couche-toast); cursor: crosshair; background: rgb(0 0 0 / 0.06); }
+.retour__consigne {
+  position: fixed;
+  top: max(var(--esp-4), env(safe-area-inset-top, 0px));
+  left: 50%; translate: -50% 0;
+  display: flex; align-items: center; gap: var(--esp-3);
+  width: max-content; max-width: calc(100vw - 2 * var(--esp-4));
+  padding: var(--esp-2) var(--esp-2) var(--esp-2) var(--esp-4);
+  border: 1px solid var(--trait); border-radius: var(--rayon-plein);
+  background: var(--surface); color: var(--texte); box-shadow: var(--elevation-2);
+  font-size: var(--taille-petit); font-weight: 700; cursor: default;
+}
+/* Le repère posé : sa pointe est à l'endroit touché ; il suit la page quand elle défile */
+.retour__repere {
+  position: absolute; z-index: var(--couche-toast);
+  width: 32px; height: 32px; translate: -50% -88%;
+  color: var(--accent); pointer-events: none;
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.5));
+}
+.retour__repere svg { fill: var(--surface); stroke-width: 2; }
 .retour__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--esp-2); }
 .retour__merci { display: flex; flex-direction: column; gap: var(--esp-3); }
 .retour__merci-titre { margin: 0; font-size: var(--taille-titre-2); font-weight: 700; }
-/* Piège à robots : sorti de l'écran (et marqué aria-hidden dans le code) */
-.retour__piege { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
 /* ---------- Icône dans une ligne de texte ---------- */
 .icone-texte { display: inline; vertical-align: -0.15em; }
