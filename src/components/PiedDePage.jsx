@@ -12,11 +12,14 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { etatCatalogue } from '../services/catalogue'
 import useChargement from '../hooks/useChargement'
+import { useAuth } from '../context/AuthContext'
 import { Asterisque } from './Logo.jsx'
 import ChoixTheme from './ChoixTheme.jsx'
+import { OUVRIR_AVIS } from '../utils/navigation'
 
 export default function PiedDePage() {
   const { t } = useTranslation()
+  const { utilisateur } = useAuth()
   const { donnees: etat } = useChargement(() => etatCatalogue(), [])
   const discogs = Boolean(etat?.discogs)
   return (
@@ -50,6 +53,12 @@ export default function PiedDePage() {
           <Link to="/confidentialite">{t('legal.titre')}</Link>
           {/* Page HTML simple, hors de React (lien déclaré à GetSongBPM) */}
           <a href="/credits.html">{t('pied.credits')}</a>
+          {/* Même fenêtre que le bouton flottant « Avis » (voir Retour.jsx) : membres seulement */}
+          {utilisateur && (
+            <button type="button" className="btn btn--lien" onClick={() => window.dispatchEvent(new Event(OUVRIR_AVIS))}>
+              {t('pied.avis')}
+            </button>
+          )}
         </p>
         <ChoixTheme />
       </div>

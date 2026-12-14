@@ -76,6 +76,39 @@ export function uuid(valeur) {
   return typeof valeur === 'string' && /^[0-9a-f-]{36}$/.test(valeur) ? valeur : null
 }
 
+// ---------- Retours (bouton « Avis ») ----------
+export const MESSAGE_RETOUR_MAX = 2000
+export function typeRetour(valeur) {
+  if (!['idee', 'probleme', 'autre'].includes(valeur)) throw requeteInvalide()
+  return valeur
+}
+export const messageRetour = (valeur) => {
+  const propre = typeof valeur === 'string' ? valeur.toWellFormed().replace(/[^\S\n]+/g, ' ').replace(/(?!\n)\p{Cc}/gu, ' ').trim() : ''
+  if (!propre) throw requeteInvalide('retour.erreurs.messageVide')
+  if ([...propre].length > MESSAGE_RETOUR_MAX) throw requeteInvalide('retour.erreurs.messageLong')
+  return propre
+}
+// Adresse de page : « /disque/123 » seulement (pas de lien extérieur, pas de recherche).
+export function pageRetour(valeur) {
+  if (typeof valeur !== 'string' || valeur.length > 200 || !/^\/[\w\-./@%]*$/.test(valeur)) throw requeteInvalide()
+  return valeur
+}
+// Taille de fenêtre « 390x844 » : facultative, ignorée si elle est mal formée.
+// Repère épinglé : { x: % de la largeur de la page, y: pixels depuis le haut, cible: texte }.
+// Absent → null. Mal formé → refusé (c'est notre site qui l'envoie).
+export function repereRetour(valeur) {
+  if (valeur == null) return null
+  if (typeof valeur !== 'object' || !Number.isFinite(valeur.x) || !Number.isFinite(valeur.y)) throw requeteInvalide()
+  if (valeur.x < 0 || valeur.x > 100 || valeur.y < 0 || valeur.y > 100000) throw requeteInvalide()
+  return {
+    repere_x: Math.round(valeur.x * 100) / 100,
+    repere_y: Math.round(valeur.y),
+    repere_cible: valeur.cible == null || valeur.cible === '' ? null : texte(valeur.cible, 160),
+  }
+}
+export const ecranRetour = (valeur) => (typeof valeur === 'string' && /^\d{2,5}x\d{2,5}$/.test(valeur) ? valeur : null)
+export const langueRetour = (valeur) => (valeur === 'fr' || valeur === 'en' ? valeur : null)
+
 // ---------- Playlists ----------
 export function nomPlaylist(valeur) {
   const propre = typeof valeur === 'string' ? valeur.toWellFormed().replace(SANS_CONTROLE, ' ').trim().replace(/\s+/g, ' ') : ''

@@ -27,7 +27,7 @@ Ne jamais utiliser le tunnel vers la base de production pour développer.
 | `src/regles/visibilite.js` | **Toutes** les règles public / privé |
 | `src/validation.js` | Vérification de ce que le site envoie |
 | `src/photos.js`, `src/motsDePasse.js` | Photos de profil ; empreintes Argon2id |
-| `src/routes/` | Comptes, listes, playlists, vidéos, social, catalogue (Discogs), YouTube |
+| `src/routes/` | Comptes, listes, playlists, vidéos, social, catalogue (Discogs), YouTube, avis (`retours.js`) |
 | `src/youtube/` | Recherche de vidéo, lecture d'une playlist, quota et revérification |
 | `src/analyse/`, `src/bpm/` | « Analyser la playlist » : vinyles (Discogs), BPM et tonalité (GetSongBPM) |
 | `src/texte.js` | Comparer des titres et des artistes venus de sources différentes |
@@ -41,6 +41,14 @@ Ne jamais utiliser le tunnel vers la base de production pour développer.
 2. **Ne jamais modifier une migration déjà fusionnée** dans `main`.
 3. Rester compatible avec la version précédente de l'API : ajouter d'abord, supprimer dans une version suivante.
 4. Pull Request. Après la fusion, le conteneur sauvegarde la base, puis applique la migration.
+
+## Les avis (bouton « Avis » du site)
+
+Les **membres** peuvent écrire depuis n'importe quelle page (`POST /api/retours`, refusé aux visiteurs). Chaque avis garde : le texte, le type (idée / problème / autre), le chemin de la page, la taille de la fenêtre, la langue, le membre, et si le membre l'a placé, un **repère épinglé** (position en % de la largeur de la page et en pixels depuis le haut, plus une description de l'élément touché). Ni adresse IP, ni e-mail.
+
+Limites : 10 avis par membre et par quart d'heure (`LIMITE_RETOURS_MEMBRE`, compteur en mémoire) et 5 000 lignes au total. Les usernames de `RETOURS_SANS_LIMITE` (par défaut `carlito`, séparés par des virgules) n'ont aucune limite. Attention : l'exemption suit le **username** ; si ce membre le change, c'est à lui de la retrouver.
+
+Pour les lire : `npm run retours` (les 30 derniers) ou `npm run retours -- 100`, lecture seule, sur la base désignée par `server/.env`. Supprimer un compte supprime ses avis ; ils font partie de l'export « Mes données ».
 
 ## Variables à ajouter dans Coolify
 

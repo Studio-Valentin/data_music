@@ -220,6 +220,7 @@ export default async function comptes(app, { config, base, securite, photos }) {
       // Playlists d'autres membres auxquelles je collabore
       collaborations: await base('playlist_collaborateurs').where({ utilisateur_id: id }).select('playlist_id', 'ajoute_le'),
       videosProposees: await base('videos_proposees').where({ utilisateur_id: id }).select('morceau_id', 'video_id', 'proposee_le'),
+      retours: await base('retours').where({ utilisateur_id: id }).orderBy('cree_le').select('type', 'message', 'page', 'repere_x', 'repere_y', 'repere_cible', 'cree_le'),
     }
   })
 
