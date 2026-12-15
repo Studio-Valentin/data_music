@@ -26,6 +26,11 @@ test('listes : sans doublon, note, achat', async () => {
   for (const u of ['/listes/autre/x', '/listes/wantlist/' + encodeURIComponent('a b'), '/listes/wantlist/' + 'x'.repeat(65)]) assert.equal((await n.appel('PUT', u)).statut, 400)
   l = (await n.appel('DELETE', '/listes/collection/disque-1')).corps
   assert.equal(l.collection.length, 0)
+  // Ajouter à la collection un disque de la wantlist l'en retire
+  await n.appel('PUT', '/listes/wantlist/disque-2')
+  l = (await n.appel('PUT', '/listes/collection/disque-2')).corps
+  assert.deepEqual([l.wantlist.some((d) => d.id === 'disque-2'), l.collection.some((d) => d.id === 'disque-2')], [false, true])
+  await n.appel('DELETE', '/listes/collection/disque-2')
 })
 
 test('playlists : créer, renommer, doublons, réordonner, retirer, supprimer', async () => {

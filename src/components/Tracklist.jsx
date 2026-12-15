@@ -8,7 +8,7 @@
 // l'icône « partager » (lien vers cette fiche, morceau signalé).
 //
 // Lien partagé (/disque/123?morceau=B2) : la ligne du morceau est mise en
-// avant (bordure d'accent) et amenée au milieu de l'écran à l'arrivée.
+// avant (bordure d'accent). La page reste en haut, sur la pochette.
 //
 // Un vrai <table> : les lecteurs d'écran annoncent la colonne de chaque
 // cellule (« Durée, 5:31 ») et permettent de parcourir le tableau.
@@ -16,7 +16,6 @@
 // nomme la ligne. Le morceau en cours est mis en avant (fond gris,
 // égaliseur animé, aria-current).
 // =============================================================
-import { useEffect } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useLecteur } from '../context/LecteurContext'
@@ -34,13 +33,6 @@ export default function Tracklist({ disque }) {
   const avecDurees = durees.some(Boolean)
   const [params] = useSearchParams()
   const signale = params.get('morceau') // position du morceau partagé (ex. « B2 »)
-
-  // Arrivée par un lien partagé : on amène la ligne du morceau sous les yeux.
-  useEffect(() => {
-    if (!signale) return
-    const reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    document.querySelector('.tableau__ligne--signalee')?.scrollIntoView({ block: 'center', behavior: reduit ? 'auto' : 'smooth' })
-  }, [signale, disque.id])
 
   return (
     <section className="bloc" aria-labelledby="titre-morceaux">

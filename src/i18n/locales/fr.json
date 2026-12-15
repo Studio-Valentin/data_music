@@ -190,7 +190,6 @@
   "profil": {
     "titre": "Mon profil",
     "membreDepuis": "Membre depuis le {{date}}",
-    "achete": "Je l'ai acheté !",
     "import": {
       "bouton": "Importer depuis Discogs",
       "bientot": "L'import depuis Discogs arrive bientôt."
@@ -230,7 +229,9 @@
         "format": "Format non pris en charge : choisis un fichier JPG, PNG ou WebP.",
         "poids": "Fichier trop lourd : 5 Mo maximum.",
         "illisible": "Impossible de lire cette image."
-      }
+      },
+      "modifier": "Modifier la photo de profil",
+      "importer": "Importer une photo"
     },
     "username": {
       "titre": "Nom d'utilisateur",
@@ -589,7 +590,9 @@
       "titre": "Demandes d'abonnement",
       "vide": "Aucune demande en attente.",
       "accepter": "Accepter",
-      "refuser": "Refuser"
+      "refuser": "Refuser",
+      "bouton_one": "{{count}} demande d'abonnement",
+      "bouton_other": "{{count}} demandes d'abonnement"
     },
     "reseau": {
       "titre": "Abonnés et abonnements",
@@ -611,7 +614,9 @@
       "soiMeme": "Impossible de s'abonner à soi-même.",
       "prive": "Ce profil est privé.",
       "demande": "Cette demande n'existe plus."
-    }
+    },
+    "rechercherMembre": "Rechercher un membre",
+    "aucunMembre": "Aucun membre ne correspond à « {{q}} »."
   },
   "catalogue": {
     "voirSurDiscogs": "Voir sur Discogs",

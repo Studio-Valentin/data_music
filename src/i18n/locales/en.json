@@ -190,7 +190,6 @@
   "profil": {
     "titre": "My profile",
     "membreDepuis": "Member since {{date}}",
-    "achete": "I bought it!",
     "import": {
       "bouton": "Import from Discogs",
       "bientot": "Importing from Discogs is coming soon."
@@ -230,7 +229,9 @@
         "format": "Unsupported format: choose a JPG, PNG or WebP file.",
         "poids": "File too large: 5 MB max.",
         "illisible": "This image cannot be read."
-      }
+      },
+      "modifier": "Edit profile photo",
+      "importer": "Upload a photo"
     },
     "username": {
       "titre": "Username",
@@ -589,7 +590,9 @@
       "titre": "Follow requests",
       "vide": "No pending request.",
       "accepter": "Accept",
-      "refuser": "Decline"
+      "refuser": "Decline",
+      "bouton_one": "{{count}} follow request",
+      "bouton_other": "{{count}} follow requests"
     },
     "reseau": {
       "titre": "Followers and following",
@@ -611,7 +614,9 @@
       "soiMeme": "You cannot follow yourself.",
       "prive": "This profile is private.",
       "demande": "This request no longer exists."
-    }
+    },
+    "rechercherMembre": "Search for a member",
+    "aucunMembre": "No member matches “{{q}}”."
   },
   "catalogue": {
     "voirSurDiscogs": "View on Discogs",

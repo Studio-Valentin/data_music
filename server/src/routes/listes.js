@@ -33,10 +33,17 @@ export default async function listes(app, { base, securite }) {
 
   app.get('/listes', mesListes)
 
+  // Ajouter à la collection un disque de la wantlist l'en retire : on ne
+  // cherche plus un disque qu'on possède (même transaction : jamais à moitié).
   app.put('/listes/:liste/:disqueId', async (requete) => {
     const liste = v.liste(requete.params.liste)
-    await verifierPlace(requete.utilisateur.id, liste)
-    await ajouter(base, requete.utilisateur.id, liste, v.disqueId(requete.params.disqueId))
+    const utilisateur_id = requete.utilisateur.id
+    const disque_id = v.disqueId(requete.params.disqueId)
+    await verifierPlace(utilisateur_id, liste)
+    await base.transaction(async (t) => {
+      if (liste === 'collection') await t('listes_disques').where({ utilisateur_id, liste: 'wantlist', disque_id }).del()
+      await ajouter(t, utilisateur_id, liste, disque_id)
+    })
     return mesListes(requete)
   })
 
@@ -52,7 +59,8 @@ export default async function listes(app, { base, securite }) {
     return mesListes(requete)
   })
 
-  // "Je l'ai acheté !" : de la wantlist vers la collection, en une seule fois.
+  // De la wantlist vers la collection, en une seule fois (bouton « Collection »
+  // d'un disque de la wantlist ; équivaut désormais à PUT /listes/collection/…).
   app.post('/listes/achats', async (requete) => {
     const utilisateur_id = requete.utilisateur.id
     const disque_id = v.disqueId(requete.body?.disqueId)
