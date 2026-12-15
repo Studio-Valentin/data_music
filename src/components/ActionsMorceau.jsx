@@ -1,10 +1,10 @@
 // =============================================================
 // ActionsMorceau.jsx — Les boutons à côté d'un titre, dans le lecteur.
 //
-// Morceau en cours (haut du lecteur) :
+// Morceau en cours (sous la progression), dans cet ordre :
+//   partager   le lien du morceau (tout le monde, visiteurs compris) ;
 //   +          ajouter ce morceau à une playlist, ou en créer une avec lui
 //              (tout membre connecté, quelle que soit la source du morceau) ;
-//   partager   le lien du morceau (tout le monde, visiteurs compris) ;
 //   ⋯          « Supprimer de la playlist » : seulement si le morceau vient
 //              d'une playlist à moi, ou à laquelle je collabore. La
 //              suppression est rangée dans ce menu, comme dans le tableau
@@ -64,8 +64,9 @@ export default function ActionsMorceau({ morceau, dansLaFile = false, retirer = 
   return (
     <>
       {/* Visiteur : pas de playlists, donc pas de + */}
-      {utilisateur && <MenuPlaylist flottant morceaux={[morceauSeul(morceau)]} titre={morceau.titre} />}
+      {/* Ordre : partager, +, ⋯ (dans la file, partager est rangé dans le ⋯) */}
       {!dansLaFile && <BoutonPartager morceau={morceau} className="lecteur__bouton" taille={20} />}
+      {utilisateur && <MenuPlaylist flottant morceaux={[morceauSeul(morceau)]} titre={morceau.titre} />}
       {actions.length > 0 && <MenuActions flottant classeBouton="lecteur__bouton" libelle={t('lecteur.actionsMorceau', { titre: morceau.titre })} actions={actions} />}
     </>
   )

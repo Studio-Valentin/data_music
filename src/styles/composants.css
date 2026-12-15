@@ -543,10 +543,12 @@ label.btn:has(input:focus-visible) { outline: var(--focus); outline-offset: 2px;
    lecture. Tout le reste est dessiné par nous.
    La grille place chaque bloc par son nom (grid-template-areas) ; les noms
    changent selon la largeur de l'écran.
-   Bureau :  [vidéo] titres ··········· outils
-             [vidéo] progression ···········
-             [vidéo] transport ······ réglages
-                     file d'attente (dépliée) */
+   Bureau :  [vidéo] titres ········ outils coin
+             [vidéo] progression ···············
+             [vidéo] commandes ·················
+                     file d'attente (dépliée)
+   (outils : partager, +, ⋯ ; coin : file, fermer ; commandes : aléatoire,
+   précédent, lecture, suivant, son) */
 .lecteur {
   position: fixed;
   z-index: var(--couche-lecteur);
@@ -556,14 +558,14 @@ label.btn:has(input:focus-visible) { outline: var(--focus); outline-offset: 2px;
   width: min(720px, 100% - 2 * var(--esp-4));
   margin-inline: auto;                    /* centré */
   display: grid;
-  grid-template-columns: 200px minmax(0, 1fr) auto;
+  grid-template-columns: 200px minmax(0, 1fr) auto auto;
   grid-template-rows: auto auto 1fr auto auto;
   grid-template-areas:
-    "ecran titres outils"
-    "ecran proposer proposer"
-    "ecran progression progression"
-    "ecran transport reglages"
-    "file file file";
+    "ecran titres outils coin"
+    "ecran proposer proposer proposer"
+    "ecran progression progression progression"
+    "ecran commandes commandes commandes"
+    "file file file file";
   gap: var(--esp-2) var(--esp-4);
   padding: var(--esp-3);
   background: var(--surface);
@@ -635,8 +637,11 @@ label.btn:has(input:focus-visible) { outline: var(--focus); outline-offset: 2px;
 }
 .lecteur__file-bouton { padding-inline: var(--esp-2); font-size: var(--taille-petit); }
 
-/* Outils : +, partager, ⋯, file d'attente, fermer */
+/* Outils du morceau (partager, +, ⋯) ; coin (file d'attente, fermer) */
 .lecteur__outils { grid-area: outils; display: flex; align-items: center; justify-content: flex-end; }
+.lecteur__coin { grid-area: coin; display: flex; align-items: center; }
+.lecteur__poignee { display: none; } /* mobile seulement */
+.lecteur__file-bouton[aria-expanded='true'] { background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--texte); }
 .lecteur .menu-playlist__plus { width: 40px; height: 40px; }
 @media (pointer: coarse) { .lecteur .menu-playlist__plus { width: var(--cible-tactile); height: var(--cible-tactile); } }
 
@@ -678,9 +683,9 @@ label.btn:has(input:focus-visible) { outline: var(--focus); outline-offset: 2px;
   .lecteur__progression input::-moz-range-thumb { transform: scale(1); }
 }
 
-/* Transport et réglages */
-.lecteur__transport { grid-area: transport; display: flex; align-items: center; gap: var(--esp-2); }
-.lecteur__reglages { grid-area: reglages; display: flex; align-items: center; justify-content: flex-end; gap: var(--esp-1); }
+/* Commandes : aléatoire, précédent, lecture, suivant ; son et volume à droite */
+.lecteur__commandes { grid-area: commandes; display: flex; align-items: center; gap: var(--esp-2); }
+.lecteur__son { margin-left: auto; }
 @media (pointer: coarse) { .lecteur__volume { display: none; } } /* iOS : niveau non réglable */
 
 /* File d'attente : s'étale sous la vidéo et les commandes */
@@ -720,59 +725,80 @@ label.btn:has(input:focus-visible) { outline: var(--focus); outline-offset: 2px;
 .lecteur__proposer-ligne input { flex: 1; min-width: 0; }
 .lecteur__proposer a { display: inline-flex; align-items: center; gap: var(--esp-1); }
 
-/* Mobile (< 600 px) : la vidéo à gauche, titres / progression / transport
-   à droite ; dessous, réglages (sous la vidéo) et outils (à droite).
-   Trois colonnes : la vidéo occupe les deux premières (92 + 12 + 96 = 200 px),
-   ce qui laisse aux réglages une colonne de 92 px sous la vidéo. */
+/* Mobile (< 600 px) :
+     [file]        ═══ (poignée)        [fermer]
+     [vidéo 200]   titre, artiste (centrés)
+     [vidéo 200]   progression
+     [vidéo 200]          partager + ⋯
+     [aléatoire ⏮ ▶ ⏭ son]  ← sous la vidéo, même largeur
+   Les deux rangées « 1fr » (titres, outils) se partagent la hauteur de la
+   vidéo : titre et progression restent au milieu, les outils en bas. */
 @media (max-width: 599px) {
   .lecteur {
     bottom: calc(var(--hauteur-onglets, env(safe-area-inset-bottom, 0px)) + var(--esp-2));
     width: calc(100% - 2 * var(--esp-2));
-    grid-template-columns: 92px 96px minmax(0, 1fr);
-    grid-template-rows: auto 1fr auto auto;
+    grid-template-columns: 200px minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto 1fr auto auto auto;
     grid-template-areas:
-      "ecran ecran titres"
-      "ecran ecran progression"
-      "ecran ecran transport"
-      "reglages outils outils"
-      "proposer proposer proposer"
-      "file file file";
+      "coin coin"
+      "ecran titres"
+      "ecran progression"
+      "ecran outils"
+      "commandes ."
+      "proposer proposer"
+      "file file";
     gap: var(--esp-1) var(--esp-3);
-    padding: var(--esp-2);
+    padding: var(--esp-1) var(--esp-2) var(--esp-2);
+    /* Les balayages verticaux sont pour le lecteur (déplier / replier la
+       file), pas pour faire défiler la page derrière. La file, elle, défile. */
+    touch-action: none;
   }
+  .lecteur__coin { justify-content: space-between; }
+  .lecteur__poignee { display: block; width: 36px; height: 4px; border-radius: var(--rayon-plein); background: var(--texte-doux); opacity: 0.5; }
+  .lecteur__titres { align-self: end; justify-content: center; text-align: center; padding-top: 0; }
   .lecteur__titres > .egaliseur { display: none; }
+  .lecteur__textes { align-items: center; }
+  .lecteur__textes > * { max-width: 100%; }
   .lecteur__titre { font-size: var(--taille-texte); }
-  .lecteur__transport { justify-content: space-between; gap: 0; }
-  .lecteur__transport .lecteur__bouton:not(.lecteur__bouton--principal) { min-width: 40px; }
-  .lecteur__reglages { justify-content: flex-start; gap: 0; }
+  .lecteur__progression { align-self: start; }
+  .lecteur__outils { align-self: end; }
+  .lecteur__outils .lecteur__bouton, .lecteur__outils .menu-playlist__plus { min-width: 40px; width: 40px; height: 40px; }
+  /* Une ligne de 200 px sous la vidéo : 4 × 38 + 48 */
+  .lecteur__commandes { width: 200px; justify-content: space-between; gap: 0; }
+  .lecteur__commandes .lecteur__bouton { min-width: 38px; width: 38px; }
+  .lecteur__commandes .lecteur__bouton--principal { width: 48px; height: 48px; }
+  .lecteur__son { margin-left: 0; }
   .lecteur__volume { display: none; }
+
+  /* File dépliée : le lecteur monte jusqu'en haut de l'écran. La vidéo
+     reste en haut, visible ; la file prend toute la hauteur restante. */
+  .lecteur--deplie {
+    top: calc(env(safe-area-inset-top, 0px) + var(--esp-2));
+    grid-template-rows: auto auto auto auto auto auto minmax(0, 1fr);
+  }
+  .lecteur--deplie .lecteur__file { max-height: none; min-height: 0; touch-action: pan-y; overscroll-behavior: contain; }
+  html:has(.lecteur--deplie) { overflow: hidden; }
+  body:has(.lecteur--deplie) .retour__bouton { display: none; }
 }
-/* Très étroit (< 380 px) : marges réduites pour garder 3 boutons à côté de la vidéo */
+/* Très étroit (< 380 px) : marges réduites pour garder la colonne de droite */
 @media (max-width: 379px) {
   .lecteur {
     width: calc(100% - 2 * var(--esp-1));
     bottom: calc(var(--hauteur-onglets, env(safe-area-inset-bottom, 0px)) + var(--esp-1));
-    grid-template-columns: 94px 98px minmax(0, 1fr);
     column-gap: var(--esp-2);
-    padding: 6px;
+    padding-inline: 6px;
   }
 }
-/* Minuscule (< 340 px) : une seule colonne, vidéo centrée au-dessus */
+/* Minuscule (< 340 px) : une seule colonne, vidéo et commandes centrées */
 @media (max-width: 339px) {
   .lecteur {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: none;
-    grid-template-areas:
-      "ecran ecran"
-      "titres titres"
-      "progression progression"
-      "transport transport"
-      "reglages outils"
-      "proposer proposer"
-      "file file";
+    grid-template-areas: "coin" "ecran" "titres" "progression" "outils" "commandes" "proposer" "file";
   }
-  .lecteur__ecran { justify-self: center; }
-  .lecteur__transport { justify-content: center; gap: var(--esp-4); }
+  .lecteur--deplie { grid-template-rows: repeat(7, auto) minmax(0, 1fr); }
+  .lecteur__ecran, .lecteur__commandes { justify-self: center; }
+  .lecteur__outils { justify-content: center; }
 }
 
 /* BPM · tonalité en texte (import rekordbox) */
