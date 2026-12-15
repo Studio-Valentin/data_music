@@ -4,7 +4,11 @@
 // Colonnes : Face (A1, B2… : la face et l'ordre sur le vinyle),
 // Écoute (▶ / ⏸), Titre, Durée quand Discogs la connaît (sinon la
 // colonne n'est pas affichée), et en bout de ligne le « + » pour ajouter
-// le morceau à une playlist, comme dans le tableau d'une playlist.
+// le morceau à une playlist, comme dans le tableau d'une playlist, et
+// l'icône « partager » (lien vers cette fiche, morceau signalé).
+//
+// Lien partagé (/disque/123?morceau=B2) : la ligne du morceau est mise en
+// avant (bordure d'accent) et amenée au milieu de l'écran à l'arrivée.
 //
 // Un vrai <table> : les lecteurs d'écran annoncent la colonne de chaque
 // cellule (« Durée, 5:31 ») et permettent de parcourir le tableau.
@@ -12,11 +16,14 @@
 // nomme la ligne. Le morceau en cours est mis en avant (fond gris,
 // égaliseur animé, aria-current).
 // =============================================================
+import { useEffect } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useLecteur } from '../context/LecteurContext'
 import { morceauxDuDisque } from '../utils/morceaux'
 import Egaliseur from './Egaliseur'
 import MenuPlaylist from './MenuPlaylist'
+import BoutonPartager from './BoutonPartager'
 import Icone from './Icone'
 
 export default function Tracklist({ disque }) {
@@ -25,6 +32,15 @@ export default function Tracklist({ disque }) {
   const morceaux = morceauxDuDisque(disque)
   const durees = disque.tracklist.map((p) => p.duration)
   const avecDurees = durees.some(Boolean)
+  const [params] = useSearchParams()
+  const signale = params.get('morceau') // position du morceau partagé (ex. « B2 »)
+
+  // Arrivée par un lien partagé : on amène la ligne du morceau sous les yeux.
+  useEffect(() => {
+    if (!signale) return
+    const reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    document.querySelector('.tableau__ligne--signalee')?.scrollIntoView({ block: 'center', behavior: reduit ? 'auto' : 'smooth' })
+  }, [signale, disque.id])
 
   return (
     <section className="bloc" aria-labelledby="titre-morceaux">
@@ -49,7 +65,11 @@ export default function Tracklist({ disque }) {
               const enCours = lecteur.estEnCours(m.id)
               const joue = enCours && lecteur.etat === 'lecture'
               return (
-                <tr key={m.id} className={enCours ? 'tableau__ligne--active' : undefined} aria-current={enCours ? 'true' : undefined}>
+                <tr
+                  key={m.id}
+                  className={[enCours && 'tableau__ligne--active', signale && m.position === signale && 'tableau__ligne--signalee'].filter(Boolean).join(' ') || undefined}
+                  aria-current={enCours ? 'true' : undefined}
+                >
                   <td className="tableau__face tableau__mono">{m.position}</td>
                   <td className="tableau__ecoute">
                     <button
@@ -69,7 +89,10 @@ export default function Tracklist({ disque }) {
                   </th>
                   {avecDurees && <td className="tableau__duree tableau__mono">{durees[i] || '—'}</td>}
                   <td className="tableau__actions">
-                    <MenuPlaylist morceaux={[m]} titre={m.titre} />
+                    <span className="tableau__boutons">
+                      <MenuPlaylist morceaux={[m]} titre={m.titre} />
+                      <BoutonPartager morceau={m} />
+                    </span>
                   </td>
                 </tr>
               )

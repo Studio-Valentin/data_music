@@ -10,6 +10,7 @@
 //
 // Renvoie 'partage' | 'copie' | 'annule' | 'echec'.
 // =============================================================
+import { signalerErreur, signalerSucces } from './signaler'
 
 function copieDeSecours(texte) {
   const zone = document.createElement('textarea')
@@ -50,4 +51,32 @@ export async function partagerLien({ url, titre }) {
     }
   }
   return copieDeSecours(url) ? 'copie' : 'echec'
+}
+
+// -------------------------------------------------------------
+// Partager un MORCEAU : le lien le plus utile qu'on puisse donner.
+//   1. il vient d'un disque → la fiche du disque, avec le morceau signalé
+//      (/disque/123?morceau=B2 : sa ligne est mise en avant à l'arrivée) ;
+//   2. sinon, il est dans une playlist → la playlist, morceau signalé ;
+//   3. sinon, s'il a une vidéo → la vidéo YouTube.
+// Renvoie null s'il n'y a rien à partager.
+// -------------------------------------------------------------
+export function lienMorceau(morceau, playlistId = morceau.playlistId) {
+  const origine = window.location.origin
+  if (morceau.disqueId) {
+    const suite = morceau.position ? `?morceau=${encodeURIComponent(morceau.position)}` : ''
+    return `${origine}/disque/${morceau.disqueId}${suite}`
+  }
+  if (playlistId) return `${origine}/playlist/${playlistId}?morceau=${encodeURIComponent(morceau.id)}`
+  if (morceau.videoId) return `https://www.youtube.com/watch?v=${encodeURIComponent(morceau.videoId)}`
+  return null
+}
+
+// Partage (ou copie) le lien d'un morceau et dit ce qui s'est passé.
+export async function partagerMorceau(morceau, playlistId) {
+  const url = lienMorceau(morceau, playlistId)
+  if (!url) return
+  const resultat = await partagerLien({ url, titre: `${morceau.titre} · ${morceau.artiste}` })
+  if (resultat === 'copie') signalerSucces('profil.partage.copie')
+  if (resultat === 'echec') signalerErreur('profil.partage.echec')
 }

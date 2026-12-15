@@ -11,6 +11,8 @@
 //     pour les membres connectés (pas d'annuaire public).
 //  3. Clavier : ↑ ↓ pour se déplacer, Entrée pour valider, Échap pour fermer.
 //  4. Entrée sans suggestion choisie → page de résultats /?q=...
+//  5. Dès qu'il y a du texte, une croix l'efface d'un clic (le focus reste
+//     dans le champ, prêt pour une nouvelle saisie).
 //
 // Accessibilité : on suit le modèle "combobox" (rôles ARIA) pour que
 // les lecteurs d'écran annoncent les suggestions.
@@ -51,6 +53,7 @@ export default function BarreRecherche() {
   const [actif, setActif] = useState(-1) // index de la suggestion surlignée
   const [enPanne, setEnPanne] = useState(false) // suggestions impossibles à charger
   const liste = useRef(null)
+  const champ = useRef(null)
 
   // Si la recherche de l'URL change (ex. bouton Retour), on resynchronise le champ.
   // On compare avec la valeur précédente directement pendant l'affichage
@@ -114,6 +117,15 @@ export default function BarreRecherche() {
     navigate(CHEMINS[suggestion.type] + suggestion.id)
   }
 
+  // La croix : vide le champ et les suggestions, et garde le focus dedans.
+  function effacer() {
+    setTexte('')
+    setResultats([])
+    setEnPanne(false)
+    fermer()
+    champ.current?.focus()
+  }
+
   function rechercher(evenement) {
     evenement.preventDefault() // pas de rechargement de page
     if (actif >= 0) return allerA(resultats[actif])
@@ -147,6 +159,7 @@ export default function BarreRecherche() {
         {t('recherche.label')}
       </label>
       <input
+        ref={champ}
         id={`${idListe}-champ`}
         type="search"
         className="recherche__champ"
@@ -166,6 +179,19 @@ export default function BarreRecherche() {
         onBlur={() => setTimeout(fermer, 150)}
         onKeyDown={gererClavier}
       />
+      {texte && (
+        <button
+          type="button"
+          className="recherche__effacer"
+          aria-label={t('recherche.effacer')}
+          title={t('recherche.effacer')}
+          // Sans cela, le clic ferait d'abord perdre le focus au champ (et fermerait la liste)
+          onPointerDown={(e) => e.preventDefault()}
+          onClick={effacer}
+        >
+          <Icone nom="fermer" taille={18} />
+        </button>
+      )}
       <button type="submit" className="recherche__bouton" aria-label={t('recherche.bouton')}>
         {/* Loupe en SVG : plus nette et mieux dimensionnée qu'un caractère de texte */}
         <svg

@@ -42,7 +42,8 @@
       "membre": "Utilisateur"
     },
     "placeholderMembre": "Disque, artiste, label… ou @membre",
-    "suggestionsEnPanne": "Suggestions indisponibles pour le moment. Appuie sur Entrée pour lancer la recherche."
+    "suggestionsEnPanne": "Suggestions indisponibles pour le moment. Appuie sur Entrée pour lancer la recherche.",
+    "effacer": "Effacer la recherche"
   },
   "filtres": {
     "titre": "Filtres",
@@ -188,7 +189,7 @@
   },
   "profil": {
     "titre": "Mon profil",
-    "membreDepuis": "membre depuis le {{date}}",
+    "membreDepuis": "Membre depuis le {{date}}",
     "achete": "Je l'ai acheté !",
     "import": {
       "bouton": "Importer depuis Discogs",
@@ -324,7 +325,9 @@
     "supprimerDeLaPlaylistCourt": "Supprimer de la playlist « {{nom}} »",
     "confirmerSuppression": "Supprimer « {{titre}} » de la playlist « {{nom}} » ?",
     "couperSon": "Couper le son",
-    "remettreSon": "Remettre le son"
+    "remettreSon": "Remettre le son",
+    "retirerDeLaFileCourt": "Retirer de la file d'attente",
+    "actionsMorceau": "Plus d'actions pour « {{titre}} »"
   },
   "playlists": {
     "titre": "Mes playlists",
@@ -775,5 +778,9 @@
     "suivant": "Vers le suivant",
     "deplacer": "Déplacer",
     "actions": "Actions"
+  },
+  "partage": {
+    "morceau": "Partager « {{titre}} »",
+    "morceauCourt": "Partager le morceau"
   }
 }

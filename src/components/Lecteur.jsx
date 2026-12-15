@@ -10,7 +10,7 @@
 //     de YouTube interdisent de la cacher ou de la réduire davantage)
 //   - titre et artiste du morceau, lien vers la fiche du disque
 //   - barre de progression, précédent / lecture / suivant, aléatoire, son
-//   - la file d'attente (dépliable)
+//   - la file d'attente (dépliable), avec la pochette de chaque morceau
 //   - si aucune vidéo : message + « Proposer une vidéo »
 // =============================================================
 import { useEffect, useRef, useState } from 'react'
@@ -22,8 +22,10 @@ import { useAuth } from '../context/AuthContext'
 import useVersConnexion from '../hooks/useVersConnexion'
 import ActionsMorceau from './ActionsMorceau'
 import Icone from './Icone'
-import usePlaylistModifiable from '../hooks/usePlaylistModifiable'
+import useChargement from '../hooks/useChargement'
+import { resumesDisques } from '../utils/pochettes'
 import Egaliseur from './Egaliseur'
+import Vignette from './Vignette'
 
 // 125 secondes → "2:05"
 function minutes(secondes) {
@@ -87,25 +89,32 @@ function ProposerVideo({ morceau }) {
   )
 }
 
-// Une ligne de la file : le titre, puis +, puis la corbeille (si je peux
-// supprimer ce morceau de sa playlist) ou, sinon, la croix (retirer de la file).
-function LigneFile({ morceau: m, numero, active, choisir, retirer }) {
-  const { t } = useTranslation()
-  const playlist = usePlaylistModifiable(m)
+// Petit visuel d'un morceau de la file : la pochette du disque si on la
+// connaît, sinon l'image de sa vidéo YouTube, sinon une vignette générée.
+function VisuelMorceau({ morceau: m, pochette }) {
+  const [cassee, setCassee] = useState(null) // adresse de l'image qui n'a pas pu se charger
+  const image = pochette || (m.videoId ? `https://i.ytimg.com/vi/${m.videoId}/default.jpg` : null)
+  return (
+    <span className="lecteur__file-visuel" aria-hidden="true">
+      {image && cassee !== image ? <img src={image} alt="" loading="lazy" decoding="async" onError={() => setCassee(image)} /> : <Vignette id={m.disqueId ?? m.id} texte={m.disqueTitre ?? m.titre} />}
+    </span>
+  )
+}
+
+// Une ligne de la file : numéro, visuel, titre ; puis + et le menu ⋯
+// (partager, retirer de la file, supprimer de la playlist).
+function LigneFile({ morceau: m, numero, active, pochette, choisir, retirer }) {
   return (
     <li className={active ? 'lecteur__file-ligne lecteur__file-ligne--active' : 'lecteur__file-ligne'} aria-current={active ? 'true' : undefined}>
       <button type="button" className="lecteur__file-choix" onClick={choisir}>
         <span className="lecteur__file-num">{numero}</span>
-        <span>
+        <VisuelMorceau morceau={m} pochette={pochette} />
+        <span className="lecteur__file-texte">
           {m.titre} <span className="lecteur__artiste">· {m.artiste}</span>
         </span>
       </button>
-      <ActionsMorceau morceau={m} />
-      {!playlist && !active && (
-        <button type="button" className="lecteur__bouton" onClick={retirer} aria-label={t('lecteur.retirerDeLaFile', { titre: m.titre })}>
-          <Icone nom="fermer" taille={16} />
-        </button>
-      )}
+      {/* Le morceau en cours ne se retire pas de la file */}
+      <ActionsMorceau morceau={m} dansLaFile retirer={active ? null : retirer} />
     </li>
   )
 }
@@ -136,6 +145,12 @@ export default function Lecteur() {
   } = useLecteur()
   const [fileOuverte, setFileOuverte] = useState(false)
   const racine = useRef(null)
+
+  // Pochettes de la file : chargées seulement quand on l'ouvre (une seule
+  // demande par disque pour toute la visite, voir utils/pochettes.js).
+  const idsFile = fileOuverte ? [...new Set(file.map((m) => m.disqueId).filter(Boolean))] : []
+  const { donnees: resumes } = useChargement(() => (idsFile.length ? resumesDisques(idsFile) : Promise.resolve([])), [idsFile.join(',')])
+  const pochetteDe = new Map((resumes ?? []).filter(Boolean).map((d) => [d.id, d.thumb || d.image]))
 
   // Entrée du lecteur : il glisse depuis le bas (GSAP), une fois à l'apparition.
   useGSAP(
@@ -191,7 +206,7 @@ export default function Lecteur() {
           <strong className="lecteur__titre">{morceauCourant.titre}</strong>
           <span className="lecteur__artiste">
             {morceauCourant.artiste}
-            {morceauCourant.disqueId && (
+            {morceauCourant.disqueId && morceauCourant.disqueTitre && (
               <>
                 {' · '}
                 <Link to={`/disque/${morceauCourant.disqueId}`}>{morceauCourant.disqueTitre}</Link>
@@ -201,7 +216,7 @@ export default function Lecteur() {
         </div>
       </div>
 
-      {/* Outils : + (ajouter à une playlist), corbeille, file d'attente, fermer */}
+      {/* Outils : + (ajouter à une playlist), partager, ⋯ (supprimer de la playlist), file d'attente, fermer */}
       <div className="lecteur__outils">
         <ActionsMorceau key={morceauCourant.cleFile} morceau={morceauCourant} />
         {/* Bouton compact : icône + nombre ; le libellé complet est lu par les lecteurs d'écran */}
@@ -297,7 +312,15 @@ export default function Lecteur() {
       {fileOuverte && (
         <ol className="lecteur__file">
           {file.map((m, i) => (
-            <LigneFile key={m.cleFile} morceau={m} numero={i + 1} active={i === index} choisir={() => choisir(i)} retirer={() => retirerDeLaFile(i)} />
+            <LigneFile
+              key={m.cleFile}
+              morceau={m}
+              numero={i + 1}
+              active={i === index}
+              pochette={pochetteDe.get(m.disqueId)}
+              choisir={() => choisir(i)}
+              retirer={() => retirerDeLaFile(i)}
+            />
           ))}
         </ol>
       )}
