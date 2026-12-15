@@ -24,7 +24,9 @@
     "inscription": "Créer un compte",
     "logo": "Moodio, accueil",
     "allerAuContenu": "Aller au contenu",
-    "listes": "Collection ou wantlist"
+    "listes": "Collection ou wantlist",
+    "notifications_one": "{{count}} notification",
+    "notifications_other": "{{count}} notifications"
   },
   "recherche": {
     "label": "Rechercher un disque",
@@ -435,10 +437,8 @@
       "titre": "Collaborateurs",
       "aucun": "aucun pour l'instant",
       "inviter": "Inviter",
-      "choisir": "Parmi tes abonnés",
-      "explication": "Un collaborateur peut ajouter, retirer et réordonner les morceaux. Le nom, la visibilité et l'option smart restent à toi.",
-      "aucunAbonne": "Aucun abonné à inviter. Seuls tes abonnés peuvent devenir collaborateurs.",
-      "invite": "@{{username}} peut maintenant compléter cette playlist.",
+      "explication": "Un collaborateur peut ajouter, retirer et réordonner les morceaux. Le nom, la visibilité et l’option smart restent à toi. L’invité doit accepter ton invitation.",
+      "invite": "Invitation envoyée : @{{username}} pourra compléter la playlist dès qu’il ou elle l’aura acceptée.",
       "retirer": "Retirer @{{username}} des collaborateurs",
       "retire": "@{{username}} ne collabore plus à cette playlist.",
       "confirmerRetrait": "Retirer @{{username}} des collaborateurs ? Ses morceaux restent dans la playlist.",
@@ -446,10 +446,20 @@
       "confirmerDepart": "Quitter la playlist « {{nom}} » ? Tes morceaux y restent.",
       "ajoutePar": "ajouté par @{{username}}",
       "erreurs": {
-        "pasAbonne": "Seuls tes abonnés peuvent être invités.",
-        "auteur": "L'auteur ne peut pas quitter sa propre playlist."
+        "auteur": "L'auteur ne peut pas quitter sa propre playlist.",
+        "nonInvitable": "Seuls tes abonnés et les membres au profil public peuvent être invités.",
+        "invitation": "Cette invitation n’existe plus."
       },
-      "inviterMenu": "Inviter un collaborateur"
+      "inviterMenu": "Inviter un collaborateur",
+      "enAttente": "en attente",
+      "annulerInvitation": "Annuler l’invitation de @{{username}}",
+      "rechercher": "Rechercher un abonné ou un profil public",
+      "suggestions": "Tes abonnés",
+      "resultats": "Abonnés et profils publics",
+      "aucunResultat": "Aucun abonné ni profil public ne correspond à « {{q}} ».",
+      "aucunAbonne": "Tu n’as pas encore d’abonné : cherche un membre au profil public.",
+      "collabore": "Collabore",
+      "annuler": "Annuler"
     },
     "description": {
       "libelle": "Description de la playlist",
@@ -565,13 +575,12 @@
     "abonnes_other": "{{count}} abonnés",
     "abonnements_one": "{{count}} abonnement",
     "abonnements_other": "{{count}} abonnements",
-    "sAbonner": "S'abonner",
-    "demander": "Demander à s'abonner",
+    "sAbonner": "Suivre",
+    "demander": "Demander à suivre",
     "demandeEnvoyee": "Demande envoyée",
     "annulerDemande": "Cliquer pour annuler la demande",
-    "seDesabonner": "Se désabonner",
     "profilPrive": "Ce profil est privé",
-    "profilPriveTexte": "Abonne-toi pour voir ses playlists, sa collection et sa wantlist. Ta demande devra être acceptée.",
+    "profilPriveTexte": "Suis ce membre pour voir ses playlists, sa collection et sa wantlist. Ta demande devra être acceptée.",
     "profilPriveAttente": "Ta demande est envoyée : tu verras ce profil dès qu’elle sera acceptée.",
     "moi": "C'est ton profil, tel que les autres le voient.",
     "modifierProfil": "Modifier mon profil",
@@ -616,7 +625,20 @@
       "demande": "Cette demande n'existe plus."
     },
     "rechercherMembre": "Rechercher un membre",
-    "aucunMembre": "Aucun membre ne correspond à « {{q}} »."
+    "aucunMembre": "Aucun membre ne correspond à « {{q}} ».",
+    "supprimer": "Supprimer",
+    "nePlusSuivreMembre": "Ne plus suivre",
+    "profilPriveCourt": "Profil privé",
+    "invitations": {
+      "titre": "Invitations à collaborer",
+      "bouton_one": "{{count}} invitation à collaborer",
+      "bouton_other": "{{count}} invitations à collaborer",
+      "vide": "Aucune invitation en attente.",
+      "explication": "En acceptant, tu pourras ajouter, retirer et réordonner les morceaux de la playlist. Ouvre-la pour la découvrir avant de répondre.",
+      "acceptee": "Tu collabores maintenant à « {{nom}} ».",
+      "refusee": "Invitation refusée.",
+      "banniere": "@{{username}} t’invite à collaborer à cette playlist."
+    }
   },
   "catalogue": {
     "voirSurDiscogs": "Voir sur Discogs",

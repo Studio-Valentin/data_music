@@ -17,6 +17,7 @@ export {
   accepterDemande,
   refuserDemande,
   retirerAbonne,
+  getNotifications,
   getPlaylistsSuivies,
   suivrePlaylist,
   nePlusSuivrePlaylist,

@@ -1,10 +1,12 @@
 // =============================================================
-// BoutonAbonnement.jsx — S'abonner / Demander à s'abonner / Se désabonner.
+// BoutonAbonnement.jsx — Suivre / Demander à suivre / Ne plus suivre.
 //
 // Selon "relation" (voir services/social.js) :
-//   null         → « S'abonner » (profil public) ou « Demander à s'abonner » (privé)
+//   null         → « Suivre » (profil public) ou « Demander à suivre » (privé)
 //   'en_attente' → « Demande envoyée » ; un clic l'annule
-//   'accepte'    → « Se désabonner »
+//   'accepte'    → « Supprimer » dans une liste de membres (petit), sinon
+//                  « Ne plus suivre » (sur la page d'un profil, « Supprimer »
+//                  seul ne dirait pas ce qu'on supprime)
 //   'moi'        → rien
 // Un visiteur est d'abord envoyé vers la connexion.
 // "onChange" reçoit le profil à jour.
@@ -37,7 +39,7 @@ export default function BoutonAbonnement({ membre, onChange, petit = false }) {
     }
   }
 
-  const libelle = relation === 'accepte' ? t('social.seDesabonner') : relation === 'en_attente' ? t('social.demandeEnvoyee') : estPublic ? t('social.sAbonner') : t('social.demander')
+  const libelle = relation === 'accepte' ? t(petit ? 'social.supprimer' : 'social.nePlusSuivreMembre') : relation === 'en_attente' ? t('social.demandeEnvoyee') : estPublic ? t('social.sAbonner') : t('social.demander')
   return (
     <button
       type="button"

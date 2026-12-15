@@ -29,7 +29,7 @@ export default function MessageGlobal() {
     return () => clearTimeout(minuteur)
   }, [message])
 
-  const texte = message && t(message.cle, { defaultValue: t('auth.erreurs.inconnue') })
+  const texte = message && t(message.cle, { ...message.options, defaultValue: t('auth.erreurs.inconnue') })
   return (
     <div className="message-global">
       <div role="alert">{message?.type === 'erreur' && <p className="message message--erreur">{texte}</p>}</div>

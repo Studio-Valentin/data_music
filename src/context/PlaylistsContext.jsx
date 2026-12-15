@@ -80,6 +80,10 @@ export function PlaylistsProvider({ children }) {
     ajouterCollaborateur: avecRechargement(service.ajouterCollaborateur),
     retirerCollaborateur: avecRechargement(service.retirerCollaborateur),
     appliquerAnalyse: avecRechargement(service.appliquerAnalyse),
+    // Invitations à collaborer : une invitation acceptée ajoute la playlist à
+    // « Mes playlists » (d'où le rechargement)
+    accepterInvitation: avecRechargement(service.accepterInvitation),
+    refuserInvitation: avecRechargement(service.refuserInvitation),
   }
 
   return <PlaylistsContext.Provider value={valeur}>{children}</PlaylistsContext.Provider>

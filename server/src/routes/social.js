@@ -10,6 +10,7 @@
 //   GET    /abonnements/demandes         demandes reçues
 //   PUT    /abonnements/demandes/:username accepter ; DELETE : refuser
 //   DELETE /abonnes/:username            retirer un de mes abonnés
+//   GET    /notifications                ce qui attend ma réponse (compteurs)
 //   GET    /playlists/suivies            playlists que je suis
 //   PUT    /playlists/:id/suivi          suivre ; DELETE : ne plus suivre
 // =============================================================
@@ -172,6 +173,21 @@ export default async function social(app, { config, base, securite }) {
     const abonne = await trouverMembre(requete.params.username)
     await base('abonnements').where({ abonne_id: abonne.id, suivi_id: requete.utilisateur.id }).del()
     return reponse.code(204).send()
+  })
+
+  // ---------- Notifications ----------
+  // Dans l'application seulement (aucun e-mail). Ce sont les choses qui
+  // attendent MA réponse : demandes d'abonnement reçues et invitations à
+  // collaborer. On les compte à partir des tables elles-mêmes : une demande
+  // acceptée ou refusée disparaît du compte toute seule, sans table de
+  // notifications à tenir à jour. Lu souvent (pastille de la navigation) :
+  // deux comptages sur index, rien de plus.
+  app.get('/notifications', membre, async (requete) => {
+    const moi = requete.utilisateur.id
+    const compter = async (requeteSql) => Number((await requeteSql.count({ n: '*' }).first()).n)
+    const demandes = await compter(base('abonnements').where({ suivi_id: moi, statut: 'en_attente' }))
+    const invitations = await compter(base('playlist_collaborateurs').where({ utilisateur_id: moi, statut: 'en_attente' }))
+    return { demandes, invitations, total: demandes + invitations }
   })
 
   // ---------- Playlists suivies ----------

@@ -15,11 +15,14 @@ export function peutVoirProfil(membre, lecteurId, abonne = false) {
   return membre.id === lecteurId || Boolean(membre.est_public) || abonne
 }
 
-// "collaborateur" = true si le lecteur a été invité par l'auteur à modifier
-// les morceaux de cette playlist (playlist collaborative).
+// "collaborateur" = true si l'auteur a invité le lecteur à modifier les
+// morceaux de cette playlist (playlist collaborative). Pour VOIR la playlist,
+// une invitation en attente suffit : l'invité regarde ce qu'on lui propose
+// avant d'accepter. Pour MODIFIER les morceaux, l'invitation doit être acceptée
+// (les routes ne passent alors que les collaborateurs acceptés).
 
-// Une playlist se voit si c'est la mienne, si j'y collabore, ou si elle est
-// publique ET que je peux voir le profil de son auteur.
+// Une playlist se voit si c'est la mienne, si j'y collabore (ou y suis
+// invité), ou si elle est publique ET que je peux voir le profil de son auteur.
 export function peutVoirPlaylist(playlist, auteur, lecteurId, abonne = false, collaborateur = false) {
   if (playlist.proprietaire_id === lecteurId) return true
   if (collaborateur && lecteurId != null) return true // même privée
@@ -33,14 +36,17 @@ export function peutModifierPlaylist(playlist, lecteurId) {
 }
 
 // Les MORCEAUX (ajouter, retirer, réordonner, corriger le BPM) : le
-// propriétaire et ses collaborateurs.
+// propriétaire et ses collaborateurs qui ont ACCEPTÉ l'invitation.
 export function peutModifierMorceaux(playlist, lecteurId, collaborateur = false) {
   return peutModifierPlaylist(playlist, lecteurId) || (lecteurId != null && collaborateur)
 }
 
-// On ne peut inviter que l'un de ses abonnés ACCEPTÉS : il a déjà choisi de
-// suivre l'auteur (et il peut quitter la playlist à tout moment).
-export const peutInviterCollaborateur = (proprietaireId, invite, estAbonneAccepte) => invite.id !== proprietaireId && estAbonneAccepte
+// On peut inviter l'un de ses abonnés ACCEPTÉS, ou un membre au profil
+// PUBLIC (on le trouve déjà par la recherche). Pas un profil privé qui ne me
+// suit pas : ce serait une façon de contourner sa demande d'abonnement.
+// Dans tous les cas l'invité doit accepter, et peut quitter à tout moment.
+export const peutInviterCollaborateur = (proprietaireId, invite, estAbonneAccepte) =>
+  invite.id !== proprietaireId && (estAbonneAccepte || Boolean(invite.est_public))
 
 // Un abonnement est accepté d'office si le profil suivi est public ;
 // sinon, il attend l'accord de son propriétaire.

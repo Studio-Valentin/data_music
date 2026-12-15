@@ -16,6 +16,7 @@ import { flushSync } from 'react-dom'
 import { Link, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../context/AuthContext'
+import { useNotifications } from '../context/NotificationsContext'
 import BarreRecherche from './BarreRecherche.jsx'
 import Avatar from './Avatar.jsx'
 import Icone from './Icone.jsx'
@@ -40,6 +41,7 @@ export default function Header() {
   const [rechercheOuverte, setRechercheOuverte] = useState(false)
   const zoneRecherche = useRef(null)
   const { theme } = useTheme()
+  const { total } = useNotifications() // pastille rouge sur ma photo
 
   // Sur mobile, ouvre la recherche ET place le curseur dans le champ.
   // flushSync affiche le champ tout de suite (sinon React attendrait) :
@@ -138,10 +140,11 @@ export default function Header() {
             <Link
               to="/profil"
               className="entete__compte"
-              aria-label={t('nav.profil')}
+              aria-label={total > 0 ? `${t('nav.profil')}, ${t('nav.notifications', { count: total })}` : t('nav.profil')}
               aria-current={pathname === '/profil' ? 'page' : undefined}
             >
               <Avatar utilisateur={utilisateur} taille="petite" />
+              {total > 0 && <span className="pastille-alerte entete__pastille" aria-hidden="true" />}
             </Link>
           ) : (
             <div className="entete__visiteur">
