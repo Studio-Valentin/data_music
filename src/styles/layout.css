@@ -67,7 +67,10 @@
 .entete__lien[aria-current='page'] { color: var(--texte); font-weight: 700; border-bottom-color: var(--texte); }
 .entete__lien:focus-visible { outline-offset: -2px; }
 
-.entete__compte { flex: none; display: flex; align-items: center; justify-content: center; border-radius: var(--rayon-plein); text-decoration: none; }
+.entete__compte { position: relative; flex: none; display: flex; align-items: center; justify-content: center; border-radius: var(--rayon-plein); text-decoration: none; }
+/* Notifications en attente : pastille rouge en haut à droite de ma photo,
+   cerclée du fond de l'en-tête pour se détacher de la photo */
+.entete__pastille { position: absolute; top: 2px; right: 2px; width: 10px; height: 10px; box-shadow: 0 0 0 2px var(--surface); }
 .entete__compte .avatar { width: 36px; height: 36px; font-size: var(--taille-petit); }
 .entete__compte[aria-current='page'] .avatar { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--texte); }
 .entete__visiteur { display: flex; align-items: center; gap: var(--esp-2); flex: none; }
@@ -135,6 +138,8 @@
   text-decoration: none;
   cursor: pointer;
 }
+.barre-onglets__icone { position: relative; display: inline-flex; }
+.barre-onglets__pastille { position: absolute; top: -2px; right: -4px; width: 10px; height: 10px; box-shadow: 0 0 0 2px var(--surface); }
 .barre-onglets__libelle { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .barre-onglets__onglet[aria-current='page'] { color: var(--texte); font-weight: 700; }
 /* Point d'accent sous l'onglet actif : un signal, pas du texte */
@@ -251,7 +256,7 @@ body:has(.retour__bouton) .pied__interieur { padding-bottom: calc(var(--esp-6) +
 @media (pointer: coarse) { .profil__photo-modifier { width: var(--cible-tactile); height: var(--cible-tactile); right: -4px; bottom: -4px; } }
 .profil__photo-apercu { display: flex; align-items: center; gap: var(--esp-4); }
 .profil__photo-apercu .note-bas { margin: 0; }
-@media (max-width: 399px) { .profil__photo-apercu { flex-direction: column; text-align: center; } }
+@media (max-width: 599px) { .profil__photo-apercu { flex-direction: column; text-align: center; } }
 .profil__identite .page__intro { margin: var(--space-xs) 0 var(--space-s); }
 .profil__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-m); }
 .profil__partage { display: flex; gap: var(--space-s); }

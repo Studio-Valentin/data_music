@@ -32,9 +32,14 @@ export const ajouterMorceaux = (_userId, id, morceaux) => appel('POST', chemin(i
 export const retirerMorceau = (_userId, id, morceauId) => appel('DELETE', chemin(id, `/morceaux?morceau=${encodeURIComponent(morceauId)}`))
 export const modifierBpm = (_userId, id, morceauId, { bpm, tonalite }) => appel('PATCH', chemin(id, `/morceaux?morceau=${encodeURIComponent(morceauId)}`), { bpm, tonalite })
 export const deplacerMorceau = (_userId, id, de, vers) => appel('PUT', chemin(id, '/ordre'), { de, vers })
-// Playlists collaboratives : inviter un abonné, le retirer, ou quitter (son propre username)
+// Playlists collaboratives : inviter un abonné ou un profil public, retirer un
+// collaborateur ou annuler son invitation, ou quitter (son propre username)
 export const ajouterCollaborateur = (_userId, id, username) => appel('PUT', chemin(id, `/collaborateurs/${encodeURIComponent(username)}`))
 export const retirerCollaborateur = async (_userId, id, username) => (await appel('DELETE', chemin(id, `/collaborateurs/${encodeURIComponent(username)}`))) ?? null
+// Côté invité : mes invitations en attente, accepter, refuser
+export const getInvitations = () => appel('GET', '/invitations')
+export const accepterInvitation = (_userId, id) => appel('PUT', `/invitations/${encodeURIComponent(id)}`)
+export const refuserInvitation = (_userId, id) => appel('DELETE', `/invitations/${encodeURIComponent(id)}`)
 
 // « Analyser la playlist » : vinyles (Discogs), BPM et tonalité (GetSongBPM).
 // L'analyse tourne sur le serveur ; le site suit son avancement.

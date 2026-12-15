@@ -21,6 +21,7 @@ import './styles/composants.css'
 import { AuthProvider } from './context/AuthContext.jsx'
 import { ListesProvider } from './context/ListesContext.jsx'
 import { PlaylistsProvider } from './context/PlaylistsContext.jsx'
+import { NotificationsProvider } from './context/NotificationsContext.jsx'
 import { LecteurProvider } from './context/LecteurContext.jsx'
 import { ConfirmationProvider } from './context/ConfirmationContext.jsx'
 import App from './App.jsx'
@@ -39,16 +40,19 @@ createRoot(document.getElementById('root')).render(
           ListesProvider → sa collection et sa wantlist (dépend de l'utilisateur,
           d'où son placement À L'INTÉRIEUR de AuthProvider)
           PlaylistsProvider → ses playlists (dépend aussi de l'utilisateur)
+          NotificationsProvider → ce qui attend sa réponse (pastille rouge)
           LecteurProvider → le lecteur audio et sa file d'attente
           ConfirmationProvider → la fenêtre « Es-tu sûr ? » (useConfirmation) */}
       <AuthProvider>
         <ListesProvider>
           <PlaylistsProvider>
-            <LecteurProvider>
-              <ConfirmationProvider>
-                <App />
-              </ConfirmationProvider>
-            </LecteurProvider>
+            <NotificationsProvider>
+              <LecteurProvider>
+                <ConfirmationProvider>
+                  <App />
+                </ConfirmationProvider>
+              </LecteurProvider>
+            </NotificationsProvider>
           </PlaylistsProvider>
         </ListesProvider>
       </AuthProvider>

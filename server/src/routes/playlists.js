@@ -4,11 +4,14 @@
 // Une playlist qu'on n'a pas le droit de voir répond "introuvable" (404),
 // exactement comme si elle n'existait pas : on ne révèle rien.
 //
-// Playlists COLLABORATIVES : l'auteur invite certains de ses abonnés, qui
-// peuvent alors ajouter, retirer et réordonner les morceaux.
+// Playlists COLLABORATIVES : l'auteur invite un de ses abonnés ou un membre
+// au profil public. L'invité ACCEPTE (ou refuse) depuis son profil ; une fois
+// accepté, il peut ajouter, retirer et réordonner les morceaux.
 //   PUT    /playlists/:id/collaborateurs/:username  inviter (l'auteur)
-//   DELETE /playlists/:id/collaborateurs/:username  retirer (l'auteur), ou
-//                                                   quitter (le collaborateur lui-même)
+//   DELETE /playlists/:id/collaborateurs/:username  retirer ou annuler l'invitation
+//                                                   (l'auteur), ou quitter (l'invité lui-même)
+//   GET    /invitations                             mes invitations en attente
+//   PUT    /invitations/:id                         accepter ; DELETE : refuser
 // =============================================================
 import { randomUUID } from 'node:crypto'
 import * as v from '../validation.js'
@@ -40,13 +43,23 @@ const versMorceau = (m) => ({
   ajoutePar: m.ajoute_par_nom ?? null, // username de qui l'a ajouté (playlists collaboratives)
 })
 
-// Est-ce que "utilisateurId" collabore à cette playlist ?
-export async function estCollaborateur(base, playlistId, utilisateurId) {
-  if (!utilisateurId) return false
-  return Boolean(await base('playlist_collaborateurs').where({ playlist_id: playlistId, utilisateur_id: utilisateurId }).first('playlist_id'))
+// Le lien de "utilisateurId" avec cette playlist : 'accepte' (il collabore),
+// 'en_attente' (invité, pas encore répondu) ou null.
+async function statutCollaboration(base, playlistId, utilisateurId) {
+  if (!utilisateurId) return null
+  const ligne = await base('playlist_collaborateurs').where({ playlist_id: playlistId, utilisateur_id: utilisateurId }).first('statut')
+  return ligne?.statut ?? null
 }
 
-export async function lirePlaylists(base, condition) {
+// Est-ce que "utilisateurId" collabore à cette playlist (invitation ACCEPTÉE) ?
+export async function estCollaborateur(base, playlistId, utilisateurId) {
+  return (await statutCollaboration(base, playlistId, utilisateurId)) === 'accepte'
+}
+
+// "lecteurId" (facultatif) : si c'est l'auteur d'une playlist, on y ajoute
+// "invitations", les membres invités qui n'ont pas encore répondu. Personne
+// d'autre ne les voit.
+export async function lirePlaylists(base, condition, lecteurId = null) {
   const playlists = await base('playlists').where(condition).orderBy([{ column: 'modifiee_le', order: 'desc' }, 'id'])
   if (!playlists.length) return []
   const ids = playlists.map((p) => p.id)
@@ -62,14 +75,16 @@ export async function lirePlaylists(base, condition) {
   const abonnes = new Map(
     (await base('playlists_suivies').whereIn('playlist_id', ids).groupBy('playlist_id').select('playlist_id').count({ n: '*' })).map((l) => [l.playlist_id, Number(l.n)]),
   )
-  // Collaborateurs : seulement leur username (jamais l'e-mail)
+  // Collaborateurs (acceptés) et invitations en attente : seulement le
+  // username (jamais l'e-mail)
   const collaborateurs = new Map(playlists.map((p) => [p.id, []]))
+  const invitations = new Map(playlists.map((p) => [p.id, []]))
   const liens = await base('playlist_collaborateurs as c')
     .join('utilisateurs as u', 'u.id', 'c.utilisateur_id')
     .whereIn('c.playlist_id', ids)
     .orderBy([{ column: 'c.ajoute_le' }, { column: 'u.username' }])
-    .select('c.playlist_id', 'u.username')
-  for (const l of liens) collaborateurs.get(l.playlist_id)?.push({ username: l.username })
+    .select('c.playlist_id', 'c.statut', 'u.username')
+  for (const l of liens) (l.statut === 'accepte' ? collaborateurs : invitations).get(l.playlist_id)?.push({ username: l.username })
   return playlists.map((p) => ({
     id: p.id,
     proprietaireId: p.proprietaire_id,
@@ -83,12 +98,14 @@ export async function lirePlaylists(base, condition) {
     morceaux: parPlaylist.get(p.id),
     abonnes: abonnes.get(p.id) ?? 0,
     collaborateurs: collaborateurs.get(p.id),
+    ...(lecteurId && p.proprietaire_id === lecteurId ? { invitations: invitations.get(p.id) } : {}),
   }))
 }
 
 export default async function playlists(app, { config, base, securite }) {
   const membre = { preHandler: securite.exigerMembre }
-  const lire = async (id) => (await lirePlaylists(base, { id }))[0]
+  // "lecteurId" : l'auteur y voit aussi ses invitations en attente
+  const lire = async (id, lecteurId = null) => (await lirePlaylists(base, { id }, lecteurId))[0]
 
   // Modifie UNE playlist. La ligne est verrouillée pendant l'opération :
   // deux modifications simultanées (l'auteur et un collaborateur…) passent
@@ -129,8 +146,10 @@ export default async function playlists(app, { config, base, securite }) {
   // Mes playlists ET celles auxquelles je collabore (avec leur auteur).
   app.get('/playlists', membre, async (requete) => {
     const moi = requete.utilisateur.id
-    const liste = await lirePlaylists(base, (q) =>
-      q.where('proprietaire_id', moi).orWhereIn('id', base('playlist_collaborateurs').where('utilisateur_id', moi).select('playlist_id')),
+    const liste = await lirePlaylists(
+      base,
+      (q) => q.where('proprietaire_id', moi).orWhereIn('id', base('playlist_collaborateurs').where({ utilisateur_id: moi, statut: 'accepte' }).select('playlist_id')),
+      moi,
     )
     const autres = [...new Set(liste.filter((p) => p.proprietaireId !== moi).map((p) => p.proprietaireId))]
     const noms = new Map((autres.length ? await base('utilisateurs').whereIn('id', autres).select('id', 'username') : []).map((u) => [u.id, u.username]))
@@ -184,12 +203,14 @@ export default async function playlists(app, { config, base, securite }) {
     const ligne = id && (await base('playlists').where({ id }).first())
     const auteur = ligne && (await base('utilisateurs').where({ id: ligne.proprietaire_id }).first('id', 'username', 'photo', 'est_public'))
     const abonne = ligne ? (await statutAbonnement(base, lecteurId, ligne.proprietaire_id)) === 'accepte' : false
-    const collaborateur = ligne ? await estCollaborateur(base, id, lecteurId) : false
-    if (!ligne || !peutVoirPlaylist(ligne, auteur, lecteurId, abonne, collaborateur)) throw absente()
+    // Collaborateur accepté, ou invité qui n'a pas encore répondu (il peut la voir avant de décider)
+    const lien = ligne ? await statutCollaboration(base, id, lecteurId) : null
+    if (!ligne || !peutVoirPlaylist(ligne, auteur, lecteurId, abonne, Boolean(lien))) throw absente()
     const photo = auteur.photo && peutVoirProfil(auteur, lecteurId, abonne) ? `${config.prefixe}/photos/${auteur.photo}` : null
     const suivie = Boolean(lecteurId && (await base('playlists_suivies').where({ utilisateur_id: lecteurId, playlist_id: id }).first('playlist_id')))
     // De l'auteur, on ne montre que le username et la photo (jamais l'e-mail).
-    return { ...(await lire(id)), auteur: { username: auteur.username, photo }, suivie, collaborative: collaborateur }
+    // collaborative : je peux modifier ses morceaux ; invitation : on m'invite à le faire
+    return { ...(await lire(id, lecteurId)), auteur: { username: auteur.username, photo }, suivie, collaborative: lien === 'accepte', invitation: lien === 'en_attente' }
   })
 
   // ---------- Création, modification, suppression ----------
@@ -209,7 +230,7 @@ export default async function playlists(app, { config, base, securite }) {
       await ajouterALaFin(t, id, morceaux, proprietaire_id)
     })
     reponse.code(201)
-    return lire(id)
+    return lire(id, proprietaire_id)
   })
 
   app.patch('/playlists/:id', membre, async (requete) => {
@@ -220,7 +241,7 @@ export default async function playlists(app, { config, base, securite }) {
     if (estPublique !== undefined) changements.est_publique = v.booleen(estPublique)
     if (smart !== undefined) changements.smart = v.booleen(smart)
     if (!Object.keys(changements).length) throw requeteInvalide()
-    return lire(await modifier(requete, (t, id) => t('playlists').where({ id }).update(changements)))
+    return lire(await modifier(requete, (t, id) => t('playlists').where({ id }).update(changements)), requete.utilisateur.id)
   })
 
   app.delete('/playlists/:id', membre, async (requete, reponse) => {
@@ -241,12 +262,12 @@ export default async function playlists(app, { config, base, securite }) {
       },
       'morceaux',
     )
-    return { playlist: await lire(id), ajoutes, doublons: morceaux.length - ajoutes }
+    return { playlist: await lire(id, requete.utilisateur.id), ajoutes, doublons: morceaux.length - ajoutes }
   })
 
   app.delete('/playlists/:id/morceaux', membre, async (requete) => {
     const morceau_id = v.morceauId(requete.query.morceau)
-    return lire(await modifier(requete, (t, playlist_id) => t('playlist_morceaux').where({ playlist_id, morceau_id }).del(), 'morceaux'))
+    return lire(await modifier(requete, (t, playlist_id) => t('playlist_morceaux').where({ playlist_id, morceau_id }).del(), 'morceaux'), requete.utilisateur.id)
   })
 
   // Corriger à la main le BPM et la tonalité d'un morceau.
@@ -260,7 +281,7 @@ export default async function playlists(app, { config, base, securite }) {
       if (!present) throw introuvable()
       await t('playlist_morceaux').where({ playlist_id, morceau_id }).update({ bpm, tonalite, source_bpm })
     }, 'morceaux')
-    return lire(id)
+    return lire(id, requete.utilisateur.id)
   })
 
   // Déplace le morceau de la position "de" à la position "vers" (à partir de 0).
@@ -275,44 +296,80 @@ export default async function playlists(app, { config, base, securite }) {
         if (l.rang !== rang) await t('playlist_morceaux').where({ playlist_id, morceau_id: l.morceau_id }).update({ rang })
       }
     }, 'morceaux')
-    return lire(id)
+    return lire(id, requete.utilisateur.id)
   })
 
   // ---------- Collaborateurs ----------
   async function membreNomme(texte) {
     const nom = String(texte ?? '').trim().toLowerCase().replace(/^@/, '')
-    const u = /^[a-z0-9_.]{3,20}$/.test(nom) && (await base('utilisateurs').where({ username: nom }).first('id', 'username'))
+    const u = /^[a-z0-9_.]{3,20}$/.test(nom) && (await base('utilisateurs').where({ username: nom }).first('id', 'username', 'est_public'))
     if (!u) throw introuvable('social.erreurs.introuvable')
     return u
   }
 
-  // Inviter un de MES abonnés acceptés à modifier les morceaux.
+  // Inviter un de MES abonnés acceptés, ou un membre au profil public.
+  // L'invitation reste « en attente » jusqu'à sa réponse (voir /invitations).
   app.put('/playlists/:id/collaborateurs/:username', membre, async (requete) => {
     const moi = requete.utilisateur.id
     const invite = await membreNomme(requete.params.username)
     const id = await modifier(requete, async (t, playlist_id) => {
       const abonne = (await statutAbonnement(t, invite.id, moi)) === 'accepte'
-      if (!peutInviterCollaborateur(moi, invite, abonne)) throw requeteInvalide('playlist.collaborateurs.erreurs.pasAbonne')
+      if (!peutInviterCollaborateur(moi, invite, abonne)) throw requeteInvalide('playlist.collaborateurs.erreurs.nonInvitable')
       const { n } = await t('playlist_collaborateurs').where({ playlist_id }).count({ n: '*' }).first()
       if (n >= MAX_COLLABORATEURS) throw requeteInvalide('erreurs.limite')
-      await t('playlist_collaborateurs').insert({ playlist_id, utilisateur_id: invite.id, ajoute_le: new Date() }).onConflict().ignore()
+      // "ignore" : déjà invité (ou déjà collaborateur), rien ne change.
+      await t('playlist_collaborateurs').insert({ playlist_id, utilisateur_id: invite.id, statut: 'en_attente', ajoute_le: new Date() }).onConflict().ignore()
     })
-    return lire(id)
+    return lire(id, moi)
   })
 
-  // Retirer un collaborateur (l'auteur), ou quitter la playlist (le collaborateur).
+  // L'auteur retire un collaborateur ou annule une invitation ; l'invité
+  // quitte la playlist (ou refuse l'invitation).
   app.delete('/playlists/:id/collaborateurs/:username', membre, async (requete, reponse) => {
     const moi = requete.utilisateur.id
     const id = v.uuid(requete.params.id)
     const cible = await membreNomme(requete.params.username)
     const p = id && (await base('playlists').where({ id }).first('id', 'proprietaire_id'))
     const proprietaire = p && peutModifierPlaylist(p, moi)
-    const moiMeme = p && cible.id === moi && (await estCollaborateur(base, id, moi))
+    const moiMeme = p && cible.id === moi && Boolean(await statutCollaboration(base, id, moi))
     if (!proprietaire && !moiMeme) throw absente()
     if (cible.id === p.proprietaire_id) throw requeteInvalide('playlist.collaborateurs.erreurs.auteur')
     await base('playlist_collaborateurs').where({ playlist_id: id, utilisateur_id: cible.id }).del()
     // Celui qui quitte n'a plus accès (si elle est privée) : on ne lui renvoie rien
     if (moiMeme) return reponse.code(204).send()
-    return lire(id)
+    return lire(id, moi)
+  })
+
+  // ---------- Mes invitations (côté invité) ----------
+  // Les playlists auxquelles on m'invite, avec leur auteur, les plus récentes
+  // d'abord. L'invité voit la playlist même privée, pour décider.
+  app.get('/invitations', membre, async (requete) => {
+    const moi = requete.utilisateur.id
+    const lignes = await base('playlist_collaborateurs as c')
+      .join('playlists as p', 'p.id', 'c.playlist_id')
+      .join('utilisateurs as u', 'u.id', 'p.proprietaire_id')
+      .where({ 'c.utilisateur_id': moi, 'c.statut': 'en_attente' })
+      .orderBy('c.ajoute_le', 'desc')
+      .limit(MAX_PLAYLISTS)
+      .select('p.id', 'c.ajoute_le', 'u.username')
+    if (!lignes.length) return []
+    const playlists = new Map((await lirePlaylists(base, (q) => q.whereIn('id', lignes.map((l) => l.id)))).map((p) => [p.id, p]))
+    return lignes.map((l) => ({ ...playlists.get(l.id), auteur: { username: l.username }, inviteLe: l.ajoute_le }))
+  })
+
+  // Accepter : je deviens collaborateur, la playlist rejoint « Mes playlists ».
+  app.put('/invitations/:id', membre, async (requete) => {
+    const moi = requete.utilisateur.id
+    const id = v.uuid(requete.params.id)
+    const n = id ? await base('playlist_collaborateurs').where({ playlist_id: id, utilisateur_id: moi, statut: 'en_attente' }).update({ statut: 'accepte' }) : 0
+    if (!n) throw introuvable('playlist.collaborateurs.erreurs.invitation')
+    return { acceptee: true }
+  })
+
+  // Refuser : l'invitation disparaît (l'auteur pourra réinviter).
+  app.delete('/invitations/:id', membre, async (requete, reponse) => {
+    const id = v.uuid(requete.params.id)
+    if (id) await base('playlist_collaborateurs').where({ playlist_id: id, utilisateur_id: requete.utilisateur.id, statut: 'en_attente' }).del()
+    return reponse.code(204).send()
   })
 }

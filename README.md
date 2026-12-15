@@ -70,12 +70,12 @@ La protection est dans [src/App.jsx](src/App.jsx) (toutes les routes sous `<Rout
 | Import rekordbox (XML lu dans le navigateur) : arborescence, aperçu ; BPM et tonalité (Camelot) affichés, filtrés, triés et modifiables | `/playlists/importer`, `/playlist/:id` |
 | **Smart playlist** (option de l'auteur) : les morceaux s'affichent et se jouent dans un ordre qui s'enchaîne bien (tonalités voisines sur la roue Camelot, BPM proches), avec une pastille « parfait / bon / difficile » par transition. Désactivée, l'ordre d'origine (celui de l'import) revient tel quel | `/playlist/:id` |
 | Social : recherche de membres (membres connectés), profils `/u/username`, abonnements (demande à accepter si le profil est privé), abonnés et abonnements, playlists suivies (« Indisponible » si l'auteur la repasse en privé) avec leur **compteur d'abonnés**, copie des morceaux d'une autre playlist | Barre de recherche, `/u/:username`, `/profil`, `/playlists` |
-| **Playlists collaboratives** : l'auteur invite certains de ses abonnés, qui ajoutent, retirent et réordonnent les morceaux (« ajouté par @… ») ; le nom, la visibilité et l'option smart restent à l'auteur ; un collaborateur peut quitter la playlist | `/playlist/:id`, `/playlists` |
+| **Playlists collaboratives** : l'auteur invite un de ses abonnés ou un membre au profil public (fenêtre avec recherche, menu ⋯) ; l'invité **accepte ou refuse** (profil, ou bandeau sur la playlist, qu'il peut regarder avant de répondre) ; une fois accepté, il ajoute, retire et réordonne les morceaux (« ajouté par @… ») ; le nom, la visibilité et l'option smart restent à l'auteur ; un collaborateur peut quitter la playlist | `/playlist/:id`, `/playlists` |
 | Fiches artiste et label avec discographie | `/artiste/:id`, `/label/:id` |
 | Connexion, inscription (avec un code d'invitation) | `/connexion` |
 | Choix du username après l'inscription (vérifié en direct), ou « Passer » → `username01`, `username02`… | `/bienvenue` |
 | Collection et wantlist : ajout, retrait, note ; passer un disque de la wantlist à la collection l'enlève de la wantlist ; ▶ sur chaque pochette pour écouter le disque sans quitter la page | Fiches + `/collection`, `/wantlist` |
-| Mon profil : photo (icône « modifier » → fenêtre importer / supprimer ; sans photo, silhouette « profil »), abonnés et abonnements en haut (fenêtre avec recherche), demandes d'abonnement en attente (pastille, fenêtre accepter / refuser), public / privé (privé par défaut), partage du lien, username, mot de passe, déconnexion, suppression. L'e-mail n'est affiché nulle part | `/profil` |
+| Mon profil : photo (icône « modifier » → fenêtre importer / supprimer ; sans photo, silhouette « profil »), abonnés et abonnements en haut (fenêtre avec recherche ; Suivre / Supprimer ; cadenas sur la photo des profils privés), **notifications** dans l'application, sans e-mail : demandes d'abonnement et invitations à collaborer (pastille rouge sur l'onglet Profil et sur ma photo de l'en-tête, fenêtres accepter / refuser), public / privé (privé par défaut), partage du lien, username, mot de passe, déconnexion, suppression. L'e-mail n'est affiché nulle part | `/profil` |
 
 La page Sales et les prix ont été **retirés** (abandonnés dans le nouveau brief).
 
@@ -106,9 +106,11 @@ src/
 │   ├── NoteEtoiles.jsx      Notation 1 à 5 étoiles
 │   ├── FicheEntite.jsx      Modèle commun aux fiches artiste et label
 │   ├── RouteProtegee.jsx    Redirige les visiteurs vers /connexion (et vers /bienvenue sans username)
-│   ├── Avatar.jsx           Photo de profil ronde (ou silhouette « profil »)
+│   ├── Avatar.jsx           Photo de profil ronde (ou silhouette « profil »), cadenas si privé
 │   ├── Fenetre.jsx          Fenêtre modale réutilisable (<dialog> natif)
 │   ├── Reseau.jsx           Compteurs abonnés / abonnements et leur fenêtre avec recherche
+│   ├── InviterCollaborateur.jsx  Fenêtre « Inviter un collaborateur » (abonnés, profils publics)
+│   ├── ListeInvitations.jsx Invitations à collaborer reçues (accepter / refuser)
 │   ├── ChampUsername.jsx    Champ username avec vérification en direct
 │   ├── Lecteur.jsx          Mini-lecteur YouTube centré en bas de l'écran
 │   ├── Retour.jsx           Bouton flottant « Avis », sa fenêtre et le repère épinglé (membres)
@@ -121,6 +123,7 @@ src/
 │   ├── AuthContext.jsx      Utilisateur connecté, partagé dans tout le site
 │   ├── ListesContext.jsx    Collection et wantlist, partagées dans tout le site
 │   ├── PlaylistsContext.jsx Mes playlists
+│   ├── NotificationsContext.jsx Demandes et invitations en attente (pastille rouge)
 │   └── LecteurContext.jsx   Le lecteur et sa file d'attente (la musique continue entre les pages)
 ├── data/
 │   └── genres.js            Classification des genres et styles (noms Discogs)

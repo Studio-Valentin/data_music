@@ -3,10 +3,12 @@
 //
 // - En-tête : photo, username, date d'inscription, visibilité, puis
 //   abonnés / abonnements (fenêtre avec recherche) et, s'il y en a, les
-//   demandes d'abonnement en attente (fenêtre : accepter / refuser).
+//   NOTIFICATIONS, chacune avec sa pastille rouge et sa fenêtre :
+//   demandes d'abonnement et invitations à collaborer (accepter / refuser).
+//   La pastille de la navigation se met à jour aussitôt (NotificationsContext).
 //   L'e-mail n'est affiché nulle part sur la plateforme, pas même au membre.
 // - Photo : l'icône « modifier » posée sur la photo ouvre une fenêtre
-//   (importer une photo / supprimer la photo / annuler)
+//   (importer une photo / supprimer la photo ; la croix la ferme)
 // - Visibilité : profil public ou privé
 // - Partager mon profil : lien à copier ou partage natif sur mobile
 // - Nom d'utilisateur : modifier (vérifié en direct)
@@ -18,6 +20,8 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import { useNotifications } from '../context/NotificationsContext'
+import { usePlaylists } from '../context/PlaylistsContext'
 import { useConfirmation } from '../context/ConfirmationContext'
 import { signalerErreur, signalerSucces } from '../utils/signaler'
 import useApparition from '../animations/useApparition'
@@ -28,7 +32,9 @@ import Avatar from '../components/Avatar'
 import ChampUsername from '../components/ChampUsername'
 import Reseau from '../components/Reseau'
 import ListeMembres from '../components/ListeMembres'
+import ListeInvitations from '../components/ListeInvitations'
 import { accepterDemande, getDemandes, getProfilPublic, refuserDemande } from '../services/social'
+import { getInvitations } from '../services/playlists'
 import useChargement from '../hooks/useChargement'
 import Icone from '../components/Icone'
 import EtatErreur from '../components/EtatErreur'
@@ -123,18 +129,49 @@ export default function Profil() {
     if (resultat === 'echec') signaler('partage', 'erreur', 'profil.partage.echec')
   }
 
-  // ---------- Abonnés, abonnements et demandes ----------
+  // ---------- Abonnés, abonnements et notifications ----------
+  const notifications = useNotifications()
+  const mesPlaylists = usePlaylists()
   const [fenetreDemandes, setFenetreDemandes] = useState(false)
+  const [fenetreInvitations, setFenetreInvitations] = useState(false)
   const [versionReseau, setVersionReseau] = useState(0)
   const { donnees: monProfil } = useChargement(() => getProfilPublic(utilisateur.username), [utilisateur.username, utilisateur.estPublic, versionReseau])
-  const { donnees: demandes, erreur: erreurDemandes, recharger: rechargerDemandes } = useChargement(() => getDemandes(), [utilisateur.estPublic, versionReseau])
+  // Les listes se rechargent aussi quand le compteur de notifications change
+  // (une demande arrivée pendant qu'on est sur la page).
+  const { donnees: demandes, erreur: erreurDemandes, recharger: rechargerDemandes } = useChargement(
+    () => getDemandes(),
+    [utilisateur.estPublic, versionReseau, notifications.demandes],
+  )
+  const { donnees: invitations, erreur: erreurInvitations, recharger: rechargerInvitations } = useChargement(
+    () => getInvitations(),
+    [versionReseau, notifications.invitations],
+  )
+  // Après une réponse : listes, compteurs (abonnés) et pastille à jour
+  function apresReponse() {
+    setVersionReseau((v) => v + 1)
+    notifications.recharger()
+  }
   async function repondre(action, username) {
     try {
       await action(username)
     } catch (e) {
       signalerErreur(e.message)
     }
-    setVersionReseau((v) => v + 1)
+    apresReponse()
+  }
+  // Invitation à collaborer : acceptée, la playlist rejoint « Mes playlists »
+  async function repondreInvitation(playlist, accepter) {
+    try {
+      if (accepter) {
+        await mesPlaylists.accepterInvitation(playlist.id)
+        signalerSucces('social.invitations.acceptee', { nom: playlist.nom })
+      } else {
+        await mesPlaylists.refuserInvitation(playlist.id)
+      }
+    } catch (e) {
+      signalerErreur(e.message)
+    }
+    apresReponse()
   }
 
   // ---------- Mot de passe ----------
@@ -197,23 +234,27 @@ export default function Profil() {
                   {t('social.demandes.bouton', { count: demandes.length })}
                 </button>
               )}
+              {invitations?.length > 0 && (
+                <button type="button" className="reseau__compteur reseau__demandes" aria-haspopup="dialog" onClick={() => setFenetreInvitations(true)}>
+                  <span className="pastille-alerte" aria-hidden="true" />
+                  {t('social.invitations.bouton', { count: invitations.length })}
+                </button>
+              )}
             </Reseau>
           )}
-          {/* Demandes impossibles à charger : on le dit (et non « aucune demande ») */}
+          {/* Notifications impossibles à charger : on le dit (et non « aucune ») */}
           {erreurDemandes && <EtatErreur erreur={erreurDemandes} recharger={rechargerDemandes} titre={t('social.demandes.titre')} />}
+          {erreurInvitations && <EtatErreur erreur={erreurInvitations} recharger={rechargerInvitations} titre={t('social.invitations.titre')} />}
         </div>
       </header>
 
-      {/* Fenêtre « Photo de profil » : importer, supprimer, annuler */}
+      {/* Fenêtre « Photo de profil » : importer, supprimer (la croix ferme) */}
       <Fenetre
         ouverte={fenetrePhoto}
         onFermer={fermerPhoto}
         titre={t('profil.photo.titre')}
         pied={
           <>
-            <button type="button" className="btn btn--lien" onClick={fermerPhoto}>
-              {t('commun.annuler')}
-            </button>
             {utilisateur.photo && (
               <button type="button" className="btn btn--danger" disabled={enCours === 'photo'} onClick={() => changerPhoto(() => null, 'profil.photo.supprimee')}>
                 {t('profil.photo.supprimer')}
@@ -253,6 +294,12 @@ export default function Profil() {
             </span>
           )}
         />
+      </Fenetre>
+
+      {/* Fenêtre « Invitations à collaborer » : accepter ou refuser */}
+      <Fenetre ouverte={fenetreInvitations && invitations?.length > 0} onFermer={() => setFenetreInvitations(false)} titre={t('social.invitations.titre')}>
+        <p className="note-bas">{t('social.invitations.explication')}</p>
+        <ListeInvitations invitations={invitations ?? []} repondre={repondreInvitation} onChoisir={() => setFenetreInvitations(false)} />
       </Fenetre>
 
       {/* Visibilité */}

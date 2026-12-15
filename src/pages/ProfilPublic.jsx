@@ -82,7 +82,7 @@ export default function ProfilPublic() {
   return (
     <section ref={conteneur} className="page profil-public">
       <header data-anim className="profil__identite">
-        <Avatar utilisateur={profil} taille="grande" />
+        <Avatar utilisateur={profil} taille="grande" prive={!profil.estPublic} />
         <div>
           <span className="entite__type">{t('social.utilisateur')}</span>
           <h1>@{profil.username}</h1>

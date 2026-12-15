@@ -5,9 +5,11 @@
 //   - c'est MA playlist : je peux la renommer, la rendre publique ou
 //     privée, la partager, la supprimer (actions rangées dans le menu ⋯), et gérer ses morceaux
 //     (retirer, réordonner par glisser-déposer : souris, doigt ou clavier) ;
-//     j'invite aussi des collaborateurs (parmi mes abonnés) ;
-//   - j'y COLLABORE (l'auteur m'a invité) : je gère ses morceaux comme
-//     l'auteur, mais pas son nom, sa visibilité ni l'option smart ;
+//     j'invite aussi des collaborateurs (mes abonnés ou des profils publics) ;
+//   - j'y COLLABORE (l'auteur m'a invité et j'ai accepté) : je gère ses
+//     morceaux comme l'auteur, mais pas son nom, sa visibilité ni l'option smart ;
+//   - on m'INVITE à y collaborer : je la vois (même privée), en lecture
+//     seule, avec un bandeau « Accepter / Refuser » ;
 //   - c'est la playlist d'un autre : visible seulement si elle ET le
 //     profil de son auteur sont publics, en lecture seule (même sans
 //     compte, via un lien partagé).
@@ -54,7 +56,8 @@ import BoutonPartager from '../components/BoutonPartager'
 import { nePlusSuivrePlaylist, suivrePlaylist } from '../services/social'
 import useApparition from '../animations/useApparition'
 import { partagerLien } from '../utils/partage'
-import { signalerErreur } from '../utils/signaler'
+import { signalerErreur, signalerSucces } from '../utils/signaler'
+import { useNotifications } from '../context/NotificationsContext'
 import CouverturePlaylist from '../components/CouverturePlaylist'
 import BoutonEcoute from '../components/BoutonEcoute'
 import Collaborateurs from '../components/Collaborateurs'
@@ -90,6 +93,7 @@ export default function Playlist() {
   const { utilisateur } = useAuth()
   const mesPlaylists = usePlaylists()
   const lecteur = useLecteur()
+  const notifications = useNotifications()
 
   // Ma playlist, ou une playlist à laquelle je collabore ? Elle est déjà dans
   // le contexte (et se met à jour toute seule).
@@ -206,6 +210,26 @@ export default function Playlist() {
     } catch (err) {
       signaler('erreur', err.message)
     }
+  }
+
+  // ---------- Invitation à collaborer (je suis l'invité) ----------
+  // Accepter : la playlist rejoint « Mes playlists », je peux gérer ses
+  // morceaux. Refuser : l'invitation disparaît (la page se recharge : une
+  // playlist privée n'est alors plus visible).
+  async function repondreInvitation(accepter) {
+    try {
+      if (accepter) {
+        await mesPlaylists.accepterInvitation(playlist.id)
+        signalerSucces('social.invitations.acceptee', { nom: playlist.nom })
+      } else {
+        await mesPlaylists.refuserInvitation(playlist.id)
+        signalerSucces('social.invitations.refusee')
+        recharger()
+      }
+    } catch (err) {
+      signalerErreur(err.message)
+    }
+    notifications.recharger()
   }
 
   // ---------- Actions du propriétaire ----------
@@ -373,6 +397,24 @@ export default function Playlist() {
             {/* Compteur d'abonnés : les membres qui suivent cette playlist */}
             {playlist.abonnes > 0 && <> · {t('playlist.abonnes', { count: playlist.abonnes })}</>}
           </p>
+
+          {/* On m'invite à collaborer : je réponds ici, ou depuis mon profil */}
+          {playlist.invitation && !peutEditer && (
+            <div className="bandeau-invitation">
+              <p className="bandeau-invitation__texte">
+                <span className="pastille-alerte" aria-hidden="true" />
+                {t('social.invitations.banniere', { username: playlist.auteur?.username })}
+              </p>
+              <div className="bandeau-invitation__boutons">
+                <button type="button" className="btn btn--petit btn--plein" onClick={() => repondreInvitation(true)}>
+                  {t('social.demandes.accepter')}
+                </button>
+                <button type="button" className="btn btn--petit" onClick={() => repondreInvitation(false)}>
+                  {t('social.demandes.refuser')}
+                </button>
+              </div>
+            </div>
+          )}
 
           {/* Actions : les deux principales en clair (tout écouter, partager),
               les autres dans le menu ⋯ juste à droite. */}

@@ -373,6 +373,19 @@ body.glissement-en-cours { user-select: none; -webkit-user-select: none; cursor:
 /* Sans photo : la silhouette « profil », grise, la même pour tous */
 .avatar--defaut { background: var(--surface-2); color: var(--texte-doux); box-shadow: inset 0 0 0 1px var(--trait); }
 .avatar--defaut svg { width: 60%; height: 60%; }
+/* Profil privé : petit cadenas posé en bas à droite de la photo */
+.avatar-cadre { position: relative; flex: none; display: inline-flex; }
+.avatar__cadenas {
+  position: absolute; right: -2px; bottom: -2px;
+  width: 20px; height: 20px; display: grid; place-items: center;
+  border-radius: 50%; background: var(--surface); color: var(--texte);
+  box-shadow: 0 0 0 1px var(--trait), var(--elevation-1);
+}
+.avatar__cadenas svg { width: 12px; height: 12px; }
+.avatar-cadre--grande .avatar__cadenas { width: 32px; height: 32px; right: 2px; bottom: 2px; }
+.avatar-cadre--grande .avatar__cadenas svg { width: 18px; height: 18px; }
+.avatar-cadre--petite .avatar__cadenas { width: 14px; height: 14px; right: -3px; bottom: -3px; }
+.avatar-cadre--petite .avatar__cadenas svg { width: 9px; height: 9px; }
 /* Dans le bouton "Mon profil", l'avatar mord un peu sur la marge gauche */
 
 /* ---------- Champ username : "@" devant + message d'état ---------- */
@@ -516,6 +529,7 @@ label.btn:has(input:focus-visible) { outline: var(--focus); outline-offset: 2px;
   box-shadow: var(--shadow);
 }
 .couverture--moyenne { width: 100%; font-size: 2rem; }
+.couverture--petite { width: 48px; flex: none; font-size: 0.9rem; border-radius: var(--rayon-option); box-shadow: none; }
 .couverture--grande { width: 180px; font-size: 3rem; flex: none; }
 .couverture--mosaique { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
 .couverture--mosaique > span { width: 100%; height: 100%; }
@@ -786,11 +800,30 @@ label.btn:has(input:focus-visible) { outline: var(--focus); outline-offset: 2px;
 .reseau__demandes { display: inline-flex; align-items: center; gap: var(--esp-2); font-weight: 700; }
 .pastille-alerte { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--accent); }
 .liste-membres { list-style: none; margin: 0; padding: 0; }
-.liste-membres > li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-s); padding: var(--space-xs) 0; flex-wrap: wrap; }
-.liste-membres__lien { display: flex; align-items: center; gap: var(--space-s); color: inherit; text-decoration: none; min-width: 0; overflow-wrap: anywhere; }
-.liste-membres__lien:hover span:first-of-type, .liste-membres__lien:focus-visible { text-decoration: underline; }
-.liste-membres__prive { color: var(--color-muted); font-size: 0.85rem; }
-.liste-membres__actions { display: flex; gap: var(--space-xs); }
+/* Une ligne = photo, nom, action, toujours sur UNE ligne : le nom se coupe
+   (« … ») plutôt que de pousser l'action à la ligne suivante. */
+.liste-membres > li { display: flex; align-items: center; gap: var(--esp-3); padding: var(--esp-2) 0; }
+.liste-membres__lien { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: var(--esp-3); color: inherit; text-decoration: none; }
+.liste-membres__nom { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.liste-membres__lien:hover .liste-membres__nom, .liste-membres__lien:focus-visible .liste-membres__nom { text-decoration: underline; }
+.liste-membres__action { flex: none; display: flex; }
+.liste-membres__actions { display: flex; gap: var(--esp-2); }
+/* Invitations à collaborer (ListeInvitations.jsx) : même principe, une ligne */
+.liste-invitations { list-style: none; margin: 0; padding: 0; }
+.liste-invitations > li { display: flex; align-items: center; gap: var(--esp-3); padding: var(--esp-2) 0; }
+.liste-invitations__lien { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: var(--esp-3); color: inherit; text-decoration: none; }
+.liste-invitations__textes { min-width: 0; display: flex; flex-direction: column; }
+.liste-invitations__nom, .liste-invitations__meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.liste-invitations__nom { font-weight: 600; }
+.liste-invitations__meta { color: var(--texte-doux); font-size: var(--taille-petit); }
+.liste-invitations__lien:hover .liste-invitations__nom, .liste-invitations__lien:focus-visible .liste-invitations__nom { text-decoration: underline; }
+.liste-invitations .liste-membres__actions { flex: none; }
+@media (max-width: 599px) { .liste-invitations > li, .liste-invitations__lien { gap: var(--esp-2); } .liste-invitations .couverture--petite { width: 40px; } }
+@media (max-width: 599px) {
+  .liste-membres > li { gap: var(--esp-2); }
+  .liste-membres__lien { gap: var(--esp-2); }
+  .liste-membres .avatar--moyenne { width: 40px; height: 40px; }
+}
 .profil-public__prive { padding: var(--space-l); background: var(--color-surface); border-radius: var(--radius); text-align: center; }
 .playlists__suivies { margin-top: var(--space-xl); }
 .carte-playlist__indisponible { display: grid; place-items: center; background: var(--color-surface); font-size: 2rem; }
@@ -829,8 +862,18 @@ label.btn:has(input:focus-visible) { outline: var(--focus); outline-offset: 2px;
   background: none; border: none; border-radius: 50%; cursor: pointer;
 }
 .collaborateurs__retirer:hover { background: var(--color-surface); color: var(--color-danger); }
-.collaborateurs__invitation { display: grid; gap: var(--space-xs); max-width: 360px; }
-.collaborateurs__boutons { display: flex; gap: var(--space-s); align-items: center; }
+/* Invitation en attente (vue de l'auteur) : contour en pointillés */
+.collaborateurs__membre--attente { border-style: dashed; color: var(--texte-doux); }
+.collaborateurs__statut { font-size: var(--taille-petit); }
+.fenetre__intertitre { margin: 0 0 var(--esp-1); font-size: var(--taille-petit); font-weight: 600; color: var(--texte-doux); text-transform: uppercase; letter-spacing: 0.04em; }
+/* Bandeau « @x t'invite à collaborer » sur la page de la playlist (invité) */
+.bandeau-invitation {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--esp-3);
+  margin: var(--esp-3) 0; padding: var(--esp-3) var(--esp-4);
+  border: 1px solid var(--trait); border-radius: var(--rayon-carte); background: var(--surface-2);
+}
+.bandeau-invitation__texte { display: flex; align-items: center; gap: var(--esp-2); margin: 0; font-weight: 600; }
+.bandeau-invitation__boutons { display: flex; gap: var(--esp-2); }
 .collaborateurs > .btn { justify-self: start; }
 .playlist__ajoute-par { opacity: 0.8; }
 .menu-playlist__auteur { opacity: 0.7; font-size: 0.85em; }
@@ -950,7 +993,8 @@ html:has(.fenetre[open]) { overflow: hidden; }
 @media (max-width: 599px) {
   .fenetre__entete { padding-left: var(--esp-4); }
   .fenetre__corps { padding-inline: var(--esp-4); }
-  .fenetre__pied { padding-inline: var(--esp-4); }
+  /* Sur mobile, les boutons du bas sont centrés */
+  .fenetre__pied { padding-inline: var(--esp-4); justify-content: center; }
 }
 @media (prefers-reduced-motion: reduce) { .fenetre[open] { animation: none; } }
 

@@ -29,6 +29,9 @@ export const accepterDemande = (username) => appel('PUT', demande(username))
 export const refuserDemande = (username) => appel('DELETE', demande(username))
 export const retirerAbonne = (username) => appel('DELETE', '/abonnes/' + encodeURIComponent(username))
 
+// Notifications (dans l'application seulement) : { demandes, invitations, total }
+export const getNotifications = () => appel('GET', '/notifications')
+
 export const getPlaylistsSuivies = () => appel('GET', '/playlists/suivies')
 export const suivrePlaylist = (id) => appel('PUT', `/playlists/${encodeURIComponent(id)}/suivi`)
 export const nePlusSuivrePlaylist = (id) => appel('DELETE', `/playlists/${encodeURIComponent(id)}/suivi`)

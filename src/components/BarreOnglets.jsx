@@ -10,10 +10,13 @@
 //    l'autre en haut de la page).
 // L'onglet de la page affichée porte aria-current="page" : les lecteurs
 // d'écran l'annoncent, et le CSS s'en sert pour le style.
+// Une pastille rouge sur « Profil » signale des notifications (demandes
+// d'abonnement, invitations à collaborer) : voir NotificationsContext.
 // =============================================================
 import { Link, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../context/AuthContext'
+import { useNotifications } from '../context/NotificationsContext'
 import Icone from './Icone.jsx'
 import { estActif, OUVRIR_RECHERCHE } from '../utils/navigation'
 
@@ -29,16 +32,23 @@ export default function BarreOnglets() {
   const { t } = useTranslation()
   const { utilisateur } = useAuth()
   const { pathname } = useLocation()
+  const { total } = useNotifications()
 
   if (!utilisateur) return null
 
   return (
     <nav className="barre-onglets" aria-label={t('nav.principale')}>
       {ONGLETS.map((o) => {
+        const alerte = o.chemin === '/profil' && total > 0
         const contenu = (
           <>
-            <Icone nom={o.icone} taille={22} />
+            <span className="barre-onglets__icone">
+              <Icone nom={o.icone} taille={22} />
+              {alerte && <span className="pastille-alerte barre-onglets__pastille" aria-hidden="true" />}
+            </span>
             <span className="barre-onglets__libelle">{t(o.cle)}</span>
+            {/* Les lecteurs d'écran entendent « Profil, 2 notifications » */}
+            {alerte && <span className="visuellement-cache">, {t('nav.notifications', { count: total })}</span>}
           </>
         )
         if (!o.chemin) {

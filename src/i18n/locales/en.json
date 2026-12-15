@@ -24,7 +24,9 @@
     "inscription": "Sign up",
     "logo": "Moodio, home",
     "allerAuContenu": "Skip to content",
-    "listes": "Collection or wantlist"
+    "listes": "Collection or wantlist",
+    "notifications_one": "{{count}} notification",
+    "notifications_other": "{{count}} notifications"
   },
   "recherche": {
     "label": "Search for a record",
@@ -435,10 +437,8 @@
       "titre": "Collaborators",
       "aucun": "none yet",
       "inviter": "Invite",
-      "choisir": "From your followers",
-      "explication": "A collaborator can add, remove and reorder tracks. The name, visibility and smart option stay yours.",
-      "aucunAbonne": "No follower to invite. Only your followers can become collaborators.",
-      "invite": "@{{username}} can now add to this playlist.",
+      "explication": "A collaborator can add, remove and reorder tracks. The name, visibility and smart option stay yours. The person you invite must accept.",
+      "invite": "Invite sent: @{{username}} can add to the playlist once they accept.",
       "retirer": "Remove @{{username}} from collaborators",
       "retire": "@{{username}} no longer collaborates on this playlist.",
       "confirmerRetrait": "Remove @{{username}} from collaborators? Their tracks stay in the playlist.",
@@ -446,10 +446,20 @@
       "confirmerDepart": "Leave the playlist “{{nom}}”? Your tracks stay in it.",
       "ajoutePar": "added by @{{username}}",
       "erreurs": {
-        "pasAbonne": "Only your followers can be invited.",
-        "auteur": "The author cannot leave their own playlist."
+        "auteur": "The author cannot leave their own playlist.",
+        "nonInvitable": "Only your followers and members with a public profile can be invited.",
+        "invitation": "This invite no longer exists."
       },
-      "inviterMenu": "Invite a collaborator"
+      "inviterMenu": "Invite a collaborator",
+      "enAttente": "pending",
+      "annulerInvitation": "Cancel the invite for @{{username}}",
+      "rechercher": "Search your followers or public profiles",
+      "suggestions": "Your followers",
+      "resultats": "Followers and public profiles",
+      "aucunResultat": "No follower or public profile matches “{{q}}”.",
+      "aucunAbonne": "You have no followers yet: search for a member with a public profile.",
+      "collabore": "Collaborates",
+      "annuler": "Cancel"
     },
     "description": {
       "libelle": "Playlist description",
@@ -569,7 +579,6 @@
     "demander": "Request to follow",
     "demandeEnvoyee": "Request sent",
     "annulerDemande": "Click to cancel the request",
-    "seDesabonner": "Unfollow",
     "profilPrive": "This profile is private",
     "profilPriveTexte": "Follow to see their playlists, collection and wantlist. Your request must be accepted.",
     "profilPriveAttente": "Your request has been sent: you will see this profile once it is accepted.",
@@ -616,7 +625,20 @@
       "demande": "This request no longer exists."
     },
     "rechercherMembre": "Search for a member",
-    "aucunMembre": "No member matches “{{q}}”."
+    "aucunMembre": "No member matches “{{q}}”.",
+    "supprimer": "Remove",
+    "nePlusSuivreMembre": "Unfollow",
+    "profilPriveCourt": "Private profile",
+    "invitations": {
+      "titre": "Collaboration invites",
+      "bouton_one": "{{count}} collaboration invite",
+      "bouton_other": "{{count}} collaboration invites",
+      "vide": "No pending invites.",
+      "explication": "Once you accept, you can add, remove and reorder the tracks of the playlist. Open it to have a look before answering.",
+      "acceptee": "You now collaborate on “{{nom}}”.",
+      "refusee": "Invite declined.",
+      "banniere": "@{{username}} invites you to collaborate on this playlist."
+    }
   },
   "catalogue": {
     "voirSurDiscogs": "View on Discogs",
