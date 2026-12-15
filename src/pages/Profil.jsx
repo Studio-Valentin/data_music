@@ -1,23 +1,25 @@
 // =============================================================
 // Profil.jsx — Mon profil (réservé aux membres connectés).
 //
-// - En-tête : photo, username, date d'inscription. L'e-mail n'est affiché
-//   nulle part sur la plateforme, pas même au membre lui-même.
-// - Photo de profil : ajouter / changer / supprimer
+// - En-tête : photo, username, date d'inscription, visibilité, puis
+//   abonnés / abonnements (fenêtre avec recherche) et, s'il y en a, les
+//   demandes d'abonnement en attente (fenêtre : accepter / refuser).
+//   L'e-mail n'est affiché nulle part sur la plateforme, pas même au membre.
+// - Photo : l'icône « modifier » posée sur la photo ouvre une fenêtre
+//   (importer une photo / supprimer la photo / annuler)
 // - Visibilité : profil public ou privé
 // - Partager mon profil : lien à copier ou partage natif sur mobile
 // - Nom d'utilisateur : modifier (vérifié en direct)
 // - Mot de passe, déconnexion, suppression du compte
 //
 // La collection et la wantlist ont leurs propres pages (MaListe.jsx).
-// Les abonnés / abonnements arriveront avec le volet social (étape 6).
 // =============================================================
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useConfirmation } from '../context/ConfirmationContext'
-import { signalerErreur } from '../utils/signaler'
+import { signalerErreur, signalerSucces } from '../utils/signaler'
 import useApparition from '../animations/useApparition'
 import useVerificationUsername from '../hooks/useVerificationUsername'
 import { FORMATS_PHOTO, preparerPhoto } from '../utils/image'
@@ -30,6 +32,7 @@ import { accepterDemande, getDemandes, getProfilPublic, refuserDemande } from '.
 import useChargement from '../hooks/useChargement'
 import Icone from '../components/Icone'
 import EtatErreur from '../components/EtatErreur'
+import Fenetre from '../components/Fenetre'
 
 // Petit composant local : message de succès ou d'erreur sous une section.
 function Retour({ retour }) {
@@ -75,12 +78,24 @@ export default function Profil() {
     }
   }
 
-  // ---------- Photo ----------
-  async function choisirPhoto(e) {
+  // ---------- Photo (dans sa fenêtre) ----------
+  const [fenetrePhoto, setFenetrePhoto] = useState(false)
+  function fermerPhoto() {
+    setFenetrePhoto(false)
+    effacer('photo')
+  }
+  // Réussite : la fenêtre se ferme et un message bref le confirme en haut de
+  // l'écran. Échec : la fenêtre reste ouverte et explique pourquoi.
+  async function changerPhoto(obtenirPhoto, cleSucces) {
+    if (await executer('photo', async () => auth.modifierProfil({ photo: await obtenirPhoto() }))) {
+      setFenetrePhoto(false)
+      signalerSucces(cleSucces)
+    }
+  }
+  function choisirPhoto(e) {
     const fichier = e.target.files[0]
     e.target.value = '' // permet de re-choisir le même fichier ensuite
-    if (!fichier) return
-    await executer('photo', async () => auth.modifierProfil({ photo: await preparerPhoto(fichier) }), 'profil.photo.succes')
+    if (fichier) changerPhoto(() => preparerPhoto(fichier), 'profil.photo.succes')
   }
 
   // ---------- Username ----------
@@ -109,6 +124,7 @@ export default function Profil() {
   }
 
   // ---------- Abonnés, abonnements et demandes ----------
+  const [fenetreDemandes, setFenetreDemandes] = useState(false)
   const [versionReseau, setVersionReseau] = useState(0)
   const { donnees: monProfil } = useChargement(() => getProfilPublic(utilisateur.username), [utilisateur.username, utilisateur.estPublic, versionReseau])
   const { donnees: demandes, erreur: erreurDemandes, recharger: rechargerDemandes } = useChargement(() => getDemandes(), [utilisateur.estPublic, versionReseau])
@@ -150,9 +166,14 @@ export default function Profil() {
 
   return (
     <section ref={conteneur} className="page page--etroite profil">
-      {/* En-tête : photo + identité */}
+      {/* En-tête : photo (modifiable) + identité + réseau */}
       <header data-anim className="profil__identite">
-        <Avatar utilisateur={utilisateur} taille="grande" />
+        <div className="profil__photo">
+          <Avatar utilisateur={utilisateur} taille="grande" />
+          <button type="button" className="profil__photo-modifier" aria-haspopup="dialog" aria-label={t('profil.photo.modifier')} title={t('profil.photo.modifier')} onClick={() => setFenetrePhoto(true)}>
+            <Icone nom="modifier" taille={18} />
+          </button>
+        </div>
         <div>
           <h1>@{utilisateur.username}</h1>
           <p className="page__intro">
@@ -167,28 +188,72 @@ export default function Profil() {
               </>
             )}
           </span>
+          {/* Abonnés · abonnements · demandes en attente (s'il y en a) */}
+          {monProfil && (
+            <Reseau profil={monProfil}>
+              {demandes?.length > 0 && (
+                <button type="button" className="reseau__compteur reseau__demandes" aria-haspopup="dialog" onClick={() => setFenetreDemandes(true)}>
+                  <span className="pastille-alerte" aria-hidden="true" />
+                  {t('social.demandes.bouton', { count: demandes.length })}
+                </button>
+              )}
+            </Reseau>
+          )}
+          {/* Demandes impossibles à charger : on le dit (et non « aucune demande ») */}
+          {erreurDemandes && <EtatErreur erreur={erreurDemandes} recharger={rechargerDemandes} titre={t('social.demandes.titre')} />}
         </div>
       </header>
 
-      {/* Photo de profil */}
-      <section data-anim className="bloc">
-        <h2>{t('profil.photo.titre')}</h2>
-        <div className="profil__actions">
-          {/* Le vrai <input type="file"> est caché : le <label> stylé en bouton l'ouvre.
-              Il reste atteignable au clavier grâce à la classe visuellement-cache. */}
-          <label className={`btn ${enCours === 'photo' ? 'btn--attente' : ''}`}>
-            {utilisateur.photo ? t('profil.photo.changer') : t('profil.photo.ajouter')}
-            <input type="file" accept={FORMATS_PHOTO.join(',')} className="visuellement-cache" onChange={choisirPhoto} />
-          </label>
-          {utilisateur.photo && (
-            <button type="button" className="btn btn--lien" onClick={() => executer('photo', () => auth.modifierProfil({ photo: null }), 'profil.photo.supprimee')}>
-              {t('profil.photo.supprimer')}
+      {/* Fenêtre « Photo de profil » : importer, supprimer, annuler */}
+      <Fenetre
+        ouverte={fenetrePhoto}
+        onFermer={fermerPhoto}
+        titre={t('profil.photo.titre')}
+        pied={
+          <>
+            <button type="button" className="btn btn--lien" onClick={fermerPhoto}>
+              {t('commun.annuler')}
             </button>
-          )}
+            {utilisateur.photo && (
+              <button type="button" className="btn btn--danger" disabled={enCours === 'photo'} onClick={() => changerPhoto(() => null, 'profil.photo.supprimee')}>
+                {t('profil.photo.supprimer')}
+              </button>
+            )}
+            {/* Le vrai <input type="file"> est caché : le <label> stylé en bouton l'ouvre.
+                Il reste atteignable au clavier grâce à la classe visuellement-cache. */}
+            <label className={`btn btn--plein ${enCours === 'photo' ? 'btn--attente' : ''}`}>
+              <Icone nom="importer" taille={18} />
+              {t('profil.photo.importer')}
+              <input type="file" accept={FORMATS_PHOTO.join(',')} className="visuellement-cache" onChange={choisirPhoto} />
+            </label>
+          </>
+        }
+      >
+        <div className="profil__photo-apercu">
+          <Avatar utilisateur={utilisateur} taille="grande" />
+          <p className="note-bas">{t('profil.photo.aide')}</p>
         </div>
-        <p className="note-bas">{t('profil.photo.aide')}</p>
         <Retour retour={retours.photo} />
-      </section>
+      </Fenetre>
+
+      {/* Fenêtre « Demandes d'abonnement » : accepter ou refuser */}
+      <Fenetre ouverte={fenetreDemandes && demandes?.length > 0} onFermer={() => setFenetreDemandes(false)} titre={t('social.demandes.titre')}>
+        <ListeMembres
+          membres={demandes ?? []}
+          vide={t('social.demandes.vide')}
+          onChoisir={() => setFenetreDemandes(false)}
+          action={(m) => (
+            <span className="liste-membres__actions">
+              <button type="button" className="btn btn--petit btn--plein" onClick={() => repondre(accepterDemande, m.username)}>
+                {t('social.demandes.accepter')}
+              </button>
+              <button type="button" className="btn btn--petit" onClick={() => repondre(refuserDemande, m.username)}>
+                {t('social.demandes.refuser')}
+              </button>
+            </span>
+          )}
+        />
+      </Fenetre>
 
       {/* Visibilité */}
       <section data-anim className="bloc">
@@ -224,6 +289,9 @@ export default function Profil() {
         </div>
         {!utilisateur.estPublic && <p className="note-bas">{t('profil.partage.prive')}</p>}
         <Retour retour={retours.partage} />
+        <Link to={`/u/${utilisateur.username}`} className="btn btn--lien">
+          {t('social.reseau.voir')}
+        </Link>
       </section>
 
       {/* Nom d'utilisateur */}
@@ -244,36 +312,6 @@ export default function Profil() {
           </button>
         </form>
         <Retour retour={retours.username} />
-      </section>
-
-      {/* Abonnés, abonnements, demandes d'abonnement */}
-      <section data-anim className="bloc">
-        <h2>{t('social.reseau.titre')}</h2>
-        {monProfil && <Reseau profil={monProfil} />}
-        <Link to={`/u/${utilisateur.username}`} className="btn btn--lien">
-          {t('social.reseau.voir')}
-        </Link>
-        {/* Demandes impossibles à charger : on le dit (et non « aucune demande ») */}
-        {erreurDemandes && <EtatErreur erreur={erreurDemandes} recharger={rechargerDemandes} titre={t('social.demandes.titre')} />}
-        {!erreurDemandes && (demandes?.length > 0 || !utilisateur.estPublic) && (
-          <>
-            <h3>{t('social.demandes.titre')}</h3>
-            <ListeMembres
-              membres={demandes ?? []}
-              vide={t('social.demandes.vide')}
-              action={(m) => (
-                <span className="liste-membres__actions">
-                  <button type="button" className="btn btn--petit btn--plein" onClick={() => repondre(accepterDemande, m.username)}>
-                    {t('social.demandes.accepter')}
-                  </button>
-                  <button type="button" className="btn btn--petit" onClick={() => repondre(refuserDemande, m.username)}>
-                    {t('social.demandes.refuser')}
-                  </button>
-                </span>
-              )}
-            />
-          </>
-        )}
       </section>
 
       {/* Mot de passe */}

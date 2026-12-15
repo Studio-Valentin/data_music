@@ -15,7 +15,7 @@
 // titre et artiste, vinyle, BPM, tonalité (pastille Camelot), qualité de
 // l'enchaînement vers le suivant (smart), « + », « partager » et menu ⋯
 // de la ligne. Lien partagé d'un morceau (?morceau=…) : sa ligne est mise
-// en avant et amenée sous les yeux à l'arrivée.
+// en avant ; la page reste en haut, sur la couverture.
 // Dans les deux cas : « Tout écouter » ou écouter un morceau, une
 // recherche dans les morceaux, et des FILTRES (genre, style, année…)
 // comme dans Collection / Wantlist, dans une feuille : ils
@@ -157,15 +157,6 @@ export default function Playlist() {
   const signale = new URLSearchParams(location.search).get('morceau')
   const rangSignale = signale ? affiches.findIndex((m) => m.id === signale) : -1
   const visibles = affiches.slice(0, Math.max(tranches, Math.ceil((rangSignale + 1) / TRANCHE)) * TRANCHE)
-
-  // Arrivée par un lien partagé : on amène la ligne du morceau sous les yeux (une fois).
-  const dejaAmene = useRef(null)
-  useEffect(() => {
-    if (!signale || rangSignale < 0 || dejaAmene.current === signale) return
-    dejaAmene.current = signale
-    const reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    document.querySelector(`[data-ligne="${CSS.escape(signale)}"]`)?.scrollIntoView({ block: 'center', behavior: reduit ? 'auto' : 'smooth' })
-  }, [signale, rangSignale])
 
   // On ne réordonne que la playlist complète, dans son ordre : avec un filtre
   // ou un tri, la place d'un morceau à l'écran n'est pas sa place réelle.

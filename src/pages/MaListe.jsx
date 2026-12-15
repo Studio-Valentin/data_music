@@ -5,7 +5,8 @@
 // (<MaListe liste="collection" /> ou <MaListe liste="wantlist" />).
 // - Filtres et tri, comme sur la page de recherche
 // - Collection : notation par étoiles
-// - Wantlist : bouton "Je l'ai acheté" qui déplace le disque vers la collection
+// - Wantlist : le bouton « Collection » de chaque carte y passe le disque,
+//   qui quitte alors la wantlist (règle appliquée par le serveur)
 // - « Importer depuis Discogs » : la collection et / ou la wantlist publiques
 //   d'un compte Discogs (voir components/ImportDiscogs.jsx)
 // =============================================================
@@ -49,17 +50,8 @@ export default function MaListe({ liste }) {
 
   const conteneur = useApparition([liste, chargement, affiches.length, tri])
 
-  // Contenu ajouté sous chaque carte selon la liste.
-  function extra(disque) {
-    if (liste === 'collection') {
-      return <NoteEtoiles note={listes.noteDe(disque.id)} onNoter={(n) => listes.noter(disque.id, n)} />
-    }
-    return (
-      <button type="button" className="btn btn--petit btn--plein" onClick={() => listes.deplacerVersCollection(disque.id)}>
-        {t('profil.achete')}
-      </button>
-    )
-  }
+  // Collection : notation par étoiles sous chaque carte.
+  const extra = liste === 'collection' ? (disque) => <NoteEtoiles note={listes.noteDe(disque.id)} onNoter={(n) => listes.noter(disque.id, n)} /> : undefined
 
   return (
     <section ref={conteneur} className="page">
