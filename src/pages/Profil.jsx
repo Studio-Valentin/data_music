@@ -1,11 +1,12 @@
 // =============================================================
 // Profil.jsx — Mon profil (réservé aux membres connectés).
 //
-// - En-tête : photo, username, e-mail, date d'inscription
+// - En-tête : photo, username, date d'inscription. L'e-mail n'est affiché
+//   nulle part sur la plateforme, pas même au membre lui-même.
 // - Photo de profil : ajouter / changer / supprimer
-// - Nom d'utilisateur : modifier (vérifié en direct)
 // - Visibilité : profil public ou privé
 // - Partager mon profil : lien à copier ou partage natif sur mobile
+// - Nom d'utilisateur : modifier (vérifié en direct)
 // - Mot de passe, déconnexion, suppression du compte
 //
 // La collection et la wantlist ont leurs propres pages (MaListe.jsx).
@@ -155,7 +156,6 @@ export default function Profil() {
         <div>
           <h1>@{utilisateur.username}</h1>
           <p className="page__intro">
-            {utilisateur.email} ·{' '}
             {t('profil.membreDepuis', { date: new Date(utilisateur.creeLe).toLocaleDateString(i18n.language) })}
           </p>
           <span className={`badge ${utilisateur.estPublic ? 'badge--accent' : ''}`}>
@@ -188,26 +188,6 @@ export default function Profil() {
         </div>
         <p className="note-bas">{t('profil.photo.aide')}</p>
         <Retour retour={retours.photo} />
-      </section>
-
-      {/* Nom d'utilisateur */}
-      <section data-anim className="bloc">
-        <h2>{t('profil.username.titre')}</h2>
-        <form className="formulaire" onSubmit={enregistrerNom} noValidate>
-          <ChampUsername
-            valeur={nom}
-            onChange={(v) => {
-              setNom(v)
-              effacer('username')
-            }}
-            verification={verification}
-            libelleCache
-          />
-          <button type="submit" className="btn btn--plein" disabled={!nomModifie || verification.etat !== 'ok' || enCours === 'username'}>
-            {enCours === 'username' ? t('commun.chargement') : t('profil.username.bouton')}
-          </button>
-        </form>
-        <Retour retour={retours.username} />
       </section>
 
       {/* Visibilité */}
@@ -244,6 +224,26 @@ export default function Profil() {
         </div>
         {!utilisateur.estPublic && <p className="note-bas">{t('profil.partage.prive')}</p>}
         <Retour retour={retours.partage} />
+      </section>
+
+      {/* Nom d'utilisateur */}
+      <section data-anim className="bloc">
+        <h2>{t('profil.username.titre')}</h2>
+        <form className="formulaire" onSubmit={enregistrerNom} noValidate>
+          <ChampUsername
+            valeur={nom}
+            onChange={(v) => {
+              setNom(v)
+              effacer('username')
+            }}
+            verification={verification}
+            libelleCache
+          />
+          <button type="submit" className="btn btn--plein" disabled={!nomModifie || verification.etat !== 'ok' || enCours === 'username'}>
+            {enCours === 'username' ? t('commun.chargement') : t('profil.username.bouton')}
+          </button>
+        </form>
+        <Retour retour={retours.username} />
       </section>
 
       {/* Abonnés, abonnements, demandes d'abonnement */}

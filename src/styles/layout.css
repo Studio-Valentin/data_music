@@ -273,6 +273,10 @@ body { padding-bottom: calc(var(--hauteur-lecteur, 0px) + var(--hauteur-onglets,
 .carte-playlist__nom:hover { color: var(--color-accent); }
 
 .playlist__entete { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-l); margin-bottom: var(--space-xl); }
+/* Couverture de la playlist : ▶ centré par-dessus, comme la pochette d'un disque */
+.playlist__couverture { position: relative; flex: none; }
+.playlist__couverture-ecoute { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+.playlist__couverture-ecoute .bouton-ecoute { pointer-events: auto; width: 72px; height: 72px; }
 .playlist__identite { flex: 1; min-width: 14rem; display: grid; gap: var(--space-s); }
 .playlist__identite h1 { margin: 0; overflow-wrap: anywhere; }
 .playlist__identite .page__intro { margin: 0; }
@@ -315,6 +319,7 @@ body { padding-bottom: calc(var(--hauteur-lecteur, 0px) + var(--hauteur-onglets,
 .playlist__retirer:hover { color: var(--color-text); background: var(--color-bg); }
 @media (max-width: 599px) {
   .couverture--grande { width: 120px; font-size: 2rem; }
+  .playlist__couverture-ecoute .bouton-ecoute { width: 52px; height: 52px; }
 }
 
 /* ---------- Accueil visiteur (maquette E1) ----------

@@ -13,7 +13,9 @@
 //     compte, via un lien partagé).
 // Les morceaux forment un TABLEAU (maquette E4) : vignette (▶ au survol),
 // titre et artiste, vinyle, BPM, tonalité (pastille Camelot), qualité de
-// l'enchaînement vers le suivant (smart), « + » et menu ⋯ de la ligne.
+// l'enchaînement vers le suivant (smart), « + », « partager » et menu ⋯
+// de la ligne. Lien partagé d'un morceau (?morceau=…) : sa ligne est mise
+// en avant et amenée sous les yeux à l'arrivée.
 // Dans les deux cas : « Tout écouter » ou écouter un morceau, une
 // recherche dans les morceaux, et des FILTRES (genre, style, année…)
 // comme dans Collection / Wantlist, dans une feuille : ils
@@ -48,11 +50,13 @@ import PastilleCle from '../components/PastilleCle'
 import PastilleEnchainement from '../components/PastilleEnchainement'
 import Vignette from '../components/Vignette'
 import MenuPlaylist from '../components/MenuPlaylist'
+import BoutonPartager from '../components/BoutonPartager'
 import { nePlusSuivrePlaylist, suivrePlaylist } from '../services/social'
 import useApparition from '../animations/useApparition'
 import { partagerLien } from '../utils/partage'
 import { signalerErreur } from '../utils/signaler'
 import CouverturePlaylist from '../components/CouverturePlaylist'
+import BoutonEcoute from '../components/BoutonEcoute'
 import Collaborateurs from '../components/Collaborateurs'
 import AnalysePlaylist from '../components/AnalysePlaylist'
 import Egaliseur from '../components/Egaliseur'
@@ -148,7 +152,20 @@ export default function Playlist() {
     return { parfaits: qualites.filter((q) => q === 'parfait').length, total: qualites.length }
   }, [montrerEnchainements, morceaux])
   const [tranches, setTranches] = useState(1)
-  const visibles = affiches.slice(0, tranches * TRANCHE)
+  // Morceau partagé (?morceau=id) : s'il est loin dans une longue playlist,
+  // on affiche d'emblée assez de tranches pour qu'il soit dans la page.
+  const signale = new URLSearchParams(location.search).get('morceau')
+  const rangSignale = signale ? affiches.findIndex((m) => m.id === signale) : -1
+  const visibles = affiches.slice(0, Math.max(tranches, Math.ceil((rangSignale + 1) / TRANCHE)) * TRANCHE)
+
+  // Arrivée par un lien partagé : on amène la ligne du morceau sous les yeux (une fois).
+  const dejaAmene = useRef(null)
+  useEffect(() => {
+    if (!signale || rangSignale < 0 || dejaAmene.current === signale) return
+    dejaAmene.current = signale
+    const reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    document.querySelector(`[data-ligne="${CSS.escape(signale)}"]`)?.scrollIntoView({ block: 'center', behavior: reduit ? 'auto' : 'smooth' })
+  }, [signale, rangSignale])
 
   // On ne réordonne que la playlist complète, dans son ordre : avec un filtre
   // ou un tri, la place d'un morceau à l'écran n'est pas sa place réelle.
@@ -281,7 +298,15 @@ export default function Playlist() {
     <section ref={conteneur} className="page">
       {/* En-tête : couverture, nom, auteur, actions */}
       <header data-anim className="playlist__entete">
-        <CouverturePlaylist playlist={playlist} taille="grande" />
+        {/* Comme sur la fiche d'un disque : le bouton ▶ apparaît au survol de la
+            couverture (toujours visible au doigt). Il joue la même chose que
+            « Tout écouter » : la sélection affichée si des filtres sont actifs. */}
+        <div className="playlist__couverture">
+          <CouverturePlaylist playlist={playlist} taille="grande" />
+          <span className="playlist__couverture-ecoute">
+            <BoutonEcoute morceaux={affiches} titre={playlist.nom} playlistId={playlist.id} />
+          </span>
+        </div>
         <div className="playlist__identite">
           <p className="playlist__type">
             {t('playlist.type')} · {playlist.estPublique ? t('playlists.publique') : (
@@ -518,7 +543,7 @@ export default function Playlist() {
                           <tr
                             data-anim
                             data-ligne={m.id}
-                            className={`${enCours ? 'tableau__ligne--active' : ''} ${reordonnable ? 'tableau__ligne--mobile' : ''} ${saisi ? 'tableau__ligne--saisie' : ''}`}
+                            className={`${enCours ? 'tableau__ligne--active' : ''} ${m.id === signale ? 'tableau__ligne--signalee' : ''} ${reordonnable ? 'tableau__ligne--mobile' : ''} ${saisi ? 'tableau__ligne--saisie' : ''}`}
                             aria-current={enCours ? 'true' : undefined}
                             style={styleLigne(i)}
                             onPointerDown={(e) => demarrer(e, i)}
@@ -559,12 +584,13 @@ export default function Playlist() {
                               {m.titre}
                               <span className="tableau__sous-titre">
                                 {m.artiste}
-                                {/* Le disque : lien vers sa fiche (sur mobile, la colonne Vinyle est masquée) */}
-                                {m.disqueTitre && (
-                                  <span className="tableau__mobile-inline">
+                                {/* Le disque (EP, album, maxi) : lien direct vers sa fiche. Son titre
+                                    vient du morceau, ou à défaut de la fiche du disque chargée pour les filtres. */}
+                                {(m.disqueTitre || disque?.title) && (
+                                  <>
                                     {' · '}
-                                    {m.disqueId ? <Link to={`/disque/${m.disqueId}`}>{m.disqueTitre}</Link> : m.disqueTitre}
-                                  </span>
+                                    {m.disqueId ? <Link to={`/disque/${m.disqueId}`}>{m.disqueTitre || disque.title}</Link> : m.disqueTitre}
+                                  </>
                                 )}
                                 {/* Playlist collaborative : qui a ajouté ce morceau */}
                                 {collaborative && m.ajoutePar && <span className="playlist__ajoute-par"> · {t('playlist.collaborateurs.ajoutePar', { username: m.ajoutePar })}</span>}
@@ -601,6 +627,7 @@ export default function Playlist() {
                             <td className="tableau__actions">
                               <span className="tableau__boutons">
                                 {utilisateur && <MenuPlaylist morceaux={[m]} titre={m.titre} />}
+                                <BoutonPartager morceau={m} playlistId={playlist.id} />
                                 {actionsLigne.length > 0 && <MenuActions libelle={t('playlist.actionsMorceau', { titre: m.titre })} actions={actionsLigne} />}
                               </span>
                             </td>

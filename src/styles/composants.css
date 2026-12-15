@@ -121,6 +121,19 @@
 }
 .recherche__bouton:hover { color: var(--texte); }
 .recherche__icone { width: 22px; height: 22px; }
+/* Croix « effacer » : ronde, juste avant la loupe ; elle n'apparaît qu'avec du texte */
+.recherche__effacer {
+  flex: none; align-self: center;
+  width: 32px; height: 32px;
+  display: grid; place-items: center;
+  padding: 0; border: none; border-radius: var(--rayon-plein);
+  background: transparent; color: var(--texte-doux);
+  cursor: pointer;
+  transition: color var(--duree-rapide) var(--courbe), background var(--duree-rapide) var(--courbe);
+}
+.recherche__effacer:hover { color: var(--texte); background: var(--surface-2); }
+.recherche__effacer:focus-visible { outline: var(--focus); outline-offset: 0; }
+@media (pointer: coarse) { .recherche__effacer { width: 40px; height: 40px; } }
 .recherche__suggestions {
   position: absolute;
   top: calc(100% + 4px);
@@ -212,7 +225,7 @@
 .bouton-ecoute .egaliseur__barre { background: currentColor; }
 .bouton-ecoute__attente { width: 26px; height: 26px; border-radius: 50%; border: 3px solid color-mix(in srgb, currentColor 30%, transparent); border-top-color: currentColor; animation: lecteur-tourne 0.8s linear infinite; }
 @media (prefers-reduced-motion: reduce) { .bouton-ecoute__attente { animation: none; } }
-.carte:hover .bouton-ecoute, .carte-playlist:hover .bouton-ecoute, .fiche__pochette:hover .bouton-ecoute,
+.carte:hover .bouton-ecoute, .carte-playlist:hover .bouton-ecoute, .fiche__pochette:hover .bouton-ecoute, .playlist__couverture:hover .bouton-ecoute,
 .bouton-ecoute:focus-visible, .bouton-ecoute--actif { opacity: 1; transform: none; }
 .bouton-ecoute:hover:not(:disabled) { transform: scale(1.08); }
 .bouton-ecoute:disabled { cursor: wait; }
@@ -295,6 +308,7 @@ body.glissement-en-cours { user-select: none; -webkit-user-select: none; cursor:
 /* Erreur d'enregistrement, affichée par-dessus la page (MessageGlobal) */
 .message-global { position: fixed; z-index: var(--couche-toast); top: var(--esp-4); left: 50%; translate: -50% 0; width: min(32rem, calc(100vw - 2rem)); pointer-events: none; }
 .message-global .message { background: var(--surface); border-color: var(--danger); box-shadow: var(--elevation-2); text-align: center; font-weight: 700; }
+.message-global .message--succes { border-color: var(--succes); }
 
 /* ---------- États ---------- */
 .etat-vide { color: var(--texte-doux); padding: var(--esp-8) 0; }
@@ -438,6 +452,20 @@ label.btn:has(input:focus-visible) { outline: var(--focus); outline-offset: 2px;
 }
 .menu-playlist__plus:hover, .menu-playlist__plus[aria-expanded='true'] { color: var(--texte); background: var(--surface-2); }
 @media (pointer: coarse) { .menu-playlist__plus { width: var(--cible-tactile); height: var(--cible-tactile); } }
+/* Icône « partager » d'un morceau : même allure discrète que le « + » */
+.bouton-partager {
+  width: 36px; height: 36px; flex: none;
+  display: inline-grid; place-items: center;
+  padding: 0;
+  color: var(--texte-doux);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--rayon-plein);
+  cursor: pointer;
+  transition: background var(--duree-rapide) var(--courbe);
+}
+.bouton-partager:hover { color: var(--texte); background: var(--surface-2); }
+@media (pointer: coarse) { .bouton-partager { width: var(--cible-tactile); height: var(--cible-tactile); } }
 .menu-playlist__panneau {
   position: absolute;
   right: 0;
@@ -590,11 +618,10 @@ label.btn:has(input:focus-visible) { outline: var(--focus); outline-offset: 2px;
 }
 .lecteur__file-bouton { padding-inline: var(--esp-2); font-size: var(--taille-petit); }
 
-/* Outils : +, corbeille, file d'attente, fermer */
+/* Outils : +, partager, ⋯, file d'attente, fermer */
 .lecteur__outils { grid-area: outils; display: flex; align-items: center; justify-content: flex-end; }
 .lecteur .menu-playlist__plus { width: 40px; height: 40px; }
 @media (pointer: coarse) { .lecteur .menu-playlist__plus { width: var(--cible-tactile); height: var(--cible-tactile); } }
-.lecteur__corbeille:hover:not(:disabled) { color: var(--danger); }
 
 /* Progression : la barre native est redessinée (piste fine, partie écoutée
    en accent). Elle reste un <input type="range"> : clavier (flèches) et
@@ -649,8 +676,8 @@ label.btn:has(input:focus-visible) { outline: var(--focus); outline-offset: 2px;
 .lecteur__file-ligne { display: flex; align-items: center; gap: var(--esp-1); }
 .lecteur__file-choix {
   flex: 1; min-width: 0;
-  display: flex; gap: var(--esp-2); align-items: baseline;
-  padding: var(--esp-2) var(--esp-1);
+  display: flex; gap: var(--esp-2); align-items: center;
+  padding: var(--esp-1);
   font: inherit; font-size: var(--taille-petit); text-align: left; color: inherit;
   background: none; border: none; border-radius: var(--rayon-option); cursor: pointer;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -662,7 +689,12 @@ label.btn:has(input:focus-visible) { outline: var(--focus); outline-offset: 2px;
 @media (pointer: coarse) {
   .lecteur__file .lecteur__bouton, .lecteur__file .menu-playlist__plus { min-width: 40px; width: 40px; height: 40px; }
 }
-.lecteur__file-num { color: var(--texte-doux); min-width: 1.5em; font-family: var(--police-chiffres); font-weight: 400; }
+.lecteur__file-num { flex: none; color: var(--texte-doux); min-width: 1.5em; font-family: var(--police-chiffres); font-weight: 400; }
+/* Pochette du morceau dans la file (32 px, coins de pastille) */
+.lecteur__file-visuel { flex: none; width: 32px; height: 32px; border-radius: var(--rayon-pastille); overflow: hidden; background: var(--surface-2); }
+.lecteur__file-visuel img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.lecteur__file-visuel .vignette { width: 100%; height: 100%; font-size: 0.625rem; }
+.lecteur__file-texte { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 
 /* « Proposer une vidéo » (quand le morceau n'en a pas) */
 .lecteur__proposer { grid-area: proposer; display: grid; gap: var(--esp-1); }
@@ -1000,6 +1032,8 @@ html:has(.retour[open]) { overflow: hidden; }
 }
 /* Bouton trop près du bord gauche : le menu s'ouvre vers la droite */
 .menu-actions__liste--gauche { right: auto; left: 0; }
+/* Menu du lecteur : placé dans la page, au-dessus de son bouton (voir MenuActions.jsx) */
+.menu-actions__liste--flottant { position: fixed; top: auto; right: auto; }
 .menu-actions__separe { margin-top: var(--esp-1); padding-top: var(--esp-1); border-top: 1px solid var(--trait); }
 .menu-actions__action {
   width: 100%;
@@ -1060,6 +1094,9 @@ html:has(.retour[open]) { overflow: hidden; }
 .tableau__table tbody tr:hover,
 .tableau__ligne--active { background: var(--surface-2); }
 .tableau__ligne--active .tableau__titre { font-weight: 700; }
+/* Morceau reçu par un lien partagé : fond teinté et filet d'accent à gauche */
+.tableau__table tbody .tableau__ligne--signalee { background: color-mix(in srgb, var(--accent) 8%, var(--surface)); }
+.tableau__ligne--signalee > :first-child { box-shadow: inset 3px 0 0 var(--accent); }
 .tableau__mono { font-family: var(--police-chiffres); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .tableau__titre { min-width: 0; overflow-wrap: anywhere; }
 .tableau__titre .egaliseur { display: inline-flex; margin-right: 6px; vertical-align: -1px; color: var(--accent); }
@@ -1071,7 +1108,7 @@ html:has(.retour[open]) { overflow: hidden; }
 .tableau__ecoute { width: 64px; }
 .tableau__duree { width: 88px; }
 .tableau__mobile { display: none; }
-.tableau .menu-playlist__plus { width: 32px; height: 32px; }
+.tableau .menu-playlist__plus, .tableau .bouton-partager { width: 32px; height: 32px; }
 /* Menu ⋯ d'une ligne : bouton discret (sans contour), comme le « + » */
 .tableau .menu-actions > .btn { width: 32px; min-height: 32px; height: 32px; border-color: transparent; }
 .tableau .menu-actions > .btn:hover, .tableau .menu-actions > .btn[aria-expanded='true'] { background: var(--surface); border-color: transparent; }
@@ -1353,8 +1390,8 @@ html:has(.feuille[open]) { overflow: hidden; }
 .tableau__bpm { width: 64px; }
 .tableau__cle { width: 72px; }
 .tableau__suivant { width: 128px; }
-.tableau__actions { width: 84px; }
-.tableau--disque .tableau__actions { width: 56px; }
+/* Actions (+, partager, ⋯) : la colonne prend juste la place de ses boutons */
+.tableau__actions { width: 1%; }
 .tableau__doux { color: var(--texte-doux); }
 .tableau__lien { color: inherit; text-decoration: none; }
 .tableau__lien:hover { text-decoration: underline; }
@@ -1376,7 +1413,6 @@ tr:hover .tableau__vignette-icone,
 .tableau__vignette--active .tableau__vignette-icone { opacity: 1; }
 .tableau__vignette:focus-visible { outline: var(--focus); outline-offset: 2px; }
 .tableau__infos { display: none; }
-.tableau__mobile-inline { display: none; }
 /* Poignée ⠿ : touch-action none = le navigateur ne fait pas défiler la page
    quand on la saisit au doigt, il nous laisse gérer le glissement. */
 .playlist__poignee {
@@ -1416,8 +1452,6 @@ tr:hover .tableau__vignette-icone,
 .champ-filtre input:focus-visible { outline: none; }
 @media (max-width: 767px) {
   .tableau__infos.tableau__mobile { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 4px; font-size: var(--taille-etiquette); color: var(--texte-doux); }
-  .tableau__mobile-inline { display: inline; }
   .tableau--playlist tbody th, .tableau--playlist tbody td { height: auto; padding-block: 10px; }
-  .tableau__actions { width: 76px; }
   .champ-filtre { flex: 0 0 200px; }
 }

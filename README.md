@@ -65,8 +65,8 @@ La protection est dans [src/App.jsx](src/App.jsx) (toutes les routes sous `<Rout
 | Recherche avec autocomplétion (clavier ↑ ↓ Entrée Échap), avec la pochette, la photo de l'artiste ou le logo du label ; « @nom » pour chercher uniquement un membre | Barre en haut de chaque page |
 | Filtres **cumulatifs** (cases à cocher : genre, style, format, artiste, label, pays, période) avec nombre de résultats, styles rangés par genre (classification Discogs), et tri, gardés dans l'URL | Accueil, Collection, Wantlist, fiches artiste/label, playlists |
 | Fiche disque : infos, tracklist, ▶ écouter (un morceau ou tout le disque), + ajouter à une playlist | `/disque/:id` |
-| Playlists : couverture faite des pochettes (la première, ou les quatre premières), description (200 caractères), ▶ centré pour écouter depuis la carte ; créer, renommer, ajouter / retirer / réordonner des morceaux (glisser-déposer à la souris, au doigt avec la poignée ⠿, ou au clavier), filtrer pour écouter une sélection sur mesure, public / privé, partager, supprimer | `/playlists`, `/playlist/:id` |
-| Mini-lecteur YouTube intégré (la vidéo est un carré de 200 × 200 px, le minimum autorisé par YouTube) : continue pendant la navigation, file d'attente, **lecture aléatoire** 🔀 (mémorisée ; désactivée, la file reprend l'ordre d'origine), « Proposer une vidéo » si aucune n'est trouvée. À côté de chaque titre : **+** (ajouter à une playlist, ou en créer une avec ce morceau) et, pour mes playlists et les collaboratives, la **corbeille** (supprimer le morceau de la playlist) | En bas de l'écran, centré |
+| Playlists : couverture faite des pochettes (la première, ou les quatre premières), description (200 caractères), ▶ centré pour écouter depuis la carte ou la couverture de la page ; créer, renommer, ajouter / retirer / réordonner des morceaux (glisser-déposer à la souris, au doigt avec la poignée ⠿, ou au clavier), filtrer pour écouter une sélection sur mesure, public / privé, partager, supprimer. Dans le tableau : lien vers le disque de chaque morceau et icône **partager** (lien du morceau, sa ligne est signalée à l'arrivée) | `/playlists`, `/playlist/:id` |
+| Mini-lecteur YouTube intégré (la vidéo est un carré de 200 × 200 px, le minimum autorisé par YouTube) : continue pendant la navigation, file d'attente, **lecture aléatoire** 🔀 (mémorisée ; désactivée, la file reprend l'ordre d'origine), « Proposer une vidéo » si aucune n'est trouvée. À côté du titre : **+** (ajouter à une playlist, ou en créer une avec ce morceau), **partager** et, pour mes playlists et les collaboratives, le menu **⋯** (supprimer le morceau de la playlist). La file montre la pochette de chaque morceau ; son menu ⋯ propose partager, retirer de la file, supprimer de la playlist | En bas de l'écran, centré |
 | Import rekordbox (XML lu dans le navigateur) : arborescence, aperçu ; BPM et tonalité (Camelot) affichés, filtrés, triés et modifiables | `/playlists/importer`, `/playlist/:id` |
 | **Smart playlist** (option de l'auteur) : les morceaux s'affichent et se jouent dans un ordre qui s'enchaîne bien (tonalités voisines sur la roue Camelot, BPM proches), avec une pastille « parfait / bon / difficile » par transition. Désactivée, l'ordre d'origine (celui de l'import) revient tel quel | `/playlist/:id` |
 | Social : recherche de membres (membres connectés), profils `/u/username`, abonnements (demande à accepter si le profil est privé), abonnés et abonnements, playlists suivies (« Indisponible » si l'auteur la repasse en privé) avec leur **compteur d'abonnés**, copie des morceaux d'une autre playlist | Barre de recherche, `/u/:username`, `/profil`, `/playlists` |
@@ -75,7 +75,7 @@ La protection est dans [src/App.jsx](src/App.jsx) (toutes les routes sous `<Rout
 | Connexion, inscription (avec un code d'invitation) | `/connexion` |
 | Choix du username après l'inscription (vérifié en direct), ou « Passer » → `username01`, `username02`… | `/bienvenue` |
 | Collection et wantlist : ajout, retrait, note, « Je l'ai acheté », ▶ sur chaque pochette pour écouter le disque sans quitter la page | Fiches + `/collection`, `/wantlist` |
-| Mon profil : photo, username, public / privé (privé par défaut), partage du lien, mot de passe, déconnexion, suppression | `/profil` |
+| Mon profil : photo, public / privé (privé par défaut), partage du lien, username, mot de passe, déconnexion, suppression. L'e-mail n'est affiché nulle part | `/profil` |
 
 La page Sales et les prix ont été **retirés** (abandonnés dans le nouveau brief).
 
@@ -111,6 +111,8 @@ src/
 │   ├── Lecteur.jsx          Mini-lecteur YouTube centré en bas de l'écran
 │   ├── Retour.jsx           Bouton flottant « Avis », sa fenêtre et le repère épinglé (membres)
 │   ├── MenuPlaylist.jsx     Bouton « + Ajouter à une playlist » et son menu
+│   ├── BoutonPartager.jsx   Icône « partager » d'un morceau (partage du téléphone, ou lien copié)
+│   ├── MenuActions.jsx      Menu « ⋯ » (accessible au clavier ; flottant dans le lecteur)
 │   ├── CouverturePlaylist.jsx · Egaliseur.jsx (barres animées du morceau en cours)
 │   └── …                    Tracklist, Vignette, Chargement, PiedDePage, LanguageSwitcher
 ├── context/
@@ -139,7 +141,7 @@ src/
 ├── utils/                   rekordbox.js (lire l'export), tonalite.js (Camelot),
 │                            enchainement.js (ordre « smart playlist »),
 │                            filtrerMorceaux.js, filtres.js, stockage.js, visuel.js (couleurs générées),
-│                            image.js (recadrage de la photo), partage.js (partager un lien),
+│                            image.js (recadrage de la photo), partage.js (partager un lien, celui d'un morceau), pochettes.js (pochettes en mémoire),
 │                            morceaux.js (piste → morceau), youtube.js (lien → identifiant, chargement du lecteur), texte.js
 └── styles/                  index.css (variables) · layout.css · composants.css
 
