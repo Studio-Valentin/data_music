@@ -73,8 +73,6 @@ export default function MenuPlaylist({ morceaux, libelle, titre }) {
   const avecRecherche = playlists.length > SEUIL_RECHERCHE
   const q = normaliser(recherche.trim())
   const visibles = q ? playlists.filter((p) => normaliser(p.nom).includes(q)) : playlists
-  // Ce qu'on ajoute, rappelé sous le titre de la fenêtre
-  const quoi = morceaux.length === 1 ? `« ${morceaux[0].titre} »` : t('playlists.nbMorceaux', { count: morceaux.length })
 
   return (
     <div className="menu-playlist">
@@ -109,7 +107,6 @@ export default function MenuPlaylist({ morceaux, libelle, titre }) {
               </button>
             }
           >
-            <p className="ajout-playlist__quoi">{quoi}</p>
             {avecRecherche && (
               <label className="champ-filtre fenetre__recherche">
                 <Icone nom="recherche" taille={18} />
