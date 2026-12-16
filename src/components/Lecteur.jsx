@@ -197,6 +197,25 @@ export default function Lecteur() {
     }
   }, [morceauCourant])
 
+  // Pendant un balayage commencé dans le lecteur, la page derrière ne doit
+  // pas défiler. React n'écoute « touchmove » qu'en mode passif (il ne peut
+  // pas l'empêcher) : on pose donc nous-mêmes un écouteur actif. La file
+  // dépliée, elle, garde son défilement. On ne bloque que les mouvements
+  // surtout verticaux : glisser à l'horizontale sur la progression reste libre.
+  useEffect(() => {
+    const element = racine.current
+    if (!element) return
+    const bloquerDefilement = (e) => {
+      const d = depart.current
+      if (!d || d.dansLaFile || !e.cancelable) return
+      const dx = Math.abs(e.touches[0].clientX - d.x)
+      const dy = Math.abs(e.touches[0].clientY - d.y)
+      if (dy > dx) e.preventDefault()
+    }
+    element.addEventListener('touchmove', bloquerDefilement, { passive: false })
+    return () => element.removeEventListener('touchmove', bloquerDefilement)
+  }, [morceauCourant])
+
   if (!morceauCourant) return null
 
   // ---------- Balayages (mobile) ----------
@@ -207,7 +226,11 @@ export default function Lecteur() {
     // Les fenêtres (ex. « Ajouter à une playlist ») sont hors du lecteur dans
     // la page, mais React fait remonter leurs évènements jusqu'ici : on les ignore.
     if (!racine.current?.contains(e.target)) return (depart.current = null)
-    if (!estMobile() || e.touches.length !== 1 || e.target.closest('input')) return (depart.current = null)
+    // Les champs de texte (« Proposer une vidéo ») gardent leurs gestes. La
+    // barre de progression, non : le téléphone « aimante » le doigt vers elle
+    // dès qu'on touche à côté, et un geste vertical n'a pas de sens pour un
+    // curseur horizontal. Glisser à l'horizontale règle toujours la position.
+    if (!estMobile() || e.touches.length !== 1 || e.target.closest('input:not([type="range"]), textarea')) return (depart.current = null)
     const liste = e.target.closest('.lecteur__file')
     depart.current = { x: e.touches[0].clientX, y: e.touches[0].clientY, dansLaFile: Boolean(liste), dejaDefilee: (liste?.scrollTop ?? 0) > 0 }
   }
@@ -238,7 +261,9 @@ export default function Lecteur() {
       onTouchEnd={finGeste}
       onKeyDown={(e) => e.key === 'Escape' && fileOuverte && racine.current?.contains(e.target) && setFileOuverte(false)}
     >
-      {/* Poignée (mobile) : un trait très fin en haut du cadre, montre qu'on peut balayer */}
+      {/* Poignée (mobile) : visuellement un trait très fin en haut du cadre ;
+          en réalité une bande invisible sur toute la largeur, qui déborde un
+          peu au-dessus du lecteur, pour attraper le doigt facilement. */}
       <span className="lecteur__poignee" aria-hidden="true" />
 
       {/* Zone vidéo : le lecteur YouTube s'y installe. Les messages se superposent. */}

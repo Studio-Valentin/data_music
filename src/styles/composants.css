@@ -756,19 +756,28 @@ label.btn:has(input:focus-visible) { outline: var(--focus); outline-offset: 2px;
       "commandes commandes"
       "proposer proposer"
       "file file";
-    gap: var(--esp-1) var(--esp-3);
+    /* Écart vidéo / colonne un peu plus large : la vidéo (iframe YouTube)
+       garde les touchers pour elle, l'écart sert de zone de balayage. */
+    gap: var(--esp-1) var(--esp-4);
     padding: var(--esp-3) var(--esp-2) var(--esp-1);
     /* Les balayages verticaux sont pour le lecteur (déplier / replier la
        file), pas pour faire défiler la page derrière. La file, elle, défile. */
     touch-action: none;
   }
-  /* Poignée : trait très fin centré en haut du cadre (dans la marge du haut) */
+  /* Poignée : une bande transparente sur toute la largeur, de 18 px au-dessus
+     du cadre jusqu'à la marge du haut (zone de balayage facile à attraper,
+     sans prendre de place). Le trait visible (::before) reste très fin,
+     centré, 4 px sous le bord du cadre. */
   .lecteur__poignee {
-    display: block; position: absolute; top: 4px; left: 50%; transform: translateX(-50%);
+    display: block; position: absolute; top: -18px; left: 0; right: 0; height: 32px;
+  }
+  .lecteur__poignee::before {
+    content: ''; position: absolute; top: 22px; left: 50%; transform: translateX(-50%);
     width: 32px; height: 3px; border-radius: var(--rayon-plein);
     background: var(--texte-doux); opacity: 0.4;
   }
-  .lecteur__coin { justify-content: space-between; align-self: start; margin-top: calc(-1 * var(--esp-1)); }
+  /* La file et fermer passent au-dessus de la bande de la poignée */
+  .lecteur__coin { position: relative; z-index: 1; justify-content: space-between; align-self: start; margin-top: calc(-1 * var(--esp-1)); }
   .lecteur__titres { align-self: end; padding-top: 0; }
   .lecteur__titres > .egaliseur { display: none; }
   .lecteur__titre { font-size: var(--taille-texte); } /* 2 lignes au plus, puis « … » (règle commune) */
