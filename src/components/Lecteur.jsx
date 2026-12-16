@@ -28,7 +28,7 @@
 //   sa course en douceur (ease-in-out). Le bouton « file » fait la même
 //   chose (clavier, lecteurs d'écran), et Échap la replie.
 // =============================================================
-import { useEffect, useRef, useState } from 'react'
+import { memo, useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -127,21 +127,28 @@ function VisuelMorceau({ morceau: m, pochette }) {
 
 // Une ligne de la file : numéro, visuel, titre ; puis + et le menu ⋯
 // (partager, retirer de la file, supprimer de la playlist).
-function LigneFile({ morceau: m, numero, active, pochette, choisir, retirer }) {
-  return (
-    <li className={active ? 'lecteur__file-ligne lecteur__file-ligne--active' : 'lecteur__file-ligne'} aria-current={active ? 'true' : undefined}>
-      <button type="button" className="lecteur__file-choix" onClick={choisir}>
-        <span className="lecteur__file-num">{numero}</span>
-        <VisuelMorceau morceau={m} pochette={pochette} />
-        <span className="lecteur__file-texte">
-          {m.titre} <span className="lecteur__artiste">· {m.artiste}</span>
-        </span>
-      </button>
-      {/* Le morceau en cours ne se retire pas de la file */}
-      <ActionsMorceau morceau={m} dansLaFile retirer={active ? null : retirer} />
-    </li>
-  )
-}
+// memo : la ligne n'est redessinée que si son morceau, son numéro, son état
+// « en cours » ou sa pochette changent, et pas à chaque mise à jour de la
+// progression (toutes les 500 ms). Les fonctions choisir / retirer peuvent
+// être ignorées : celles du lecteur lisent la file à jour (références).
+const LigneFile = memo(
+  function LigneFile({ morceau: m, numero, active, pochette, choisir, retirer }) {
+    return (
+      <li className={active ? 'lecteur__file-ligne lecteur__file-ligne--active' : 'lecteur__file-ligne'} aria-current={active ? 'true' : undefined}>
+        <button type="button" className="lecteur__file-choix" onClick={choisir}>
+          <span className="lecteur__file-num">{numero}</span>
+          <VisuelMorceau morceau={m} pochette={pochette} />
+          <span className="lecteur__file-texte">
+            {m.titre} <span className="lecteur__artiste">· {m.artiste}</span>
+          </span>
+        </button>
+        {/* Le morceau en cours ne se retire pas de la file */}
+        <ActionsMorceau morceau={m} dansLaFile retirer={active ? null : retirer} />
+      </li>
+    )
+  },
+  (a, b) => a.morceau === b.morceau && a.numero === b.numero && a.active === b.active && a.pochette === b.pochette,
+)
 
 export default function Lecteur() {
   const { t } = useTranslation()
@@ -168,6 +175,10 @@ export default function Lecteur() {
     basculerSon,
   } = useLecteur()
   const [fileOuverte, setFileOuverte] = useState(false)
+  // Mobile : la file est préparée en arrière-plan (cachée) dès que le lecteur
+  // est là, pour que le glissement n'ait plus qu'à la révéler, sans à-coup.
+  const [filePrete, setFilePrete] = useState(false)
+  const fileAffichee = fileOuverte || filePrete
   const racine = useRef(null)
   const hauteurReplie = useRef(0) // hauteur du lecteur replié (mobile), en px
   const moteur = useRef(null) // { ouvrir, fermer } : dépliage animé (mobile)
@@ -175,7 +186,7 @@ export default function Lecteur() {
 
   // Pochettes de la file : chargées seulement quand on l'ouvre (une seule
   // demande par disque pour toute la visite, voir utils/pochettes.js).
-  const idsFile = fileOuverte ? [...new Set(file.map((m) => m.disqueId).filter(Boolean))] : []
+  const idsFile = fileAffichee ? [...new Set(file.map((m) => m.disqueId).filter(Boolean))] : []
   const { donnees: resumes } = useChargement(() => (idsFile.length ? resumesDisques(idsFile) : Promise.resolve([])), [idsFile.join(',')])
   const pochetteDe = new Map((resumes ?? []).filter(Boolean).map((d) => [d.id, d.thumb || d.image]))
 
@@ -205,6 +216,19 @@ export default function Lecteur() {
       document.documentElement.style.removeProperty('--hauteur-lecteur')
     }
   }, [morceauCourant])
+
+  // Préparer la file quand le téléphone n'a rien d'autre à faire (Safari n'a
+  // pas requestIdleCallback : simple délai à la place).
+  useEffect(() => {
+    if (!present || !estMobile()) return
+    const preparer = () => setFilePrete(true)
+    if ('requestIdleCallback' in window) {
+      const id = window.requestIdleCallback(preparer, { timeout: 2000 })
+      return () => window.cancelIdleCallback(id)
+    }
+    const id = setTimeout(preparer, 1200)
+    return () => clearTimeout(id)
+  }, [present])
 
   // ---------- Gestes tactiles et dépliage (mobile) ----------
   // Écouteurs posés à la main sur le lecteur : React n'écoute « touchmove »
@@ -249,16 +273,31 @@ export default function Lecteur() {
       flushSync(() => setFileOuverte(false))
       poser(0)
     }
-    // Fin de course en douceur, plus courte s'il reste peu de chemin
-    function animerVers(cible, apres) {
+    // Fin de course en douceur, plus courte s'il reste peu de chemin.
+    // Depuis l'arrêt (bouton, doigt immobile) : ease-in-out (power2.inOut).
+    // Après un lancer, le lecteur file déjà à la vitesse du doigt : repartir
+    // de zéro ferait un à-coup. On reprend donc cette vitesse, puis on ralentit
+    // jusqu'à l'arrêt. Courbe de Hermite : f(0) = 0, f(1) = 1, pente de départ
+    // « pente » (vitesse du doigt rapportée au trajet), pente d'arrivée 0.
+    //   f(t) = (pente − 2)·t³ + (3 − 2·pente)·t² + pente·t
+    // Avec pente = 0, c'est un ease-in-out ; elle reste ≤ 3 pour que f ne
+    // dépasse jamais la cible.
+    function animerVers(cible, apres, vitesse = 0) {
       animation?.kill()
       const max = ecartMax() || 1
-      const duree = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 0.22 + (0.23 * Math.abs(cible - decalage)) / max
+      const distance = Math.abs(cible - decalage)
+      const reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      let duree = reduit ? 0 : 0.22 + (0.23 * distance) / max
+      // Vitesse du doigt dans le sens du trajet, en px par seconde
+      const v = distance > 1 ? Math.max(0, vitesse * Math.sign(cible - decalage)) * 1000 : 0
+      if (v && duree) duree = Math.max(0.18, Math.min(duree, (2.5 * distance) / v))
+      const pente = v && duree ? Math.min(3, (v * duree) / distance) : 0
+      const ease = pente > 0.15 ? (t) => (pente - 2) * t ** 3 + (3 - 2 * pente) * t ** 2 + pente * t : 'power2.inOut'
       const etat = { d: decalage }
       animation = gsap.to(etat, {
         d: cible,
         duration: duree,
-        ease: 'power2.inOut',
+        ease,
         onUpdate: () => poser(etat.d),
         onComplete: () => {
           animation = null
@@ -291,6 +330,7 @@ export default function Lecteur() {
       // barre de progression, non : le téléphone « aimante » le doigt vers
       // elle dès qu'on touche à côté. Glisser à l'horizontale la règle toujours.
       if (!estMobile() || e.touches.length !== 1 || e.target.closest('input:not([type="range"]), textarea')) return
+      if (!estDeplie()) setFilePrete(true) // au cas où elle ne serait pas encore prête
       const liste = e.target.closest('.lecteur__file')
       geste = { x: t.clientX, y: t.clientY, dansLaFile: Boolean(liste), dejaDefilee: (liste?.scrollTop ?? 0) > 0 }
       // Doigt posé pendant une animation : on rattrape le lecteur au vol
@@ -333,8 +373,8 @@ export default function Lecteur() {
       const [t0, y0] = points.find(([t]) => t >= t1 - 100)
       const vitesse = t1 > t0 ? (y1 - y0) / (t1 - t0) : 0
       const versLeHaut = vitesse < -VITESSE_LANCER || (vitesse <= VITESSE_LANCER && decalage < max / 2)
-      if (versLeHaut) animerVers(0)
-      else animerVers(max, replier)
+      if (versLeHaut) animerVers(0, null, vitesse)
+      else animerVers(max, replier, vitesse)
     }
 
     // Molette ou pavé tactile (ordinateur) : la page ne défile pas, sauf dans la file
@@ -510,8 +550,8 @@ export default function Lecteur() {
         />
       </div>
 
-      {fileOuverte && (
-        <ol className="lecteur__file">
+      {fileAffichee && (
+        <ol className="lecteur__file" hidden={!fileOuverte}>
           {file.map((m, i) => (
             <LigneFile
               key={m.cleFile}
