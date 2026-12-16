@@ -581,16 +581,30 @@ label.btn:has(input:focus-visible) { outline: var(--focus); outline-offset: 2px;
   box-shadow: var(--elevation-2);
 }
 
-/* Le carré vidéo ne descend jamais sous 200 × 200 px (exigence de YouTube) */
+/* Le carré vidéo ne descend jamais sous 200 × 200 px (exigence de YouTube).
+
+   Piège à défilement : sur téléphone, un doigt posé sur la vidéo parle à
+   l'iframe de YouTube, pas à notre page ; nos écouteurs ne le voient pas, et
+   le geste remontait jusqu'à la page, qui défilait. Le cadre devient donc une
+   petite zone défilable (1 px de jeu) qui garde le geste pour elle
+   (overscroll-behavior: contain) au lieu de le passer à la page.
+   Calcul : cadre de 201 px ; dedans, 1 px vide + vidéo 200 px + 1 px vide
+   = 202 px. Qu'il soit défilé de 0 ou de 1 px, la vidéo reste entière et
+   visible : seul un des deux pixels noirs se voit. Rien ne la recouvre. */
 .lecteur__ecran {
   grid-area: ecran;
   position: relative;
-  width: 200px; height: 200px;
+  width: 200px; height: 201px;
   border-radius: var(--rayon-champ);
-  overflow: hidden;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;           /* aucune barre de défilement visible */
   background: #000;               /* fond de la vidéo, quel que soit le thème */
 }
-.lecteur__video, .lecteur__video iframe { width: 100%; height: 100%; border: 0; display: block; }
+.lecteur__ecran::-webkit-scrollbar { display: none; }
+.lecteur__ecran::after { content: ''; display: block; height: 1px; }
+.lecteur__video { width: 100%; height: 200px; margin-top: 1px; }
+.lecteur__video iframe { width: 100%; height: 100%; border: 0; display: block; }
 /* Messages (recherche, erreur, pas de vidéo) : seulement quand rien ne joue */
 .lecteur__message {
   position: absolute; inset: 0;
@@ -700,6 +714,7 @@ label.btn:has(input:focus-visible) { outline: var(--focus); outline-offset: 2px;
   grid-area: file;
   list-style: none; margin: 0; padding: var(--esp-2) 0 0;
   max-height: 200px; overflow-y: auto;
+  overscroll-behavior: contain;   /* arrivée en bout de file : la page ne prend pas le relais */
   border-top: 1px solid var(--trait);
 }
 .lecteur__file-ligne { display: flex; align-items: center; gap: var(--esp-1); }

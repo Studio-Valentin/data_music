@@ -40,6 +40,12 @@ export default function MenuPlaylist({ morceaux, libelle, titre }) {
   const { estConnecte } = useAuth()
   const versConnexion = useVersConnexion()
   const [etape, setEtape] = useState(null) // null | 'choix' | 'creation'
+  // Les fenêtres ne sont construites qu'au premier clic, puis gardées (pour
+  // que leur fermeture rende le focus au bouton). Sans ça, chaque ligne d'une
+  // liste de morceaux préparait d'avance deux fenêtres et toutes les
+  // couvertures de playlists : des centaines d'éléments inutiles, et un
+  // lecteur qui saccade en dépliant sa file.
+  const [utilise, setUtilise] = useState(false)
   const [recherche, setRecherche] = useState('')
   const [envoi, setEnvoi] = useState(null) // id de la playlist en cours d'ajout
 
@@ -78,74 +84,82 @@ export default function MenuPlaylist({ morceaux, libelle, titre }) {
         aria-haspopup="dialog"
         aria-label={libelle ? undefined : t('playlists.menu.ajouterTitre', { titre })}
         title={libelle ? undefined : t('playlists.menu.titre')}
-        onClick={() => (estConnecte ? setEtape('choix') : versConnexion())}
+        onClick={() => {
+          if (!estConnecte) return versConnexion()
+          setUtilise(true)
+          setEtape('choix')
+        }}
       >
         {/* Avec un libellé : « + Ajouter à une playlist » ; sans : le + seul */}
         <Icone nom="ajouter" taille={libelle ? 18 : 20} />
         {libelle}
       </button>
 
-      <Fenetre
-        ouverte={etape === 'choix'}
-        onFermer={fermer}
-        titre={t('playlists.menu.titre')}
-        classe="fenetre--ajout"
-        pied={
-          <button type="button" className="ajout-playlist__nouvelle" onClick={() => setEtape('creation')}>
-            <Icone nom="ajouter" taille={20} />
-            <span>{t('playlists.nouvelle')}</span>
-          </button>
-        }
-      >
-        <p className="ajout-playlist__quoi">{quoi}</p>
-        {avecRecherche && (
-          <label className="champ-filtre fenetre__recherche">
-            <Icone nom="recherche" taille={18} />
-            <input type="search" value={recherche} onChange={(e) => setRecherche(e.target.value)} placeholder={t('playlists.menu.rechercher')} aria-label={t('playlists.menu.rechercher')} />
-          </label>
-        )}
-        {playlists.length === 0 ? (
-          <p className="note-bas">{t('playlists.menu.aucune')}</p>
-        ) : visibles.length === 0 ? (
-          <p className="note-bas">{t('playlists.menu.aucunResultat', { q: recherche.trim() })}</p>
-        ) : (
-          <ul className="ajout-playlist__liste">
-            {visibles.map((p) => {
-              const deja = contientTout(p)
-              return (
-                <li key={p.id}>
-                  <button type="button" className="ajout-playlist__choix" disabled={envoi !== null} onClick={() => ajouterA(p)}>
-                    <CouverturePlaylist playlist={p} taille="petite" />
-                    <span className="ajout-playlist__textes">
-                      <span className="ajout-playlist__nom">{p.nom}</span>
-                      <span className="ajout-playlist__meta">
-                        {p.collaborative && p.auteur?.username && `@${p.auteur.username} · `}
-                        {t('playlists.nbMorceaux', { count: p.morceaux.length })}
-                      </span>
-                    </span>
-                    {deja && (
-                      <span className="ajout-playlist__deja" title={t('playlists.menu.dejaDedans', { nom: p.nom })}>
-                        <Icone nom="valider" taille={18} />
-                        <span className="visuellement-cache">{t('playlists.menu.dejaCourt')}</span>
-                      </span>
-                    )}
-                  </button>
-                </li>
-              )
-            })}
-          </ul>
-        )}
-      </Fenetre>
+      {utilise && (
+        <>
+          <Fenetre
+            ouverte={etape === 'choix'}
+            onFermer={fermer}
+            titre={t('playlists.menu.titre')}
+            classe="fenetre--ajout"
+            pied={
+              <button type="button" className="ajout-playlist__nouvelle" onClick={() => setEtape('creation')}>
+                <Icone nom="ajouter" taille={20} />
+                <span>{t('playlists.nouvelle')}</span>
+              </button>
+            }
+          >
+            <p className="ajout-playlist__quoi">{quoi}</p>
+            {avecRecherche && (
+              <label className="champ-filtre fenetre__recherche">
+                <Icone nom="recherche" taille={18} />
+                <input type="search" value={recherche} onChange={(e) => setRecherche(e.target.value)} placeholder={t('playlists.menu.rechercher')} aria-label={t('playlists.menu.rechercher')} />
+              </label>
+            )}
+            {playlists.length === 0 ? (
+              <p className="note-bas">{t('playlists.menu.aucune')}</p>
+            ) : visibles.length === 0 ? (
+              <p className="note-bas">{t('playlists.menu.aucunResultat', { q: recherche.trim() })}</p>
+            ) : (
+              <ul className="ajout-playlist__liste">
+                {visibles.map((p) => {
+                  const deja = contientTout(p)
+                  return (
+                    <li key={p.id}>
+                      <button type="button" className="ajout-playlist__choix" disabled={envoi !== null} onClick={() => ajouterA(p)}>
+                        <CouverturePlaylist playlist={p} taille="petite" />
+                        <span className="ajout-playlist__textes">
+                          <span className="ajout-playlist__nom">{p.nom}</span>
+                          <span className="ajout-playlist__meta">
+                            {p.collaborative && p.auteur?.username && `@${p.auteur.username} · `}
+                            {t('playlists.nbMorceaux', { count: p.morceaux.length })}
+                          </span>
+                        </span>
+                        {deja && (
+                          <span className="ajout-playlist__deja" title={t('playlists.menu.dejaDedans', { nom: p.nom })}>
+                            <Icone nom="valider" taille={18} />
+                            <span className="visuellement-cache">{t('playlists.menu.dejaCourt')}</span>
+                          </span>
+                        )}
+                      </button>
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
+          </Fenetre>
 
-      {/* « Nouvelle playlist » : la fenêtre de création, avec ces morceaux dedans */}
-      <FenetreNouvellePlaylist
-        ouverte={etape === 'creation'}
-        onFermer={fermer}
-        morceaux={morceaux}
-        apresCreation={(p, invitations) =>
-          invitations > 0 ? signalerSucces('playlists.menu.creeeInvitations', { nom: p.nom, count: invitations }) : signalerSucces('playlists.menu.creee', { nom: p.nom })
-        }
-      />
+          {/* « Nouvelle playlist » : la fenêtre de création, avec ces morceaux dedans */}
+          <FenetreNouvellePlaylist
+            ouverte={etape === 'creation'}
+            onFermer={fermer}
+            morceaux={morceaux}
+            apresCreation={(p, invitations) =>
+              invitations > 0 ? signalerSucces('playlists.menu.creeeInvitations', { nom: p.nom, count: invitations }) : signalerSucces('playlists.menu.creee', { nom: p.nom })
+            }
+          />
+        </>
+      )}
     </div>
   )
 }
