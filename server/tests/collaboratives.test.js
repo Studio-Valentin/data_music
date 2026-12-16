@@ -204,6 +204,13 @@ test('quitter, être retiré, et suppression des comptes', async () => {
   assert.equal(m6.ajoutePar, null)
 })
 
+test('création : publique si demandé, privée sinon (imports)', async () => {
+  const publique = (await lou.appel('POST', '/playlists', { nom: 'Ouverte', morceaux: [], estPublique: true })).corps
+  const privee = (await lou.appel('POST', '/playlists', { nom: 'Fermée', morceaux: [] })).corps
+  assert.deepEqual([publique.estPublique, privee.estPublique], [true, false])
+  assert.equal((await lou.appel('POST', '/playlists', { nom: 'Bizarre', morceaux: [], estPublique: 'oui' })).statut, 400)
+})
+
 test("compteur d'abonnés d'une playlist", async () => {
   await lou.appel('PATCH', '/profil', { estPublic: true })
   const p = (await lou.appel('POST', '/playlists', { nom: 'Suivie', morceaux: [morceau(1)] })).corps

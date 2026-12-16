@@ -1,7 +1,9 @@
 // =============================================================
 // Playlists.jsx — Mes playlists (/playlists, réservée aux membres).
 //
-// - Bouton « Nouvelle playlist » : on la nomme, puis on arrive dessus
+// - Bouton « Nouvelle playlist » : la fenêtre de création (la même que
+//   partout : nom, publique / privée, inviter un collaborateur), puis on
+//   arrive sur la playlist créée
 // - Bouton « Importer » : playlist YouTube ou bibliothèque rekordbox
 // - Une carte par playlist : couverture, nom, nombre de morceaux,
 //   public / privé, nombre d'abonnés, et un bouton pour l'écouter directement
@@ -20,24 +22,24 @@ import { useTranslation } from 'react-i18next'
 import { usePlaylists } from '../context/PlaylistsContext'
 import useApparition from '../animations/useApparition'
 import CartePlaylist from '../components/CartePlaylist'
+import FenetreNouvellePlaylist from '../components/FenetreNouvellePlaylist'
 import Chargement from '../components/Chargement'
 import { useAuth } from '../context/AuthContext'
 import { getPlaylistsSuivies, nePlusSuivrePlaylist } from '../services/social'
 import useChargement from '../hooks/useChargement'
-import { signalerErreur } from '../utils/signaler'
+import { signalerErreur, signalerSucces } from '../utils/signaler'
 import Icone from '../components/Icone'
 
 export default function Playlists() {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const { playlists: toutes, chargement, creer } = usePlaylists()
+  const { playlists: toutes, chargement } = usePlaylists()
   // Première grille : mes playlists Moodio et les collaboratives, mêlées (dans
   // l'ordre du service : la plus récemment modifiée d'abord). Les playlists
   // rekordbox (les miennes) ont leur section, à la fin.
   const rekordbox = toutes.filter((p) => !p.collaborative && p.origine === 'rekordbox')
   const moodio = toutes.filter((p) => !rekordbox.includes(p))
-  const [nom, setNom] = useState(null) // null = formulaire fermé
-  const [erreur, setErreur] = useState('')
+  const [creation, setCreation] = useState(false) // fenêtre « Nouvelle playlist » ouverte ?
   const { utilisateur } = useAuth()
   const [version, setVersion] = useState(0)
   const { donnees: suivies } = useChargement(() => getPlaylistsSuivies(), [utilisateur?.id, version])
@@ -49,17 +51,6 @@ export default function Playlists() {
       signalerErreur(e.message)
     }
     setVersion((v) => v + 1)
-  }
-
-  async function creerPlaylist(e) {
-    e.preventDefault()
-    setErreur('')
-    try {
-      const playlist = await creer(nom)
-      navigate(`/playlist/${playlist.id}`)
-    } catch (err) {
-      setErreur(t(err.message))
-    }
   }
 
   return (
@@ -74,7 +65,7 @@ export default function Playlists() {
           </p>
         </div>
         <div data-anim className="playlists__actions">
-          <button type="button" className="btn btn--plein" onClick={() => setNom('')} aria-expanded={nom !== null}>
+          <button type="button" className="btn btn--plein" onClick={() => setCreation(true)} aria-haspopup="dialog">
             <Icone nom="ajouter" taille={18} />
             {t('playlists.nouvelle')}
           </button>
@@ -84,28 +75,15 @@ export default function Playlists() {
         </div>
       </header>
 
-      {nom !== null && (
-        <form className="formulaire playlists__creation" onSubmit={creerPlaylist} noValidate>
-          <label className="champ">
-            <span>{t('playlists.nom')}</span>
-            {/* eslint-disable-next-line jsx-a11y/no-autofocus */}
-            <input autoFocus type="text" maxLength={60} placeholder={t('playlists.nomPlaceholder')} value={nom} onChange={(e) => setNom(e.target.value)} />
-          </label>
-          {erreur && (
-            <p className="message message--erreur" role="alert">
-              {erreur}
-            </p>
-          )}
-          <div className="profil__actions">
-            <button type="submit" className="btn btn--plein" disabled={!nom.trim()}>
-              {t('playlists.creer')}
-            </button>
-            <button type="button" className="btn btn--lien" onClick={() => setNom(null)}>
-              {t('commun.annuler')}
-            </button>
-          </div>
-        </form>
-      )}
+      {/* Nouvelle playlist : une fois créée (et les invitations envoyées), on y va */}
+      <FenetreNouvellePlaylist
+        ouverte={creation}
+        onFermer={() => setCreation(false)}
+        apresCreation={(p, invitations) => {
+          navigate(`/playlist/${p.id}`)
+          if (invitations > 0) signalerSucces('playlist.collaborateurs.envoyees', { count: invitations })
+        }}
+      />
 
       {chargement ? (
         <Chargement />

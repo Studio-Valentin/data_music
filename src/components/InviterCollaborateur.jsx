@@ -6,8 +6,14 @@
 // - Avec une recherche : mes abonnés qui correspondent, puis les membres au
 //   PROFIL PUBLIC trouvés par le serveur. Un profil privé qui ne me suit pas
 //   n'est pas proposé (le serveur le refuserait aussi).
-// - Chaque ligne : « Inviter » ; une fois invité, « Annuler » (l'invitation
-//   attend sa réponse) ; s'il a accepté, « Collabore ».
+// - Chaque ligne : « Inviter » SÉLECTIONNE le membre (le bouton devient
+//   « Sélectionné » ; un nouveau clic le désélectionne). Dès qu'un membre est
+//   sélectionné, « Envoyer » apparaît en bas : il envoie toutes les invitations,
+//   un message le confirme et la fenêtre se ferme.
+// - Déjà invité : « Annuler » (retire l'invitation tout de suite) ; s'il a
+//   accepté : « Collabore ».
+// La même fenêtre sert partout : depuis le menu ⋯ d'une playlist, ou juste
+// après la création d'une playlist (FenetreNouvellePlaylist).
 // L'invité répond depuis son profil (notification avec pastille rouge).
 // =============================================================
 import { useEffect, useState } from 'react'
@@ -24,13 +30,17 @@ import ListeMembres from './ListeMembres'
 
 const DELAI_RECHERCHE = 250 // ms sans frappe avant de demander au serveur
 
-export default function InviterCollaborateur({ playlist, ouverte, onFermer }) {
+// annoncer : afficher soi-même « Invitation envoyée » (false : l'appelant
+// le fait, ex. « Playlist créée, 2 invitations envoyées »). onFermer reçoit
+// le nombre d'invitations envoyées (0 si on ferme sans envoyer).
+export default function InviterCollaborateur({ playlist, ouverte, onFermer, annoncer = true }) {
   const { t } = useTranslation()
   const { utilisateur } = useAuth()
-  const { ajouterCollaborateur, retirerCollaborateur } = usePlaylists()
+  const { inviterCollaborateurs, retirerCollaborateur } = usePlaylists()
   const [recherche, setRecherche] = useState('')
   const [trouves, setTrouves] = useState({ q: '', membres: [] }) // réponse du serveur pour "q"
-  const [envoi, setEnvoi] = useState(null) // username en cours d'invitation / d'annulation
+  const [choisis, setChoisis] = useState([]) // usernames sélectionnés, pas encore envoyés
+  const [envoi, setEnvoi] = useState(null) // username en cours d'annulation, ou 'tous' pendant l'envoi
 
   // Mes abonnés : chargés à l'ouverture de la fenêtre
   const { donnees: abonnes, chargement, erreur } = useChargement(
@@ -68,11 +78,22 @@ export default function InviterCollaborateur({ playlist, ouverte, onFermer }) {
   const collaborateurs = new Set((playlist.collaborateurs ?? []).map((c) => c.username))
   const invites = new Set((playlist.invitations ?? []).map((c) => c.username))
 
-  async function inviter(username) {
-    setEnvoi(username)
+  const basculerChoix = (username) => setChoisis((c) => (c.includes(username) ? c.filter((u) => u !== username) : [...c, username]))
+
+  // « Envoyer » : toutes les invitations sélectionnées. En cas d'échec
+  // partiel, la fenêtre reste ouverte avec ceux qui restent à inviter.
+  async function envoyer() {
+    setEnvoi('tous')
     try {
-      await ajouterCollaborateur(playlist.id, username)
-      signalerSucces('playlist.collaborateurs.invite', { username })
+      const { echecs } = await inviterCollaborateurs(playlist.id, choisis)
+      const envoyees = choisis.length - echecs.length
+      if (echecs.length) {
+        setChoisis(echecs)
+        signalerErreur('playlist.collaborateurs.erreurs.envoi')
+      } else {
+        if (annoncer) signalerSucces('playlist.collaborateurs.envoyees', { count: envoyees })
+        fermer(envoyees)
+      }
     } catch (e) {
       signalerErreur(e.message)
     } finally {
@@ -91,9 +112,11 @@ export default function InviterCollaborateur({ playlist, ouverte, onFermer }) {
     }
   }
 
-  function fermer() {
+  // Fermer sans envoyer : la sélection est abandonnée
+  function fermer(envoyees = 0) {
     setRecherche('')
-    onFermer()
+    setChoisis([])
+    onFermer(envoyees)
   }
 
   function action(m) {
@@ -111,15 +134,28 @@ export default function InviterCollaborateur({ playlist, ouverte, onFermer }) {
         </button>
       )
     }
+    const choisi = choisis.includes(m.username)
     return (
-      <button type="button" className="btn btn--petit btn--plein" disabled={envoi === m.username} onClick={() => inviter(m.username)}>
-        {t('playlist.collaborateurs.inviter')}
+      <button type="button" className={`btn btn--petit ${choisi ? '' : 'btn--plein'}`} aria-pressed={choisi} disabled={envoi === 'tous'} onClick={() => basculerChoix(m.username)}>
+        {choisi && <Icone nom="valider" taille={16} />}
+        {t(choisi ? 'playlist.collaborateurs.selectionne' : 'playlist.collaborateurs.inviter')}
       </button>
     )
   }
 
   return (
-    <Fenetre ouverte={ouverte} onFermer={fermer} titre={t('playlist.collaborateurs.inviterMenu')}>
+    <Fenetre
+      ouverte={ouverte}
+      onFermer={() => fermer()}
+      titre={t('playlist.collaborateurs.inviterMenu')}
+      pied={
+        choisis.length > 0 && (
+          <button type="button" className={`btn btn--plein ${envoi === 'tous' ? 'btn--attente' : ''}`} disabled={envoi === 'tous'} onClick={envoyer}>
+            {t('playlist.collaborateurs.envoyer', { count: choisis.length })}
+          </button>
+        )
+      }
+    >
       <label className="champ-filtre fenetre__recherche">
         <Icone nom="recherche" taille={18} />
         <input

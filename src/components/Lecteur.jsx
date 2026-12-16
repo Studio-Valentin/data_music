@@ -16,10 +16,12 @@
 //   - si aucune vidéo : message + « Proposer une vidéo »
 //
 // Sur mobile (< 600 px), la disposition change (voir composants.css) :
-//   - en haut : la file à gauche, une poignée au milieu, fermer à droite ;
-//   - la vidéo à gauche ; à sa droite, titre, artiste et progression centrés,
-//     et partager / + / ⋯ en bas à droite ;
-//   - sous la vidéo, une ligne : aléatoire, précédent, lecture, suivant, son.
+//   - une poignée très fine en haut du cadre : on peut balayer ;
+//   - la vidéo à gauche ; à sa droite : la file (à gauche) et fermer (à
+//     droite) en haut, puis titre, artiste et progression (alignés à gauche,
+//     le bloc centré en hauteur), et partager / + / ⋯ en bas à droite ;
+//   - sous la vidéo, une ligne sur toute la largeur : aléatoire à gauche,
+//     précédent / lecture / suivant au centre, son à droite.
 //   Déplier la file fait monter le lecteur jusqu'en haut de l'écran (la
 //   vidéo reste visible, en haut) ; un balayage vers le haut la déplie, vers
 //   le bas la replie. Le bouton « file » fait la même chose (clavier,
@@ -202,6 +204,9 @@ export default function Lecteur() {
   // bas sert à remonter la liste : il ne replie pas. Les curseurs (progression)
   // gardent leurs gestes.
   function debutGeste(e) {
+    // Les fenêtres (ex. « Ajouter à une playlist ») sont hors du lecteur dans
+    // la page, mais React fait remonter leurs évènements jusqu'ici : on les ignore.
+    if (!racine.current?.contains(e.target)) return (depart.current = null)
     if (!estMobile() || e.touches.length !== 1 || e.target.closest('input')) return (depart.current = null)
     const liste = e.target.closest('.lecteur__file')
     depart.current = { x: e.touches[0].clientX, y: e.touches[0].clientY, dansLaFile: Boolean(liste), dejaDefilee: (liste?.scrollTop ?? 0) > 0 }
@@ -231,8 +236,11 @@ export default function Lecteur() {
       aria-label={t('lecteur.titre')}
       onTouchStart={debutGeste}
       onTouchEnd={finGeste}
-      onKeyDown={(e) => e.key === 'Escape' && fileOuverte && setFileOuverte(false)}
+      onKeyDown={(e) => e.key === 'Escape' && fileOuverte && racine.current?.contains(e.target) && setFileOuverte(false)}
     >
+      {/* Poignée (mobile) : un trait très fin en haut du cadre, montre qu'on peut balayer */}
+      <span className="lecteur__poignee" aria-hidden="true" />
+
       {/* Zone vidéo : le lecteur YouTube s'y installe. Les messages se superposent. */}
       <div className="lecteur__ecran">
         <div ref={attacherConteneur} className="lecteur__video" />
@@ -267,8 +275,8 @@ export default function Lecteur() {
         <ActionsMorceau key={morceauCourant.cleFile} morceau={morceauCourant} />
       </div>
 
-      {/* Coin : file d'attente et fermer. Sur mobile, c'est la barre du haut
-          (file à gauche, fermer à droite) avec une poignée au milieu. */}
+      {/* Coin : file d'attente et fermer (sur mobile : en haut de la colonne
+          de droite, file à gauche, fermer à droite) */}
       <div className="lecteur__coin">
         {/* Bouton compact : icône + nombre ; le libellé complet est lu par les lecteurs d'écran */}
         <button
@@ -284,8 +292,6 @@ export default function Lecteur() {
             {file.length}
           </span>
         </button>
-        {/* Poignée (mobile) : montre qu'on peut balayer ; décorative */}
-        <span className="lecteur__poignee" aria-hidden="true" />
         <button type="button" className="lecteur__bouton lecteur__fermer" onClick={fermer} aria-label={t('lecteur.fermer')} title={t('lecteur.fermer')}>
           <Icone nom="fermer" />
         </button>
@@ -325,21 +331,24 @@ export default function Lecteur() {
         >
           <Icone nom="aleatoire" />
         </button>
-        <button type="button" className="lecteur__bouton" onClick={precedent} disabled={index === 0 && etat === 'indisponible'} aria-label={t('lecteur.precedent')}>
-          <Icone nom="precedent" taille={22} />
-        </button>
-        <button
-          type="button"
-          className="lecteur__bouton lecteur__bouton--principal"
-          onClick={basculer}
-          disabled={!['lecture', 'pause', 'chargement'].includes(etat)}
-          aria-label={enLecture ? t('lecteur.pause') : t('lecteur.lecture')}
-        >
-          <Icone nom={enLecture ? 'pause' : 'lecture'} taille={24} />
-        </button>
-        <button type="button" className="lecteur__bouton" onClick={suivant} disabled={index >= file.length - 1} aria-label={t('lecteur.suivant')}>
-          <Icone nom="suivant" taille={22} />
-        </button>
+        {/* Précédent, lecture, suivant : un groupe, au centre de la ligne sur mobile */}
+        <span className="lecteur__transport">
+          <button type="button" className="lecteur__bouton" onClick={precedent} disabled={index === 0 && etat === 'indisponible'} aria-label={t('lecteur.precedent')}>
+            <Icone nom="precedent" taille={22} />
+          </button>
+          <button
+            type="button"
+            className="lecteur__bouton lecteur__bouton--principal"
+            onClick={basculer}
+            disabled={!['lecture', 'pause', 'chargement'].includes(etat)}
+            aria-label={enLecture ? t('lecteur.pause') : t('lecteur.lecture')}
+          >
+            <Icone nom={enLecture ? 'pause' : 'lecture'} taille={24} />
+          </button>
+          <button type="button" className="lecteur__bouton" onClick={suivant} disabled={index >= file.length - 1} aria-label={t('lecteur.suivant')}>
+            <Icone nom="suivant" taille={22} />
+          </button>
+        </span>
 
         {/* Son : le bouton le coupe ou le remet (partout). Le curseur de niveau est
             masqué au toucher : iOS ne permet pas de le régler depuis une page web. */}
