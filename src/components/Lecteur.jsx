@@ -197,23 +197,39 @@ export default function Lecteur() {
     }
   }, [morceauCourant])
 
-  // Pendant un balayage commencé dans le lecteur, la page derrière ne doit
-  // pas défiler. React n'écoute « touchmove » qu'en mode passif (il ne peut
-  // pas l'empêcher) : on pose donc nous-mêmes un écouteur actif. La file
-  // dépliée, elle, garde son défilement. On ne bloque que les mouvements
-  // surtout verticaux : glisser à l'horizontale sur la progression reste libre.
+  // Un doigt posé sur le lecteur (ou la molette au-dessus de lui) ne fait
+  // jamais défiler la page derrière ; il faut toucher ou faire défiler en
+  // dehors du lecteur. React n'écoute « touchmove » qu'en mode passif (il ne
+  // peut pas l'empêcher) : on pose nous-mêmes des écouteurs actifs.
+  // Deux exceptions : la file d'attente, qui défile (sans entraîner la page,
+  // voir overscroll-behavior dans composants.css), et la barre de progression
+  // quand on la glisse à l'horizontale (pour se déplacer dans le morceau).
+  // La vidéo YouTube (iframe) ne nous transmet pas ses touchers : elle est
+  // protégée à part, par le « piège à défilement » de .lecteur__ecran.
   useEffect(() => {
     const element = racine.current
     if (!element) return
+    let origine = null // où le doigt s'est posé
+    const noterOrigine = (e) => (origine = { x: e.touches[0].clientX, y: e.touches[0].clientY })
     const bloquerDefilement = (e) => {
-      const d = depart.current
-      if (!d || d.dansLaFile || !e.cancelable) return
-      const dx = Math.abs(e.touches[0].clientX - d.x)
-      const dy = Math.abs(e.touches[0].clientY - d.y)
-      if (dy > dx) e.preventDefault()
+      if (!e.cancelable || e.target.closest('.lecteur__file')) return
+      if (e.target.matches('input[type="range"]') && origine) {
+        const dx = Math.abs(e.touches[0].clientX - origine.x)
+        const dy = Math.abs(e.touches[0].clientY - origine.y)
+        if (dx >= dy) return
+      }
+      e.preventDefault()
     }
+    // Molette ou pavé tactile (ordinateur) : même règle, sauf dans la file
+    const bloquerMolette = (e) => !e.target.closest('.lecteur__file') && e.preventDefault()
+    element.addEventListener('touchstart', noterOrigine, { passive: true })
     element.addEventListener('touchmove', bloquerDefilement, { passive: false })
-    return () => element.removeEventListener('touchmove', bloquerDefilement)
+    element.addEventListener('wheel', bloquerMolette, { passive: false })
+    return () => {
+      element.removeEventListener('touchstart', noterOrigine)
+      element.removeEventListener('touchmove', bloquerDefilement)
+      element.removeEventListener('wheel', bloquerMolette)
+    }
   }, [morceauCourant])
 
   if (!morceauCourant) return null
