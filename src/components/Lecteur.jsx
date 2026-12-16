@@ -24,10 +24,12 @@
 //     précédent / lecture / suivant au centre, son à droite.
 //   Déplier la file fait monter le lecteur jusqu'en haut de l'écran (la
 //   vidéo reste visible, en haut) ; un balayage vers le haut la déplie, vers
-//   le bas la replie. Le bouton « file » fait la même chose (clavier,
-//   lecteurs d'écran), et Échap la replie.
+//   le bas la replie. Le lecteur suit le doigt pendant le geste, puis finit
+//   sa course en douceur (ease-in-out). Le bouton « file » fait la même
+//   chose (clavier, lecteurs d'écran), et Échap la replie.
 // =============================================================
 import { useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { gsap, useGSAP } from '../animations/gsapSetup'
@@ -41,8 +43,12 @@ import { resumesDisques } from '../utils/pochettes'
 import Egaliseur from './Egaliseur'
 import Vignette from './Vignette'
 
-// Un balayage compte s'il fait au moins 40 px, plutôt vertical qu'horizontal.
-const BALAYAGE_MIN = 40
+// Glissement vertical (mobile) : le geste devient un glissement au-delà de
+// 8 px, s'il est plus vertical qu'horizontal. Au lâcher, un geste rapide
+// (plus de 0,4 px par milliseconde) décide du sens ; sinon, c'est la position
+// atteinte (plus de la moitié du chemin ou non).
+const SEUIL_GLISSEMENT = 8
+const VITESSE_LANCER = 0.4
 const estMobile = () => window.matchMedia('(max-width: 599px)').matches
 
 // 125 secondes → "2:05"
@@ -163,7 +169,9 @@ export default function Lecteur() {
   } = useLecteur()
   const [fileOuverte, setFileOuverte] = useState(false)
   const racine = useRef(null)
-  const depart = useRef(null) // début d'un balayage : { x, y, dansLaFile, dejaDefilee }
+  const hauteurReplie = useRef(0) // hauteur du lecteur replié (mobile), en px
+  const moteur = useRef(null) // { ouvrir, fermer } : dépliage animé (mobile)
+  const present = Boolean(morceauCourant)
 
   // Pochettes de la file : chargées seulement quand on l'ouvre (une seule
   // demande par disque pour toute la visite, voir utils/pochettes.js).
@@ -188,6 +196,7 @@ export default function Lecteur() {
     const observateur = new ResizeObserver(() => {
       // File dépliée en plein écran (mobile) : on garde la hauteur du lecteur replié
       if (estMobile() && element.classList.contains('lecteur--deplie')) return
+      hauteurReplie.current = element.offsetHeight
       document.documentElement.style.setProperty('--hauteur-lecteur', `${element.offsetHeight + 32}px`)
     })
     observateur.observe(element)
@@ -197,68 +206,163 @@ export default function Lecteur() {
     }
   }, [morceauCourant])
 
-  // Un doigt posé sur le lecteur (ou la molette au-dessus de lui) ne fait
-  // jamais défiler la page derrière ; il faut toucher ou faire défiler en
-  // dehors du lecteur. React n'écoute « touchmove » qu'en mode passif (il ne
-  // peut pas l'empêcher) : on pose nous-mêmes des écouteurs actifs.
-  // Deux exceptions : la file d'attente, qui défile (sans entraîner la page,
-  // voir overscroll-behavior dans composants.css), et la barre de progression
-  // quand on la glisse à l'horizontale (pour se déplacer dans le morceau).
-  // La vidéo YouTube (iframe) ne nous transmet pas ses touchers : elle est
-  // protégée à part, par le « piège à défilement » de .lecteur__ecran.
+  // ---------- Gestes tactiles et dépliage (mobile) ----------
+  // Écouteurs posés à la main sur le lecteur : React n'écoute « touchmove »
+  // qu'en mode passif, il ne pourrait pas empêcher la page de défiler. Bonus :
+  // les fenêtres ouvertes depuis le lecteur (rendues ailleurs dans la page)
+  // n'envoient pas leurs touchers ici.
+  //
+  // 1. Un doigt posé sur le lecteur (ou la molette au-dessus de lui) ne fait
+  //    jamais défiler la page derrière. Exceptions : la file d'attente, qui
+  //    défile, et la barre de progression glissée à l'horizontale. La vidéo
+  //    YouTube (iframe) ne nous transmet pas ses touchers : elle est protégée
+  //    à part, par le « piège à défilement » de .lecteur__ecran (CSS).
+  //
+  // 2. Glissement : déplié, le lecteur occupe tout l'écran. Pendant le geste,
+  //    on le fait descendre de « decalage » px (translateY) et on rogne d'autant
+  //    son bas (clip-path) : son bord haut suit le doigt, son bord bas reste
+  //    fixe au-dessus des onglets. decalage = 0 : tout en haut (déplié) ;
+  //    decalage = ecartMax() : à la hauteur du lecteur replié.
   useEffect(() => {
-    const element = racine.current
-    if (!element) return
-    let origine = null // où le doigt s'est posé
-    const noterOrigine = (e) => (origine = { x: e.touches[0].clientX, y: e.touches[0].clientY })
-    const bloquerDefilement = (e) => {
-      if (!e.cancelable || e.target.closest('.lecteur__file')) return
-      if (e.target.matches('input[type="range"]') && origine) {
-        const dx = Math.abs(e.touches[0].clientX - origine.x)
-        const dy = Math.abs(e.touches[0].clientY - origine.y)
-        if (dx >= dy) return
+    const el = racine.current
+    if (!el) return
+    const estDeplie = () => el.classList.contains('lecteur--deplie')
+    const ecartMax = () => Math.max(0, el.offsetHeight - hauteurReplie.current)
+    let decalage = 0
+    let animation = null
+    let origine = null // où le doigt s'est posé (pour la barre de progression)
+    let geste = null // geste qui peut devenir un glissement : { x, y, dansLaFile, dejaDefilee }
+    let glisse = null // glissement en cours : { base, max, y0, points }
+
+    function poser(d) {
+      decalage = d
+      el.style.transform = d ? `translateY(${d}px)` : ''
+      el.style.clipPath = d ? `inset(-40px 0 ${d}px 0 round 0 0 var(--rayon-carte) var(--rayon-carte))` : ''
+    }
+    // Passe en disposition dépliée (la file s'affiche) sans que rien ne bouge
+    // à l'écran : on le pose aussitôt à la hauteur du lecteur replié.
+    function deplier() {
+      flushSync(() => setFileOuverte(true))
+      poser(ecartMax())
+    }
+    function replier() {
+      flushSync(() => setFileOuverte(false))
+      poser(0)
+    }
+    // Fin de course en douceur, plus courte s'il reste peu de chemin
+    function animerVers(cible, apres) {
+      animation?.kill()
+      const max = ecartMax() || 1
+      const duree = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 0.22 + (0.23 * Math.abs(cible - decalage)) / max
+      const etat = { d: decalage }
+      animation = gsap.to(etat, {
+        d: cible,
+        duration: duree,
+        ease: 'power2.inOut',
+        onUpdate: () => poser(etat.d),
+        onComplete: () => {
+          animation = null
+          apres?.()
+        },
+      })
+    }
+    function ouvrir() {
+      if (!estDeplie()) deplier()
+      animerVers(0)
+    }
+    function fermer() {
+      if (estDeplie()) animerVers(ecartMax(), replier)
+    }
+    moteur.current = { ouvrir, fermer }
+
+    // y0 : point de contact du doigt, pour que le lecteur le suive au pixel près
+    function commencerGlissement(y0, y) {
+      animation?.kill()
+      animation = null
+      if (!estDeplie()) deplier()
+      glisse = { base: decalage, max: ecartMax(), y0, points: [[performance.now(), y]] }
+    }
+
+    const debut = (e) => {
+      const t = e.touches[0]
+      origine = { x: t.clientX, y: t.clientY }
+      geste = null
+      // Les champs de texte (« Proposer une vidéo ») gardent leurs gestes. La
+      // barre de progression, non : le téléphone « aimante » le doigt vers
+      // elle dès qu'on touche à côté. Glisser à l'horizontale la règle toujours.
+      if (!estMobile() || e.touches.length !== 1 || e.target.closest('input:not([type="range"]), textarea')) return
+      const liste = e.target.closest('.lecteur__file')
+      geste = { x: t.clientX, y: t.clientY, dansLaFile: Boolean(liste), dejaDefilee: (liste?.scrollTop ?? 0) > 0 }
+      // Doigt posé pendant une animation : on rattrape le lecteur au vol
+      if (animation) commencerGlissement(t.clientY, t.clientY)
+    }
+
+    const bouge = (e) => {
+      const t = e.touches[0]
+      if (geste && !glisse) {
+        const dx = t.clientX - geste.x
+        const dy = t.clientY - geste.y
+        if (Math.abs(dx) > SEUIL_GLISSEMENT && Math.abs(dx) >= Math.abs(dy)) geste = null // geste horizontal : pas pour nous
+        else if (Math.abs(dy) > SEUIL_GLISSEMENT) {
+          // Replié : seulement vers le haut. Déplié : seulement vers le bas, et
+          // pas depuis une file déjà défilée (le geste sert à remonter la liste).
+          const permis = estDeplie() ? dy > 0 && !geste.dejaDefilee : dy < 0 && !geste.dansLaFile
+          if (permis) commencerGlissement(geste.y, t.clientY)
+          else geste = null
+        }
       }
+      if (glisse) {
+        if (e.cancelable) e.preventDefault()
+        poser(Math.min(glisse.max, Math.max(0, glisse.base + t.clientY - glisse.y0)))
+        glisse.points = [...glisse.points.slice(-4), [performance.now(), t.clientY]]
+        return
+      }
+      // Pas de glissement : la page derrière ne défile pas (sauf exceptions)
+      if (!e.cancelable || e.target.closest('.lecteur__file')) return
+      if (e.target.matches('input[type="range"]') && origine && Math.abs(t.clientX - origine.x) >= Math.abs(t.clientY - origine.y)) return
       e.preventDefault()
     }
-    // Molette ou pavé tactile (ordinateur) : même règle, sauf dans la file
-    const bloquerMolette = (e) => !e.target.closest('.lecteur__file') && e.preventDefault()
-    element.addEventListener('touchstart', noterOrigine, { passive: true })
-    element.addEventListener('touchmove', bloquerDefilement, { passive: false })
-    element.addEventListener('wheel', bloquerMolette, { passive: false })
-    return () => {
-      element.removeEventListener('touchstart', noterOrigine)
-      element.removeEventListener('touchmove', bloquerDefilement)
-      element.removeEventListener('wheel', bloquerMolette)
+
+    const finir = () => {
+      geste = null
+      if (!glisse) return
+      const { max, points } = glisse
+      glisse = null
+      // Vitesse des 100 dernières ms du geste (px par ms ; négative = vers le haut)
+      const [t1, y1] = points[points.length - 1]
+      const [t0, y0] = points.find(([t]) => t >= t1 - 100)
+      const vitesse = t1 > t0 ? (y1 - y0) / (t1 - t0) : 0
+      const versLeHaut = vitesse < -VITESSE_LANCER || (vitesse <= VITESSE_LANCER && decalage < max / 2)
+      if (versLeHaut) animerVers(0)
+      else animerVers(max, replier)
     }
-  }, [morceauCourant])
+
+    // Molette ou pavé tactile (ordinateur) : la page ne défile pas, sauf dans la file
+    const molette = (e) => !e.target.closest('.lecteur__file') && e.preventDefault()
+
+    el.addEventListener('touchstart', debut, { passive: true })
+    el.addEventListener('touchmove', bouge, { passive: false })
+    el.addEventListener('touchend', finir)
+    el.addEventListener('touchcancel', finir)
+    el.addEventListener('wheel', molette, { passive: false })
+    return () => {
+      animation?.kill()
+      moteur.current = null
+      el.removeEventListener('touchstart', debut)
+      el.removeEventListener('touchmove', bouge)
+      el.removeEventListener('touchend', finir)
+      el.removeEventListener('touchcancel', finir)
+      el.removeEventListener('wheel', molette)
+    }
+  }, [present])
 
   if (!morceauCourant) return null
 
-  // ---------- Balayages (mobile) ----------
-  // On note où le doigt se pose. Dans la file déjà défilée, un geste vers le
-  // bas sert à remonter la liste : il ne replie pas. Les curseurs (progression)
-  // gardent leurs gestes.
-  function debutGeste(e) {
-    // Les fenêtres (ex. « Ajouter à une playlist ») sont hors du lecteur dans
-    // la page, mais React fait remonter leurs évènements jusqu'ici : on les ignore.
-    if (!racine.current?.contains(e.target)) return (depart.current = null)
-    // Les champs de texte (« Proposer une vidéo ») gardent leurs gestes. La
-    // barre de progression, non : le téléphone « aimante » le doigt vers elle
-    // dès qu'on touche à côté, et un geste vertical n'a pas de sens pour un
-    // curseur horizontal. Glisser à l'horizontale règle toujours la position.
-    if (!estMobile() || e.touches.length !== 1 || e.target.closest('input:not([type="range"]), textarea')) return (depart.current = null)
-    const liste = e.target.closest('.lecteur__file')
-    depart.current = { x: e.touches[0].clientX, y: e.touches[0].clientY, dansLaFile: Boolean(liste), dejaDefilee: (liste?.scrollTop ?? 0) > 0 }
-  }
-  function finGeste(e) {
-    const d = depart.current
-    depart.current = null
-    if (!d) return
-    const dx = e.changedTouches[0].clientX - d.x
-    const dy = e.changedTouches[0].clientY - d.y
-    if (Math.abs(dy) < BALAYAGE_MIN || Math.abs(dy) < Math.abs(dx) * 1.5) return
-    if (dy < 0 && !fileOuverte && !d.dansLaFile) setFileOuverte(true)
-    if (dy > 0 && fileOuverte && !d.dejaDefilee) setFileOuverte(false)
+  // Bouton « file » et Échap : sur mobile, dépliage animé ; sur ordinateur,
+  // la file s'affiche simplement sous les commandes.
+  function basculerFile() {
+    if (estMobile() && moteur.current) return fileOuverte ? moteur.current.fermer() : moteur.current.ouvrir()
+    setFileOuverte((o) => !o)
   }
 
   const enLecture = etat === 'lecture'
@@ -273,9 +377,7 @@ export default function Lecteur() {
       ref={racine}
       className={fileOuverte ? 'lecteur lecteur--deplie' : 'lecteur'}
       aria-label={t('lecteur.titre')}
-      onTouchStart={debutGeste}
-      onTouchEnd={finGeste}
-      onKeyDown={(e) => e.key === 'Escape' && fileOuverte && racine.current?.contains(e.target) && setFileOuverte(false)}
+      onKeyDown={(e) => e.key === 'Escape' && fileOuverte && racine.current?.contains(e.target) && basculerFile()}
     >
       {/* Poignée (mobile) : visuellement un trait très fin en haut du cadre ;
           en réalité une bande invisible sur toute la largeur, qui déborde un
@@ -326,7 +428,7 @@ export default function Lecteur() {
           aria-expanded={fileOuverte}
           aria-label={t('lecteur.file', { count: file.length })}
           title={t('lecteur.file', { count: file.length })}
-          onClick={() => setFileOuverte((o) => !o)}
+          onClick={basculerFile}
         >
           <Icone nom="file" />
           <span className="chiffres" aria-hidden="true">
