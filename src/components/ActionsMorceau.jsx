@@ -66,7 +66,7 @@ export default function ActionsMorceau({ morceau, dansLaFile = false, retirer = 
       {/* Visiteur : pas de playlists, donc pas de + */}
       {/* Ordre : partager, +, ⋯ (dans la file, partager est rangé dans le ⋯) */}
       {!dansLaFile && <BoutonPartager morceau={morceau} className="lecteur__bouton" taille={20} />}
-      {utilisateur && <MenuPlaylist flottant morceaux={[morceauSeul(morceau)]} titre={morceau.titre} />}
+      {utilisateur && <MenuPlaylist morceaux={[morceauSeul(morceau)]} titre={morceau.titre} />}
       {actions.length > 0 && <MenuActions flottant classeBouton="lecteur__bouton" libelle={t('lecteur.actionsMorceau', { titre: morceau.titre })} actions={actions} />}
     </>
   )

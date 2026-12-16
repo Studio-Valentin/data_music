@@ -18,6 +18,7 @@ export {
   modifierBpm,
   deplacerMorceau,
   ajouterCollaborateur,
+  inviterCollaborateurs,
   retirerCollaborateur,
   getInvitations,
   accepterInvitation,

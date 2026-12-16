@@ -78,6 +78,7 @@ export function PlaylistsProvider({ children }) {
     modifierBpm: avecRechargement(service.modifierBpm),
     deplacerMorceau: avecRechargement(service.deplacerMorceau),
     ajouterCollaborateur: avecRechargement(service.ajouterCollaborateur),
+    inviterCollaborateurs: avecRechargement(service.inviterCollaborateurs),
     retirerCollaborateur: avecRechargement(service.retirerCollaborateur),
     appliquerAnalyse: avecRechargement(service.appliquerAnalyse),
     // Invitations à collaborer : une invitation acceptée ajoute la playlist à

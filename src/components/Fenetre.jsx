@@ -13,12 +13,16 @@
 //   children : contenu ; pied : boutons du bas (facultatif)
 // Sur mobile, la fenêtre est en HAUT de l'écran (le clavier du téléphone
 // ne la cache pas) ; centrée à partir de 768 px.
+// Elle est placée directement dans <body> (« portail ») : ouverte depuis le
+// lecteur, elle n'hérite ni de ses styles ni de ses gestes (balayages).
+// Props facultatives : classe (classe CSS en plus), pied comme ci-dessus.
 // =============================================================
 import { useEffect, useId, useRef } from 'react'
+import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import Icone from './Icone'
 
-export default function Fenetre({ ouverte, onFermer, titre, children, pied }) {
+export default function Fenetre({ ouverte, onFermer, titre, children, pied, classe = '' }) {
   const { t } = useTranslation()
   const dialogue = useRef(null)
   const idTitre = useId()
@@ -26,14 +30,18 @@ export default function Fenetre({ ouverte, onFermer, titre, children, pied }) {
   // Le dialogue suit "ouverte" (showModal / close)
   useEffect(() => {
     const d = dialogue.current
-    if (ouverte && !d.open) d.showModal()
+    if (ouverte && !d.open) {
+      d.showModal()
+      // Un champ marqué data-autofocus reçoit le curseur (sinon : la croix)
+      d.querySelector('[data-autofocus]')?.focus()
+    }
     if (!ouverte && d.open) d.close()
   }, [ouverte])
 
-  return (
+  return createPortal(
     <dialog
       ref={dialogue}
-      className="fenetre"
+      className={`fenetre ${classe}`}
       aria-labelledby={idTitre}
       // Échap : on laisse le parent décider (il repasse ouverte à false)
       onCancel={(e) => {
@@ -57,6 +65,7 @@ export default function Fenetre({ ouverte, onFermer, titre, children, pied }) {
           {pied && <div className="fenetre__pied">{pied}</div>}
         </div>
       )}
-    </dialog>
+    </dialog>,
+    document.body,
   )
 }

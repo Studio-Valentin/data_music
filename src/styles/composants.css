@@ -466,7 +466,7 @@ label.btn:has(input:focus-visible) { outline: var(--focus); outline-offset: 2px;
   cursor: pointer;
   transition: background var(--duree-rapide) var(--courbe);
 }
-.menu-playlist__plus:hover, .menu-playlist__plus[aria-expanded='true'] { color: var(--texte); background: var(--surface-2); }
+.menu-playlist__plus:hover { color: var(--texte); background: var(--surface-2); }
 @media (pointer: coarse) { .menu-playlist__plus { width: var(--cible-tactile); height: var(--cible-tactile); } }
 /* Icône « partager » d'un morceau : même allure discrète que le « + » */
 .bouton-partager {
@@ -482,40 +482,46 @@ label.btn:has(input:focus-visible) { outline: var(--focus); outline-offset: 2px;
 }
 .bouton-partager:hover { color: var(--texte); background: var(--surface-2); }
 @media (pointer: coarse) { .bouton-partager { width: var(--cible-tactile); height: var(--cible-tactile); } }
-.menu-playlist__panneau {
-  position: absolute;
-  right: 0;
-  top: calc(100% + 4px);
-  z-index: 50;                 /* au-dessus du lecteur (40), qui peut être ouvert en bas à droite */
-  width: min(280px, 80vw);
-  padding: var(--space-s);
-  background: var(--color-bg);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-}
-.menu-playlist__panneau--haut { top: auto; bottom: calc(100% + 4px); }
-.menu-playlist__titre { margin: 0 0 var(--space-xs); padding: 0 var(--space-s); font-size: 0.8rem; color: var(--color-muted); }
-.menu-playlist__liste { list-style: none; margin: 0; padding: 0; max-height: 220px; overflow-y: auto; }
-.menu-playlist__choix {
-  display: flex; justify-content: space-between; gap: var(--space-s);
-  width: 100%;
-  padding: var(--space-s);
+/* Fenêtre « Ajouter à une playlist » (MenuPlaylist.jsx) : une ligne par
+   playlist = couverture 40 px, nom (coupé « … » si trop long) et nombre de
+   morceaux, ✓ si le morceau y est déjà. */
+.ajout-playlist__quoi { margin: calc(-1 * var(--esp-2)) 0 0; color: var(--texte-doux); font-size: var(--taille-petit); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ajout-playlist__liste { list-style: none; margin: 0 calc(-1 * var(--esp-2)); padding: 0; }
+.ajout-playlist__choix {
+  width: 100%; min-height: 56px;
+  display: flex; align-items: center; gap: var(--esp-3);
+  padding: var(--esp-2);
   font: inherit; text-align: left; color: inherit;
-  background: none; border: none; border-radius: 4px;
+  background: none; border: none; border-radius: var(--rayon-option);
   cursor: pointer;
 }
-.menu-playlist__choix:hover, .menu-playlist__choix:focus-visible { background: var(--color-surface); }
-.menu-playlist__choix--nouvelle { color: var(--color-accent); border-top: 1px solid var(--color-border); border-radius: 0; margin-top: var(--space-xs); }
-.menu-playlist__info { color: var(--color-muted); font-size: 0.85rem; }
-.menu-playlist__form { display: flex; gap: var(--space-xs); margin-top: var(--space-xs); }
-.menu-playlist__form input {
-  flex: 1; min-width: 0;
-  font: inherit; padding: 6px 8px;
-  border: 1px solid var(--color-border); border-radius: var(--radius);
-  background: var(--color-surface); color: inherit;
+.ajout-playlist__choix:hover:not(:disabled), .ajout-playlist__choix:focus-visible { background: var(--surface-2); }
+.ajout-playlist__choix:disabled { cursor: progress; }
+.ajout-playlist__choix .couverture--petite { width: 40px; }
+.ajout-playlist__textes { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.ajout-playlist__nom, .ajout-playlist__meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ajout-playlist__nom { font-weight: 600; }
+.ajout-playlist__meta { color: var(--texte-doux); font-size: var(--taille-petit); }
+.ajout-playlist__deja { flex: none; display: inline-flex; color: var(--succes); }
+/* « Nouvelle playlist » dans le pied : icône et texte centrés l'un par
+   rapport à l'autre ; le pied garde la même marge au-dessus (trait) et en
+   dessous (bord de la fenêtre). */
+.fenetre--ajout .fenetre__pied { justify-content: flex-start; padding-block: var(--esp-2); }
+.ajout-playlist__nouvelle {
+  width: 100%; min-height: var(--cible-tactile);
+  display: inline-flex; align-items: center; gap: var(--esp-3);
+  padding: 0 var(--esp-2); margin-inline: calc(-1 * var(--esp-2));
+  box-sizing: content-box;
+  font: inherit; font-weight: 600; line-height: 1; color: var(--texte);
+  background: none; border: none; border-radius: var(--rayon-option);
+  cursor: pointer;
 }
-.menu-playlist__message { margin: 0; padding: var(--space-s); color: var(--color-success); }
+.ajout-playlist__nouvelle svg { flex: none; }
+.ajout-playlist__nouvelle:hover, .ajout-playlist__nouvelle:focus-visible { background: var(--surface-2); }
+/* Fenêtre « Nouvelle playlist » (FenetreNouvellePlaylist.jsx) */
+.nouvelle-playlist { display: flex; flex-direction: column; gap: var(--esp-4); }
+.nouvelle-playlist__option { display: grid; gap: var(--esp-1); justify-items: start; }
+.nouvelle-playlist__option .note-bas { margin: 0; }
 
 /* ---------- Couverture de playlist ---------- */
 .couverture {
@@ -910,10 +916,7 @@ label.btn:has(input:focus-visible) { outline: var(--focus); outline-offset: 2px;
 .bandeau-invitation__boutons { display: flex; gap: var(--esp-2); }
 .collaborateurs > .btn { justify-self: start; }
 .playlist__ajoute-par { opacity: 0.8; }
-.menu-playlist__auteur { opacity: 0.7; font-size: 0.85em; }
 
-/* ---------- Menu « Ajouter à » ouvert depuis le lecteur ---------- */
-.menu-playlist__panneau--flottant { position: fixed; top: auto; right: auto; overflow-y: auto; }
 
 /* ---------- Bascule Collection / Wantlist (contrôle segmenté) ----------
    Des liens dans une pastille grise ; l'actif (aria-current) ressort en blanc. */

@@ -354,7 +354,13 @@
       "dejaDedans": "Already in “{{nom}}”.",
       "ajoute_one": "{{count}} track added to “{{nom}}”.",
       "ajoute_other": "{{count}} tracks added to “{{nom}}”.",
-      "creee": "Playlist “{{nom}}” created."
+      "creee": "Playlist “{{nom}}” created.",
+      "aucune": "You have no playlist yet: create your first one.",
+      "aucunResultat": "No playlist matches “{{q}}”.",
+      "rechercher": "Search a playlist",
+      "dejaCourt": "already in it",
+      "creeeInvitations_one": "Playlist “{{nom}}” created, invite sent.",
+      "creeeInvitations_other": "Playlist “{{nom}}” created, {{count}} invites sent."
     },
     "erreurs": {
       "nomVide": "Give the playlist a name.",
@@ -365,6 +371,13 @@
     },
     "rekordbox": {
       "titre": "rekordbox playlists"
+    },
+    "creation": {
+      "publique": "Public playlist",
+      "explicationPublique": "Visible on your profile and shareable by link.",
+      "explicationPrivee": "Only visible to you and your collaborators.",
+      "inviter": "Invite a collaborator",
+      "inviterAide": "Right after creating it, you will choose who to invite."
     }
   },
   "playlist": {
@@ -438,7 +451,6 @@
       "aucun": "none yet",
       "inviter": "Invite",
       "explication": "A collaborator can add, remove and reorder tracks. The name, visibility and smart option stay yours. The person you invite must accept.",
-      "invite": "Invite sent: @{{username}} can add to the playlist once they accept.",
       "retirer": "Remove @{{username}} from collaborators",
       "retire": "@{{username}} no longer collaborates on this playlist.",
       "confirmerRetrait": "Remove @{{username}} from collaborators? Their tracks stay in the playlist.",
@@ -448,7 +460,8 @@
       "erreurs": {
         "auteur": "The author cannot leave their own playlist.",
         "nonInvitable": "Only your followers and members with a public profile can be invited.",
-        "invitation": "This invite no longer exists."
+        "invitation": "This invite no longer exists.",
+        "envoi": "Some invites could not be sent: try again."
       },
       "inviterMenu": "Invite a collaborator",
       "enAttente": "pending",
@@ -459,7 +472,12 @@
       "aucunResultat": "No follower or public profile matches “{{q}}”.",
       "aucunAbonne": "You have no followers yet: search for a member with a public profile.",
       "collabore": "Collaborates",
-      "annuler": "Cancel"
+      "annuler": "Cancel",
+      "selectionne": "Selected",
+      "envoyer_one": "Send the invite",
+      "envoyer_other": "Send {{count}} invites",
+      "envoyees_one": "Invite sent.",
+      "envoyees_other": "{{count}} invites sent."
     },
     "description": {
       "libelle": "Playlist description",

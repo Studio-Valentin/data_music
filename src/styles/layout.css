@@ -280,7 +280,6 @@ body { padding-bottom: calc(var(--hauteur-lecteur, 0px) + var(--hauteur-onglets,
 
 /* ---------- Playlists ---------- */
 .playlists__actions { display: flex; flex-wrap: wrap; gap: var(--space-s); }
-.playlists__creation { margin-bottom: var(--space-l); }
 .grille-playlists {
   list-style: none; margin: 0; padding: 0;
   display: grid;

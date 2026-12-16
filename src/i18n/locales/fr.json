@@ -354,7 +354,13 @@
       "dejaDedans": "Déjà dans « {{nom}} ».",
       "ajoute_one": "{{count}} morceau ajouté à « {{nom}} ».",
       "ajoute_other": "{{count}} morceaux ajoutés à « {{nom}} ».",
-      "creee": "Playlist « {{nom}} » créée."
+      "creee": "Playlist « {{nom}} » créée.",
+      "aucune": "Tu n’as pas encore de playlist : crée la première.",
+      "aucunResultat": "Aucune playlist ne correspond à « {{q}} ».",
+      "rechercher": "Rechercher une playlist",
+      "dejaCourt": "déjà dedans",
+      "creeeInvitations_one": "Playlist « {{nom}} » créée, invitation envoyée.",
+      "creeeInvitations_other": "Playlist « {{nom}} » créée, {{count}} invitations envoyées."
     },
     "erreurs": {
       "nomVide": "Donne un nom à la playlist.",
@@ -365,6 +371,13 @@
     },
     "rekordbox": {
       "titre": "Playlists rekordbox"
+    },
+    "creation": {
+      "publique": "Playlist publique",
+      "explicationPublique": "Visible sur ton profil et partageable par lien.",
+      "explicationPrivee": "Visible seulement par toi et tes collaborateurs.",
+      "inviter": "Inviter un collaborateur",
+      "inviterAide": "Juste après la création, tu choisiras les membres à inviter."
     }
   },
   "playlist": {
@@ -438,7 +451,6 @@
       "aucun": "aucun pour l'instant",
       "inviter": "Inviter",
       "explication": "Un collaborateur peut ajouter, retirer et réordonner les morceaux. Le nom, la visibilité et l’option smart restent à toi. L’invité doit accepter ton invitation.",
-      "invite": "Invitation envoyée : @{{username}} pourra compléter la playlist dès qu’il ou elle l’aura acceptée.",
       "retirer": "Retirer @{{username}} des collaborateurs",
       "retire": "@{{username}} ne collabore plus à cette playlist.",
       "confirmerRetrait": "Retirer @{{username}} des collaborateurs ? Ses morceaux restent dans la playlist.",
@@ -448,7 +460,8 @@
       "erreurs": {
         "auteur": "L'auteur ne peut pas quitter sa propre playlist.",
         "nonInvitable": "Seuls tes abonnés et les membres au profil public peuvent être invités.",
-        "invitation": "Cette invitation n’existe plus."
+        "invitation": "Cette invitation n’existe plus.",
+        "envoi": "Certaines invitations n’ont pas pu être envoyées : réessaie."
       },
       "inviterMenu": "Inviter un collaborateur",
       "enAttente": "en attente",
@@ -459,7 +472,12 @@
       "aucunResultat": "Aucun abonné ni profil public ne correspond à « {{q}} ».",
       "aucunAbonne": "Tu n’as pas encore d’abonné : cherche un membre au profil public.",
       "collabore": "Collabore",
-      "annuler": "Annuler"
+      "annuler": "Annuler",
+      "selectionne": "Sélectionné",
+      "envoyer_one": "Envoyer l’invitation",
+      "envoyer_other": "Envoyer les {{count}} invitations",
+      "envoyees_one": "Invitation envoyée.",
+      "envoyees_other": "{{count}} invitations envoyées."
     },
     "description": {
       "libelle": "Description de la playlist",

@@ -221,12 +221,15 @@ export default async function playlists(app, { config, base, securite }) {
     const morceaux = v.morceaux(requete.body?.morceaux ?? [], MAX_MORCEAUX)
     const origine = v.origine(requete.body?.origine ?? 'creee')
     const description = v.descriptionPlaylist(requete.body?.description ?? null)
+    // Publique ou privée : choisie dans la fenêtre « Nouvelle playlist » (publique
+    // par défaut côté site). Sans précision (imports), elle reste privée.
+    const est_publique = requete.body?.estPublique === undefined ? false : v.booleen(requete.body.estPublique)
     const id = randomUUID()
     const maintenant = new Date()
     await base.transaction(async (t) => {
       const { total } = await t('playlists').where({ proprietaire_id }).count({ total: '*' }).first()
       if (total >= MAX_PLAYLISTS) throw requeteInvalide('erreurs.limite')
-      await t('playlists').insert({ id, proprietaire_id, nom, description, origine, creee_le: maintenant, modifiee_le: maintenant }) // privée par défaut
+      await t('playlists').insert({ id, proprietaire_id, nom, description, origine, est_publique, creee_le: maintenant, modifiee_le: maintenant })
       await ajouterALaFin(t, id, morceaux, proprietaire_id)
     })
     reponse.code(201)
